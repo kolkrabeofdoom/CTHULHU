@@ -1,0 +1,28 @@
+.test-lab-panel {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+}
+
+.test-lab-panel summary {
+    color: var(--warning);
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.test-lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.test-lab-controls select {
+    flex: 1 1 290px;
+}
+
+.test-lab-status {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+}

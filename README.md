@@ -2,24 +2,25 @@
 
 <img src="screenshots/logo.jpg" alt="C.T.H.U.L.H.U. Logo" width="160" style="border-radius: 50%;" />
 <p>...</p>
-<img src="screenshots/CthulhuforBluesky.png" alt="C.T.H.U.L.H.U. Features" width="500" style="border-radius: 50%;" />
+<img src="screenshots/CthulhuforBluesky.png" alt="C.T.H.U.L.H.U. Funktionsübersicht" width="500" style="border-radius: 50%;" />
 
 # C.T.H.U.L.H.U.
 
 ### **C**leanup **T**ool for **H**eavy **U**nblocks, **L**ist **H**andling & **U**ser-**S**ifting
 
-*Eine leistungsstarke, browserbasierte Suite zur Verwaltung von Bluesky-Konten*
+*Eine lokale, browserbasierte Suite zur selbstbestimmten Verwaltung von Bluesky-Konten*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.2.1-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
+[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
+[![Tests](https://img.shields.io/badge/tests-38%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 
 ---
 
-> **C.T.H.U.L.H.U.** ist ein selbstgehostetes, auf Privatsphäre ausgerichtetes Web-Tool für Power-User, die die volle Kontrolle über ihre Bluesky-Erfahrung übernehmen möchten. Verwalte Blockierungen, Follower, Feeds, Listen und Interaktionen mit chirurgischer Präzision – ganz ohne deine Zugangsdaten an einen Drittanbieter-Cloud-Dienst zu übergeben.
+> **C.T.H.U.L.H.U.** ist ein selbstgehostetes Web-Tool für Menschen, die ihre Bluesky-Moderation, Kontakte, Feeds und Listen selbst verwalten möchten. Die Anwendung läuft lokal, spricht direkt mit dem gewählten PDS beziehungsweise den Bluesky-XRPC-Diensten und betreibt weder Tracking noch einen eigenen Vermittlungsdienst. Der kosmische Schrecken bleibt damit im Browser, wo er hingehört.
 
 ---
 
@@ -27,45 +28,65 @@
 
 | Modul | Beschreibung |
 |---|---|
-| 🛡️ **Block-Entferner** | Massen-Entblockung von Benutzern mit Erkennung von Phantom-Einträgen, Whitelist-Schutz & Concurrency-Workern |
-| 🚫 **Massen-Blocker** | Blockieren einzelner Benutzer, aller Follower eines Kontos oder aller Liker eines Beitrags mit automatischem Schutz für gegenseitige Abonnements (Mutuals) und Option zur Listenspeicherung |
-| 👥 **Follower-Abgleich** | Vergleiche deine Follows/Follower, finde Nicht-Mutuals, filtere Bios nach Keywords, führe Massen-Follows oder -Unfollows durch |
-| 🔍 **Überlappungs-Finder** | Finde gemeinsame Follower zwischen 2–3 Bluesky-Konten, filtere nach Bio-Keywords und folge der Schnittmenge im Batch |
-| 👻 **Geister-Auditor** | Überprüfe deine Follower-Liste auf Bots, inaktive Konten (inkl. zeitbasierter Inaktivität >90 Tage) und filtere nach Bio-Schlüsselwörtern |
-| 💬 **Interaktions-Auditor** | Scanne die Kommentare deiner letzten Beiträge auf Spam-Bots und Krypto-Scammer |
-| 🗂️ **Listen-Manager** | Durchsuche, klone, verschmelze deine Bluesky-Kurationslisten und erstelle Starter Packs im Handumdrehen |
-| 📺 **Timeline-Filter** | Analysiere deine Home-Timeline auf Heavy-Reposter und Zitat-Post-Spammer, um diese stummzuschalten |
-| 📜 **Verlauf & Whitelist** | Intelligente „Beste Freunde“-Whitelist (Notification-Scan) + Backup (Export/Import) + Undo-Log |
+| 🛡️ **Block-Entferner** | Blockliste durchsuchen, analysieren, sichern, wiederherstellen und kontrolliert bereinigen – einschließlich Phantom-Erkennung und Umwandlung in Stummschaltungen |
+| 🚫 **Massen-Blocker** | Einzelne Konten, Follower eines Profils oder Reaktionen auf einen Beitrag laden, schützen, filtern, blockieren oder in Listen übernehmen |
+| 👥 **Follower-Abgleich** | Follower und gefolgte Konten vergleichen, Nicht-Mutuals untersuchen, Kontakte kopieren, importieren, exportieren und verwalten |
+| 🔍 **Überlappungs-Finder** | Gemeinsame Follower von zwei oder drei Profilen berechnen, Beziehungen prüfen und ausgewählten Konten folgen |
+| 👻 **Geister-Auditor** | Konten anhand konfigurierbarer, erklärbarer Hinweise untersuchen und manuelle Bewertungen dauerhaft festhalten |
+| 💬 **Interaktions-Auditor** | Antworten auf eigene Beiträge nach nachvollziehbaren Spam-Mustern filtern und ausgewählte Konten blockieren oder abonnieren |
+| 🗂️ **Listen-Manager** | Kurations- und Moderationslisten laden, vergleichen, klonen, verschmelzen, sichern, importieren, abonnieren und als Starter Pack verwenden |
+| 📺 **Timeline-Filter** | Home- oder Autoren-Feed nach Repost- und Zitat-Aktivität gruppieren und ausgewählte Konten stummschalten |
+| 📜 **Verlauf & Whitelist** | Schutzkontakte manuell oder über Interaktionssignale pflegen, sichern und Massenaktionen kontrolliert rückgängig machen |
+
+Alle Konto-Massenaktionen laufen seit Version 2.3.0 durch eine gemeinsame Vorschau mit Schutzregeln und wiederaufnehmbarer Warteschlange. Listenoperationen wie Klonen oder Verschmelzen behalten ihre jeweils eigene, spezialisierte Steuerung.
+
+---
+
+## 🌊 Neu in Version 2.3.0
+
+- **Gemeinsames Schutzcenter:** Schutzregeln für Whitelist, gegenseitige Kontakte, gefolgte Konten und eigene Follower lassen sich je Aktion konfigurieren.
+- **Aktionsvorschau:** Vor jeder Konto-Massenaktion werden Ziele, Ausschlüsse und konkrete Schutzgründe angezeigt. Die Auswahl kann vor dem Start korrigiert werden.
+- **Wiederaufnehmbare Warteschlange:** Fortschritt wird lokal nach Konto und PDS gespeichert. Verbindungsfehler pausieren den Auftrag, der aktuelle Kontostand wird vor dem Fortsetzen neu abgeglichen.
+- **Sicherere Soft-Blocks:** Die beiden Schritte werden getrennt protokolliert. C.T.H.U.L.H.U. entfernt nur den selbst erzeugten temporären Block und lässt bestehende Blocks unangetastet.
+- **Erklärbarer Geister-Auditor:** Konfigurierbare Schwellen, sichtbare Messwerte, sauber behandelte unbekannte Daten und dauerhafte Markierungen als unauffällig ersetzen pauschale Urteile.
+- **Änderungsverlauf für Moderationslisten-Abos:** Vollständige Momentaufnahmen zeigen spätere Zugänge und Abgänge; eigene Kontakte werden mit ihrem Schutzgrund hervorgehoben.
+- **Zeitlich begrenzte Stummschaltungen:** Ein Tag, eine Woche oder ein eigener Termin; die Aufhebung wird lokal vorgemerkt und bei geöffneter App oder nach der nächsten Anmeldung geprüft.
+- **Barrierearme Ansicht:** Ruhige Darstellung, hoher Kontrast, reduzierte Bewegung, drei Textgrößen, kompakte Kontolisten, Sprunglink und vollständige Tastatursteuerung der Tabs.
+- **Interaktives Fehlerlabor:** Der Demo-Modus kann Verbindungsabbruch, abgelaufene Sitzung, Ratenlimit und Server-Zeitüberschreitung reproduzierbar simulieren.
 
 ---
 
 ## 📸 Screenshots
 
 ### Hauptoberfläche – Block-Entferner
+
 ![Hauptoberfläche](screenshots/main-interface.png)
 
-*Der Block-Entferner-Tab zeigt deine Blockliste als interaktive Karten. Enthält Statistik-Dashboard, Massenauswahl, Whitelist-Schutz und Erkennung von Phantom-Einträgen.*
+*Blockliste, Statistik, Auswahlwerkzeuge, Backups und Whitelist-Schutz in einer Ansicht. Das Schutzcenter aus Version 2.3.0 ergänzt diese Oberfläche oberhalb der Module.*
 
 ---
 
-### 👻 Geister-Auditor – Follower-Qualitätsanalyse
+### 👻 Geister-Auditor – erklärbare Kontoanalyse
+
 ![Geister-Auditor](screenshots/ghost-auditor.png)
 
-*Analysiert jeden Follower nach Spam-Bot-Mustern, totaler Inaktivität und der neuen Zombie-Account-Heuristik. Nutze Soft-Block, um sie sauber aus deiner Follower-Liste zu entfernen.*
+*Der Auditor zeigt Profil- und Aktivitätsdaten. Version 2.3.0 ergänzt konfigurierbare Kriterien, Begründungen, Ergebnisfilter und manuelle Bewertungen.*
 
 ---
 
-### 📺 Timeline-Filter – Repost- & Zitat-Post-Analyse
+### 📺 Timeline-Filter – Repost- und Zitat-Analyse
+
 ![Timeline-Filter](screenshots/timeline-filter.png)
 
-*Lädt deine Home-Timeline, gruppiert Beiträge nach Ersteller und berechnet die Repost-Rate. Heavy-Reposter werden für Massen-Muting vorausgewählt. Filterbar nach "Heavy Reposter ≥50%" oder "Quote-Post Heavy".*
+*Beiträge werden nach Konto gruppiert. Repost-Anteil und Zitat-Anzahl bleiben sichtbar, bevor eine Stummschaltung ausgewählt wird.*
 
 ---
 
-### 📜 Verlauf & Whitelist – Intelligente Whitelist + Undo-Protokoll
+### 📜 Verlauf & Whitelist – Schutz und Undo
+
 ![Verlauf & Whitelist](screenshots/history-whitelist.png)
 
-*Links: Die intelligente Whitelist schlägt automatisch Gesprächspartner aus deinen letzten Beiträgen vor. Rechts: Der Massen-Aktions-Verlauf protokolliert jede Aktion und ermöglicht ein Ein-Klick-Rollback.*
+*Interaktionsbasierte Vorschläge, manuelle Schutzkontakte, Backup und Aktionsverlauf teilen sich einen Arbeitsbereich.*
 
 ---
 
@@ -73,250 +94,232 @@
 
 ### 🛡️ Block-Entferner (Bulk Unblock)
 
-Importiere deine Bluesky-Blockliste und verwalte sie effizient:
+Importiere und verwalte die Blockliste eines Bluesky-Kontos:
 
-- **Phantom-Eintrag-Erkennung**: Identifiziert Blockierungen, die in deinem lokalen AT-Protokoll-Repository existieren, aber nicht mehr in der API angezeigt werden (diese "Phantome" blockieren saubere Abläufe).
-- **Whitelist-Schutz**: Markiere Accounts als geschützt. Whiteliste DIDs werden niemals in Massen-Entblockungen einbezogen.
-- **Backup & Wiederherstellung (Multi-Format)**: Exportiere deine geladene Blockliste als JSON- oder CSV-Backup. Importiere Backups (JSON, CSV oder TXT mit einem Handle/DID pro Zeile) kontoübergreifend. Fehlende Blocks werden abgeglichen und können im Batch wiederhergestellt werden.
-- **Automatische Handle-Auflösung**: Beim Importieren von Handles ohne DIDs werden diese automatisch im Hintergrund aufgelöst.
-- **Import-Undo & Pause/Resume**: Der Importvorgang kann jederzeit pausiert und fortgesetzt werden. Nach erfolgreichem Import wird ein Verlaufs-Eintrag angelegt, mit dem sich alle blockierten Profile per Klick wieder entblocken lassen.
-- **Concurrency Worker**: 4 parallele Worker mit 100ms Drosselung zur Vermeidung von API-Rate-Limits.
-- **Pause & Fortsetzen**: Vorgänge können jederzeit pausiert und fortgesetzt werden.
-- **Dry-Run-Modus**: Simuliert Aktionen, ohne Daten auf dem PDS zu ändern.
+- **Vollständiger Repository-Abruf:** Block-Datensätze werden paginiert vom PDS geladen und mit sichtbaren Profildaten zusammengeführt.
+- **Phantom-Erkennung:** Repository-Einträge ohne auflösbares Profil bleiben sichtbar und können gezielt ausgewählt werden.
+- **Suche, Sortierung und Zeiträume:** Nach Handle oder Namen suchen, chronologisch oder alphabetisch sortieren und Blocks aus 24 Stunden, 48 Stunden oder einem eigenen Zeitraum markieren.
+- **Whitelist-Schutz:** Manuell geschützte Konten werden hervorgehoben und von passenden Massenaktionen ausgeschlossen.
+- **Block-Analyse:** Der Verlauf der geladenen Blocks lässt sich zeitlich untersuchen.
+- **Entblocken und Bereinigen:** Einzelne, ausgewählte oder alle ausführbaren Blocks sowie ungültige Profile bearbeiten.
+- **Block in Mute umwandeln:** Zuerst stummschalten, danach den Block entfernen – inklusive Vorschau und optionalem Ablaufzeitpunkt.
+- **Backup und Wiederherstellung:** JSON- und CSV-Export; Import aus JSON, CSV oder TXT mit Handle-Auflösung und Abgleich bereits vorhandener Blocks.
+- **Listenwerkzeuge:** Ausgewählte Konten als Bluesky-Liste anlegen oder eine bestehende Liste als Auswahlquelle verwenden.
+- **Simulationsmodus:** Der Ablauf wird ausgeführt und protokolliert, ohne Kontoänderungen zu senden.
 
-#### EPK-Prozessdiagramm (Ereignisgesteuerte Prozesskette)
+#### EPK-Prozessdiagramm
 
 ```mermaid
 flowchart TD
-    E1{{Benutzer eingeloggt}} --> F1(Blockliste vom PDS laden)
-    F1 --> E2{{Blockliste erfolgreich geladen}}
-    E2 --> F2(Konten auswählen & Optionen konfigurieren)
-    F2 --> E3{{Konfiguration & Auswahl abgeschlossen}}
-    
-    E3 --> F3(Entblockungsvorgang starten)
-    F3 --> E4{{Operationen werden in Queue eingereiht}}
-    
-    E4 --> F4{{"Simulation (Dry-Run) aktiv?"}}
-    F4 -- Ja --> F5(Aktion simulieren & im Protokoll anzeigen)
-    F4 -- Nein --> F6(AT-Protocol API-Aufruf: deleteRecord)
-    
-    F5 --> E5{{Vorgang für Account abgeschlossen}}
-    F6 --> E5
-    
-    E5 --> F7(Aktion im Verlauf protokollieren)
-    F7 --> E6{{Verlaufseintrag für Undo bereit}}
+    E1{{Konto angemeldet}} --> F1(Block-Datensätze vollständig laden)
+    F1 --> E2{{Blockliste und Phantom-Einträge sichtbar}}
+    E2 --> F2(Konten filtern und auswählen)
+    F2 --> F3(Aktionsvorschau und Schutzregeln prüfen)
+    F3 --> E3{{Ausführbare Auswahl bestätigt}}
+    E3 --> F4(Warteschlange dauerhaft speichern)
+    F4 --> F5(Konten nacheinander abgleichen und bearbeiten)
+    F5 --> E4{{Auftrag abgeschlossen oder sicher pausiert}}
+    E4 --> F6(Ergebnis und Undo-Verlauf aktualisieren)
 ```
 
 ---
 
-### 🚫 Massen-Blocker (Bulk Blocker) [Vampirpflock-Update]
+### 🚫 Massen-Blocker (Bulk Blocker)
 
-Dieses Modul ermöglicht gezielte Massenblockierungen und schützt gleichzeitig deine engen Kontakte:
+Das Modul sammelt Kandidaten aus mehreren Quellen und schützt bestehende soziale Beziehungen:
 
-- **Einzelblock**: Blockiere einzelne Konten direkt über deren Handle oder DID mit einer automatischen Sicherheitsprüfung.
-- **Follower-basiertes Blockieren**: Lade die Follower-Liste eines beliebigen Bluesky-Kontos als Kandidaten zur Massenblockierung.
-- **Liker-basiertes Blockieren**: Extrahiere alle Accounts, die einen bestimmten Beitrag (über die Post-URL) gelikt haben, um sie im Batch zu blockieren.
-- **Automatischer Schutz für Follower & Mutuals**: Eigene Follower und gegenseitige Abonnements (Mutuals) werden automatisch als **"Geschützt"** markiert (z.B. **"Mutual (Geschützt)"** oder **"Folgt mir (Geschützt)"**). Ihre Checkboxen sind gesperrt, sie werden von Massenauswahlen ("Alle markieren") ausgeschlossen und die Queue überspringt sie bei der Ausführung automatisch.
-- **Listen-Export**: Verpacke geladene Kandidaten direkt in eine neue oder bestehende Kurationsliste, um sie später zu verwalten.
-- **Undo-Integration**: Jede Massenblockierung wird im Aktionsverlauf registriert und kann mit einem Klick rückgängig gemacht werden.
-
-#### EPK-Prozessdiagramm (Ereignisgesteuerte Prozesskette)
-
-```mermaid
-flowchart TD
-    E1{{Kandidatenliste geladen}} --> F1(Aktion starten & Filter anwenden)
-    F1 --> F2(Follower & Mutuals automatisch ausschließen & schützen)
-    F2 --> E2{{Blockier-Queue vorbereitet}}
-    E2 --> F3(Queue-Worker abarbeiten)
-    F3 --> F4{{"Kandidat ist Follower/Mutual?"}}
-    F4 -- Ja --> F5(Überspringen & loggen)
-    F4 -- Nein --> F6(Blockierung ausführen - createRecord)
-    F5 --> E3{{Kandidat verarbeitet}}
-    F6 --> E3
-    E3 --> F7(Aktion im Verlauf für Undo protokollieren)
-    F7 --> E4{{Blockier-Vorgang abgeschlossen}}
-```
+- Einzelnes Handle oder DID auflösen und blockieren.
+- Follower eines beliebigen Profils seitenweise oder vollständig laden.
+- Reaktionen auf einen Bluesky-Beitrag über dessen URL laden.
+- Nach Handle, Anzeigename und Beziehungsstatus filtern.
+- Whitelist, Mutuals, eigene Follower und gefolgte Konten erkennen und entsprechend den Schutzregeln ausschließen.
+- Auswahl oder alle ausführbaren Kandidaten durch die gemeinsame Vorschau blockieren.
+- Kandidaten in eine vorhandene Liste übernehmen oder als neue Liste speichern.
+- Erfolgreiche echte Aktionen in den zentralen Verlauf übernehmen.
 
 ---
 
 ### 👥 Follower-Abgleich (Follower Comparison)
 
-Vergleiche, wem du folgst, mit denen, die dir folgen:
+Vergleiche Beziehungen und pflege Kontakte mit mehreren Arbeitsweisen:
 
-- Lädt bis zu 3.000+ Follows/Follower über paginierte APIs.
-- Visuelle Badges: **Mutual** (Gegenseitig), **Folge ich**, **Folgt mir**, **Keine**.
-- Filter-Tabs: Alle, Nicht-Mutuals, Nicht-Follower, Mutuals.
-- Massen-Follow/Unfollow über die Concurrency-Queue.
-- Enthält den **Follower-Kopierer**: Kopiere die Follower eines beliebigen anderen Accounts auf dein eigenes Profil.
+- **Follower kopieren:** Follower eines Zielprofils laden und ausgewählten Konten folgen.
+- **Unfollow-Cleaner:** Eigene gefolgte Konten analysieren und Nicht-Mutuals kontrolliert entfolgen.
+- **Beziehungs-Badges:** Gegenseitig, folge ich, folgt mir, blockiert oder ohne Beziehung.
+- **Filter:** Beziehung, Profilqualität, Bio, Name und Handle.
+- **Paginierung:** Weitere Seiten oder den vollständigen verfügbaren Bestand laden.
+- **Export und Import:** Ergebnisse als JSON oder CSV sichern und eigene Listen aus Dateien einlesen.
+- **Listenübernahme:** Ausgewählte Konten einer vorhandenen Bluesky-Liste hinzufügen.
+- **Sichere Massenaktionen:** Folgen und Entfolgen verwenden Vorschau, Schutzregeln, lokale Queue und Undo-Verlauf.
 
 ---
 
 ### 🔍 Nischen- & Überlappungs-Finder (Niche Overlap Finder)
 
-Entdecke gemeinsame Communities zwischen verschiedenen Accounts:
+Entdecke geteilte Communities zwischen zwei oder drei Profilen:
 
-- Gib 2 oder 3 Bluesky-Handles ein, um sie zu vergleichen.
-- Lädt bis zu 1.500 Follower pro Ziel-Account.
-- Berechnet die mathematische **Schnittmenge** der Follower-DIDs.
-- Zeigt die Beziehungs-Badges zu dir (mutual, folge ich, blockiert) an.
-- Nutze Massen-Folgen für die Schnittmenge, um dein Netzwerk gezielt zu erweitern.
+- Bis zu drei Handles als Vergleichsquellen verwenden.
+- Follower-DIDs der Quellen laden und mathematisch schneiden.
+- Gemeinsame Konten nach Profiltext durchsuchen.
+- Bestehende Beziehungen und Blocks anzeigen.
+- Ausgewählten Konten über die gemeinsame Sicherheitsvorschau folgen.
+
+Die Schnittmenge sagt, dass Konten denselben Profilen folgen. Sie sagt nicht, weshalb sie das tun oder ob sie eine homogene Gemeinschaft bilden. Mengenlehre ist nützlich; Hellsehen bleibt ein separates Paket.
 
 ---
 
-### 👻 Geister-Auditor (Ghost & Bot Auditor)
+### 👻 Geister-Auditor – erklärbare Kontoanalyse
 
-Dreistufige Analyse der Follower-Qualität:
+Der Auditor liefert überprüfbare Hinweise statt automatischer Etiketten:
 
-| Badge | Kriterien |
-|---|---|
-| ⚠️ **Bot?** | 0 Beiträge + kein Profilbild/Bio, ODER Folgt-Anzahl > 500 mit einem Verhältnis von > 5× zu eigenen Followern |
-| 🧟 **Zombie?** | Hat Beiträge, aber Folgt-Anzahl > 500, Follower < 30, Verhältnis > 8× — ehemals inaktiv, nun Massen-Folgen |
-| 💤 **Inaktiv** | 0 Beiträge insgesamt |
-| 💤 **Inaktiv (>90 Tage)** | Letzter Beitrag liegt mehr als 90 Tage zurück (erfordert Aktivierung der zeitbasierten Inaktivitäts-Prüfung) |
+- **Konfigurierbare Kriterien:** Mindestzahl gefolgter Konten, Verhältnis zu eigenen Followern, Alter des letzten abrufbaren Feed-Eintrags und optionaler Hinweis auf ein leeres Profil.
+- **Konkrete Begründungen:** Jede Karte nennt relevante Messwerte, überschrittene Schwellen und Aussagegrenzen.
+- **Unbekannt bleibt unbekannt:** Fehlende oder fehlgeschlagene Daten werden nicht als null umgedeutet. Keine Beiträge beweisen weder Inaktivität noch Automatisierung.
+- **Manuelle Bewertung:** Konten können lokal als unauffällig markiert werden. Hinweise bleiben sichtbar, das Konto zählt aber nicht mehr als Treffer und wird nicht für Soft-Blocks ausgewählt.
+- **Dauerhafte Schutzwirkung:** Auch eine bereits gespeicherte Soft-Block-Warteschlange prüft die aktuelle manuelle Bewertung vor jedem Eintrag.
+- **Ergebnisfilter:** Alle, Konten mit Hinweisen, manuell unauffällige Konten und unvollständige Datensätze; zusätzlich Volltextsuche.
+- **Transparenter Umfang:** Die Abrufgrenze von 3.000 Konten wird bei Erreichen als Teilanalyse ausgewiesen.
+- **Soft-Block:** Ein temporärer Block löst die Follower-Beziehung; der eigene temporäre Block wird danach wieder entfernt.
 
-- **Bio- & Keyword-Suche**: Nutze die integrierte Suchleiste im Auditor-Verzeichnis, um Bios, Handles und Namen gezielt nach Begriffen wie „Crypto“, „Telegram“ oder Spam-Mustern zu filtern.
-- **Soft-Block**: Entfernt Geister-Accounts sauber aus deiner Follower-Liste. Es wird ein Block-Eintrag erstellt und sofort wieder gelöscht. Dies zwingt das Bluesky-System zu einem gegenseitigen Entfolgen, ohne dass eine permanente Blockierung bestehen bleibt.
-
-#### EPK-Prozessdiagramm (Ereignisgesteuerte Prozesskette)
-
-```mermaid
-flowchart TD
-    E1{{Benutzer eingeloggt}} --> F1(Follower-Liste abrufen)
-    F1 --> E2{{Follower-Daten geladen}}
-    E2 --> F2(Qualitäts-Heuristiken anwenden)
-    F2 --> E3{{Follower klassifiziert: Bot, Zombie, Inaktiv}}
-    
-    E3 --> F3(Konten für Bereinigung auswählen)
-    F3 --> E4{{Zielkonten markiert}}
-    
-    E4 --> F4(Soft-Block ausführen)
-    F4 --> F5(Schritt 1: Block erstellen - createRecord)
-    F5 --> F6(Schritt 2: Block sofort löschen - deleteRecord)
-    
-    F6 --> E5{{Gegenseitiges Entfolgen erzwungen}}
-    E5 --> F7(Aktion im Massen-Aktions-Verlauf speichern)
-    F7 --> E6{{Follower-Liste erfolgreich bereinigt}}
-```
+Ein Soft-Block kann entfernte Abonnements anderer Konten nicht wiederherstellen. Das ist eine Eigenschaft des sozialen Graphen, keine schlechte Laune des Kraken.
 
 ---
 
 ### 💬 Interaktions-Auditor (Spam Comment Scanner)
 
-Schütze deine Beiträge vor Spam und Krypto-Scams:
+Untersuche Antworten auf eigene Beiträge:
 
-- Lädt deine 15 neuesten Beiträge.
-- Holt alle Antwort-Threads für jeden dieser Beiträge.
-- **Spam-Heuristiken**: Regex-basierte Erkennung von Krypto- und Link-Spam-Mustern (`telegram`, `whatsapp`, `earn`, `crypto`, `dm me`, etc.).
-- Markiert Spam-Verdächtige für Massen-Blockierungen oder manuelle Prüfung.
+- Die neuesten eigenen Beiträge laden und gezielt für die Prüfung auswählen.
+- Antwort-Threads abrufen und beteiligte Konten zusammenführen.
+- Textmuster für Link-, Krypto- und Kontakt-Spam wie `telegram`, `whatsapp`, `crypto` oder `dm me` als Hinweise markieren.
+- Ergebnisse filtern und manuell auswählen.
+- Ausgewählte Konten über die gemeinsame Vorschau blockieren oder abonnieren.
+
+Die Muster sind Hinweise für eine menschliche Entscheidung und kein Wahrheitsministerium mit Regex-Abteilung.
 
 ---
 
 ### 🗂️ Listen-Manager (List Manager)
 
-Volle Kontrolle über deine Kurations- und Moderationslisten:
+Verwalte eigene und abonnierte Kurations- und Moderationslisten:
 
-- **Dropdown-Gruppierung (Optgroup)**: Saubere visuelle Trennung von eigenen/abonnierten Kurationslisten (Starter Packs) und Moderationslisten (Block- & Mute-Listen) im Dashboard.
-- **Vampirpflock-Schutz**: Vollautomatischer Schutz deiner Whitelist-Kontakte, Mutuals und gefolgten Profile direkt bei der Listenverwaltung.
-  - Geschützte Konten werden mit einem Schloss-Symbol (`🔒 Geschützt`) markiert.
-  - Sie werden bei Massenauswahlen automatisch übersprungen.
-  - Warndialoge verhindern das unbedachte Importieren oder Hinzufügen geschützter Konten in Moderationslisten (Block- & Mute-Listen).
-- **Grid-Massenaktionen (Bulk Actions)**: Führe Massen-Blockierungen, Massen-Muting oder Massen-Entfolgen direkt auf der Liste der ausgewählten Mitglieder aus. 
-  - Gesteuert über eine gedrosselte, parallele Warteschlange (Concurrency 4, 100ms Delay) zur Einhaltung von Bluesky-Rate-Limits.
-  - Volle Ablaufsteuerung mit Optionen zum **Pausieren, Fortsetzen und Abbrechen** der laufenden Massenaktion.
-- **Listenvergleich & Diff-Analyse**: Wähle eine primäre Liste und eine Vergleichsliste aus, um die DIDs abzugleichen. Neue oder entfernte Konten werden im Grid mit farbigen Badges (`Neu`, `Entfernt`) hervorgehoben.
-- **Externe URL- & Gist-Import**: Lade Text-, CSV- oder JSON-Daten direkt von einer externen URL (z. B. GitHub Gist oder Rohdaten-Dateien).
-- **Abonnement-Verwaltung (Mute/Block)**: Abonniere oder deabonniere fremde Listen als Stummschaltungs- oder Blockierliste direkt über die Eingabe von Profil-Links oder URIs.
-- **Liste klonen & verschmelzen**: Dupliziere eine Liste unter neuem Namen oder kombiniere zwei Listen zu einer einzigen, inklusive automatischer Deduplizierung.
-- **Starter Pack erstellen**: Generiert vollautomatisch ein offizielles Bluesky-Starter-Pack direkt auf deinem Profil aus den Mitgliedern der ausgewählten Liste (erzeugt die dafür benötigte Referenzliste auf dem PDS und verlinkt sie).
-- **Listen-Backup & Wiederherstellung (Export/Import)**: Exportiere einzelne Listen als JSON oder CSV. Beim Importieren aus Backups (JSON, CSV, oder TXT mit Handles/DIDs) kontoübergreifend kannst du wählen, ob die Einträge **als neue Liste** (mit anpassbarem Namen) angelegt oder **in eine bestehende, eigene Liste integriert (mergt)** werden sollen.
-- **Intelligente Deduplizierung & Listen-Laden**: Beim Zusammenführen (Merge) werden Duplikate automatisch im Vorfeld herausgefiltert. CTHULHU lädt nun neben deinen eigenen Listen auch **stummgeschaltete (Mute-Lists)** und **blockierte Listen-Abonnements (Block-Lists)** anderer Creator (Erhöhung des Limits auf 100 Listen). Listen werden automatisch beim Login geladen und beim Logout sicher aus dem Speicher entfernt.
+- **Gruppierte Auswahl:** Eigene Kurationslisten, eigene Moderationslisten sowie abonnierte Block- und Mute-Listen getrennt darstellen.
+- **Mitglieder laden:** Listeninhalte paginiert abrufen, durchsuchen und Beziehungen beziehungsweise Schutzstatus anzeigen.
+- **Klonen und Verschmelzen:** Listen unter neuem Namen kopieren oder dedupliziert in eine andere eigene Liste übernehmen.
+- **Starter Pack:** Aus einer eigenen Liste ein Bluesky-Starter-Pack erzeugen.
+- **Backup und Wiederherstellung:** JSON- oder CSV-Export; JSON-, CSV- und TXT-Import als neue Liste oder Merge in eine bestehende Liste.
+- **Listenvergleich:** Zwei Listen über ihre DIDs vergleichen und Zugänge beziehungsweise Abgänge im Grid hervorheben.
+- **Externer Import:** Text-, CSV- oder JSON-Daten von einer angegebenen URL beziehungsweise einem GitHub Gist laden.
+- **Abonnements:** Fremde Moderationslisten über URI oder Profil-Link als Mute- oder Blockliste abonnieren und wieder deabonnieren.
+- **Massenaktionen:** Ausgewählte Listenmitglieder blockieren, stummschalten oder entfolgen; Schutzkontakte werden ausgeschlossen.
+- **Deduplizierung:** Bereits vorhandene DIDs werden vor Listenoperationen erkannt, um unnötige API-Aufrufe zu vermeiden.
+
+#### Änderungen abonnierter Moderationslisten
+
+- Der erste vollständige Scan speichert eine lokale Vergleichsbasis, ohne einen künstlichen Änderungsfall zu erzeugen.
+- Spätere Scans zeigen hinzugefügte und entfernte Konten als Nettodifferenz.
+- Änderungen an Whitelist-Kontakten, Mutuals, gefolgten Konten und eigenen Followern nennen den jeweiligen Schutzgrund.
+- Die letzten 20 Änderungsläufe je Liste werden nach Konto und PDS-Server getrennt gespeichert.
+- Der vollständige lokale Stand kann als JSON exportiert werden; die Oberfläche begrenzt die Detailanzeige auf 200 Änderungen je Lauf.
+- Eine Vergleichsbasis wird nur nach einem vollständigen Abruf ersetzt. Cursor-Schleifen, mehr als 50.000 Einträge sowie Netzwerk-, Konto- oder Speicherfehler lassen den alten Stand unverändert.
+- Das Löschen des lokalen Verlaufs verändert keine Bluesky-Liste.
+
+Die Prüfung erfolgt auf Anfrage und schreibt nichts an Bluesky. Änderungen zwischen zwei Scans erscheinen als Nettodifferenz. Wer kurz beitritt und vor dem nächsten Scan wieder verschwindet, bleibt Schrödingers Listenmitglied.
+
+#### EPK-Prozessdiagramm
+
+```mermaid
+flowchart TD
+    E1{{Moderationslisten-Abo ausgewählt}} --> F1(Alle Mitglieder paginiert laden)
+    F1 --> E2{{Vollständige Momentaufnahme vorhanden}}
+    E2 --> F2(Mit lokaler Basis vergleichen)
+    F2 --> F3(Schutzkontakte kennzeichnen)
+    F3 --> E3{{Zugänge und Abgänge erklärt}}
+    E3 --> F4(Neue Basis und Verlauf lokal speichern)
+```
 
 ---
 
 ### 📺 Timeline-Filter (Feed Sifter)
 
-Kuratiere deinen Feed direkt an der Quelle:
+Analysiere die Zusammensetzung des eigenen Feeds:
 
-- Lädt deine **Home-Timeline** oder deinen eigenen **Autoren-Feed**.
-- Gruppiert Beiträge nach Ersteller und berechnet:
-  - `repostCount / postsCount` → Repost-Prozentwert
-  - `quoteCount` → Kennzeichnung für Zitat-Post-Spammer
-- Wählt Accounts mit einer Repost-Rate von ≥ 50% für Massen-Muting aus.
-- Massen-**Mute**: Schaltet Ersteller stumm (blendet Beiträge aus, ohne zu entfolgen).
-- Alle Stummschaltungen werden im Verlauf für ein späteres Undo protokolliert.
-
-#### EPK-Prozessdiagramm (Ereignisgesteuerte Prozesskette)
-
-```mermaid
-flowchart TD
-    E1{{Benutzer eingeloggt}} --> F1(Home-Timeline oder Autoren-Feed laden)
-    F1 --> E2{{Beiträge erfolgreich abgerufen}}
-    E2 --> F2(Autoren-Aktivität analysieren)
-    F2 --> F3(Repost-Verhältnis & Zitat-Post-Anzahl berechnen)
-    F3 --> E3{{Heavy-Reposter & Quote-Spammer identifiziert}}
-    
-    E3 --> F4(Filtergrenze festlegen & Akteure auswählen)
-    F4 --> E4{{Zielkonten ausgewählt}}
-    
-    E4 --> F5(Massen-Mute ausführen)
-    F5 --> F6(AT-Protocol API-Aufruf: muteActor)
-    F6 --> E5{{Akteure stummgeschaltet}}
-    
-    E5 --> F7(Mute-Aktion im Verlauf speichern)
-    F7 --> E6{{Timeline erfolgreich bereinigt}}
-```
+- Home-Timeline oder eigenen Autoren-Feed laden.
+- Beiträge nach Konto gruppieren.
+- Anzahl der Beiträge, Reposts und Zitat-Posts darstellen.
+- Repost-Anteil berechnen und Konten ab einem Anteil von 50 Prozent filtern.
+- Konten mit hoher Zitat-Aktivität gesondert anzeigen.
+- Ausgewählte Konten über die Sicherheitsvorschau stummschalten.
+- Optional einen Ablaufzeitpunkt für neu gesetzte Stummschaltungen bestimmen.
 
 ---
 
 ### 📜 Verlauf & Whitelist (History & Smart Whitelist)
 
-Verliere nie die Übersicht über deine Massenaktionen:
+Schutzkontakte und Rücknahmen werden lokal verwaltet:
 
-**Intelligente Whitelist:**
-- **Beste Freunde & Interaktions-Scoring**: Der Generator analysiert deine letzten 80 Benachrichtigungen (Likes, Reposts, Mentions, Replies) sowie die Antworten unter deinen letzten 30 Beiträgen, berechnet einen Interaktions-Score (Reply=3, Mention=4, Direct Reply=5, Like/Follow/Repost=1) und whitelistet deine vertrauenswürdigsten Kontakte automatisch.
-- **Backup & Restore**: Exportiere deine Whitelist als JSON oder CSV und importiere Backups im Handumdrehen, um Einstellungen zwischen Accounts zu teilen.
-- Manuelle Eingabe: Füge beliebige Handles oder DIDs direkt zur Liste hinzu.
-- Speicherung im `localStorage` — überdauert das Schließen des Browsers.
-- Geschützte Accounts werden in allen anderen Tabs farblich hervorgehoben.
+**Whitelist:**
 
-**Massen-Aktions-Verlauf (Undo-System):**
-- Jede durchgeführte Massenaktion (Folgen, Entfolgen, Blockieren, Entblocken, Soft-Block, Mute) wird protokolliert.
-- Speichert bis zu **50 Einträge** im `localStorage`.
-- Ein-Klick-**↩️ Rückgängig** (Rollback) kehrt die Aktion passend um:
-  - `unfollow` → folgt erneut via `createRecord`
-  - `follow` → entfolgt via `deleteRecord`
-  - `block` → löscht den Block-Eintrag
-  - `unblock` → erstellt den Block-Eintrag erneut
-  - `mute` → ruft `unmuteActor` für alle Ziele auf
-  - `softblock` → warnt und ermöglicht optionales Wiederfolgen
+- Handles oder DIDs manuell hinzufügen und entfernen.
+- Interaktionsbasierte Vorschläge aus bis zu 80 Benachrichtigungen und Antworten unter bis zu 30 eigenen Beiträgen berechnen.
+- Antworten, Erwähnungen, direkte Antworten, Likes, neue Follows und Reposts gewichten.
+- Whitelist als JSON oder CSV exportieren und aus JSON beziehungsweise CSV importieren.
+- Geschützte Konten in den Modulen hervorheben und über Aktionsregeln ausschließen.
 
-#### EPK-Prozessdiagramm (Ereignisgesteuerte Prozesskette)
+**Massen-Aktions-Verlauf:**
 
-```mermaid
-flowchart TD
-    E1{{Massenaktion ausgeführt}} --> F1(Aktion im localStorage protokollieren)
-    F1 --> E2{{Eintrag im Massen-Aktions-Verlauf vorhanden}}
-    
-    E2 --> F2(Benutzer klickt auf 'Rückgängig' ↩️)
-    F2 --> E3{{Undo angefordert}}
-    
-    E3 --> F3{{"Aktionstyp?"}}
-    
-    F3 -- Unblock --> F4(Block wiederherstellen)
-    F3 -- Block/Soft-Block --> F5(Block/Folgen aufheben)
-    F3 -- Mute --> F6(Akteur entstummen: unmuteActor)
-    F3 -- Follow --> F7(Entfolgen)
-    F3 -- Unfollow --> F8(Wieder folgen)
-    
-    F4 --> E4{{Aktion erfolgreich rückgängig gemacht}}
-    F5 --> E4
-    F6 --> E4
-    F7 --> E4
-    F8 --> E4
-    
-    E4 --> F9(Verlaufseintrag als rückgängig markieren)
-    F9 --> E5{{Datenbestand erfolgreich rollbacked}}
-```
+- Bis zu 50 echte Massenaktionen lokal speichern.
+- Ziele, Zeitpunkt und Aktionsart nachvollziehen.
+- Blockieren, Entblocken, Folgen, Entfolgen und Stummschalten über die passende Gegenaktion zurücknehmen.
+- Bei Soft-Blocks transparent darauf hinweisen, dass fremde Follower-Beziehungen nicht automatisch rekonstruiert werden können.
+- Auch Undo-Aktionen zuerst durch die gemeinsame Vorschau und Schutzprüfung führen.
+
+---
+
+## 🛡️ Schutzcenter, Aktionsvorschau & Wiederaufnahme
+
+Das Schutzcenter steht nach der Anmeldung oberhalb der Module:
+
+1. **Schutzregeln je Aktion** festlegen. Whitelist, Mutuals, gefolgte Konten und eigene Follower können je Aktionsart geschützt werden.
+2. In einem Modul Konten auswählen und die Massenaktion öffnen.
+3. In der **Aktionsvorschau** Ziele, Schutzgründe und manuelle Ausschlüsse kontrollieren.
+4. Den Auftrag sofort ausführen oder dauerhaft speichern und später starten.
+5. Bei einer Unterbrechung **Abgleichen & fortsetzen** wählen. C.T.H.U.L.H.U. lädt Block- und Follow-Datensätze neu, bevor weitere Änderungen erfolgen.
+
+Die gemeinsame Queue gilt für Blockieren, Block-Import, Entblocken, Folgen, Entfolgen, Soft-Block, Stummschalten, Aufheben einer Stummschaltung und die Umwandlung von Blocks in Mutes. Sie arbeitet Konten bewusst nacheinander ab. Das ist langsamer als ungezügelte Parallelität, lässt sich aber sicher speichern, prüfen und wiederaufnehmen.
+
+Jeder Eintrag speichert eine eigene technische Kennung. Bereits vorhandene Records werden nicht doppelt erstellt; bereits entfernte Records werden nicht erneut gelöscht. Nach einer verlorenen Serverantwort prüft die Wiederaufnahme den tatsächlichen Repository-Stand. Pro Konto verhindert die Web-Locks-API konkurrierende Queues in mehreren Tabs.
+
+Die lokale Warteschlange enthält DIDs, Handles, Aktionsart und Fortschritt, jedoch keine Zugangsdaten. Ein Speicherfehler stoppt vor weiteren Kontoänderungen. Eine Simulation kann nicht als echte Aktion fortgesetzt werden.
+
+---
+
+## ⏳ Zeitlich begrenzte Stummschaltungen
+
+Für **Stummschalten** und **Block in Stummschaltung umwandeln** stehen vier Varianten bereit:
+
+- unbegrenzt,
+- ein Tag,
+- eine Woche,
+- eigener zukünftiger Zeitpunkt.
+
+Nur eine von C.T.H.U.L.H.U. neu gesetzte Stummschaltung erhält einen Ablaufzeitpunkt. Bereits vorher stummgeschaltete Konten bleiben unbefristet, weil die Anwendung keine fremden Entscheidungen adoptiert. Fällige Einträge werden bei geöffneter App oder nach der nächsten Anmeldung geprüft. Fehlgeschlagene Aufhebungen bleiben sichtbar und können erneut angestoßen werden.
+
+Die lokale Ablaufübersicht erlaubt außerdem, eine Vormerkung zu entfernen, ohne die aktuelle Stummschaltung aufzuheben.
+
+---
+
+## ♿ Ansicht & Barrierefreiheit
+
+Die Einstellungen sind bereits vor der Anmeldung erreichbar und bleiben lokal im Browser erhalten:
+
+- **Ruhige Ansicht:** reduziert Dekoration, Leuchteffekte und visuelle Unruhe.
+- **Hoher Kontrast:** verstärkt Text, Flächen, Rahmen und Fokusmarkierungen.
+- **Bewegung reduzieren:** deaktiviert Animationen und weiche Übergänge; die Systemeinstellung `prefers-reduced-motion` wird beim ersten Besuch berücksichtigt.
+- **Kompakte Kontolisten:** stellt lange Kartenverzeichnisse platzsparend als Zeilen dar.
+- **Textgröße:** 100, 115 oder 130 Prozent.
+- **Tastatur:** Tabs mit Pfeiltasten, `Pos1` und `Ende` bedienen; sichtbare Fokusmarkierungen und ein Sprunglink erleichtern die Navigation.
+- **Semantik:** Tablist, Tabs, Panels, Statusbereiche, Kontolisten und Aktivitätsprotokoll besitzen passende ARIA-Rollen und Beziehungen.
 
 ---
 
@@ -324,11 +327,11 @@ flowchart TD
 
 ### Voraussetzungen
 
-- [Node.js](https://nodejs.org/) v18 oder höher
+- [Node.js](https://nodejs.org/) 18 oder neuer
 - Ein [Bluesky](https://bsky.app)-Konto
-- Ein **App-Passwort** (Einstellungen → Privatsphäre & Sicherheit → App-Passwörter)
+- Ein eigenes **App-Passwort** für C.T.H.U.L.H.U.
 
-> ⚠️ **Verwende niemals dein Haupt-Passwort.** Erstelle immer ein eigenes App-Passwort für Drittanbieter-Tools.
+> ⚠️ **Verwende nicht dein Hauptpasswort.** Erstelle in Bluesky unter *Einstellungen → Privatsphäre & Sicherheit → App-Passwörter* ein separates App-Passwort.
 
 ### Installation
 
@@ -341,60 +344,108 @@ npm install
 ### Server starten
 
 ```bash
-node server.js
+npm start
 ```
 
-Oder unter Windows: Doppelklick auf die Datei `run.bat`.
+Unter Windows kann alternativ `run.bat` gestartet werden. Öffne danach [http://localhost:3000](http://localhost:3000).
 
-Öffne anschließend deinen Browser unter: **http://localhost:3000**
+Die Serveradresse im Login kann für eine eigene PDS-Instanz angepasst werden. Profile lassen sich lokal für den schnelleren Kontowechsel vormerken; Passwörter werden dabei nicht gespeichert.
 
 ### Demo- & Testmodus
 
-Um die UI ohne Bluesky-Login direkt mit Demo-Daten auszuprobieren, rufe folgende URL auf:
-
-```
+```text
 http://localhost:3000/?test=1
 ```
 
-Dies lädt für alle 8 Module vorausgefüllte Testdatensätze.
+Der Testmodus lädt Demo-Daten für alle neun Module und sendet keine Kontoänderungen. Im **Fehlerlabor** kann für die nächste simulierte Massenaktion eines dieser Szenarien aktiviert werden:
+
+- Verbindungsabbruch nach einem erfolgreich bearbeiteten Konto,
+- abgelaufene Sitzung vor dem ersten Konto,
+- Ratenlimit vor dem ersten Konto,
+- Server-Zeitüberschreitung vor dem ersten Konto.
+
+Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die pausierte Queue direkt mit **Abgleichen & fortsetzen** prüfen, ohne dass das Labor zur Dauerinstallation des Untergangs wird.
 
 ---
 
 ## 🔐 Privatsphäre & Sicherheit
 
-- **100% lokal** — Es werden keine Daten an Drittserver gesendet. Alle Anfragen gehen direkt vom Browser an das Bluesky-API (`bsky.social` oder deine eigene PDS-Instanz).
-- **Keine Tracker, Analytics oder Telemetrie.**
-- Deine Anmeldedaten werden ausschließlich im `sessionStorage` deines Browsers abgelegt und beim Schließen des Tabs gelöscht.
-- Whitelist und Aktionsverlauf werden unter deiner DID im `localStorage` gespeichert.
+- Die Anwendung wird lokal bereitgestellt und enthält keine Tracker, Analytics oder Telemetrie.
+- Anmeldedaten und Sitzungstoken liegen ausschließlich im `sessionStorage` des Tabs und werden nicht dauerhaft gespeichert.
+- API-Anfragen gehen direkt an den gewählten PDS beziehungsweise die von Bluesky verwendeten XRPC-Dienste.
+- Der optionale URL-Import ruft ausschließlich die von der nutzenden Person angegebene Adresse ab.
+- Whitelist, Bewertungen, Warteschlange, Listen-Snapshots, Ablaufzeiten, Ansichtseinstellungen und Verlauf liegen im `localStorage` beziehungsweise `sessionStorage` des Browsers.
+- Kontobezogene Daten werden nach DID und PDS-Server getrennt gespeichert.
+- Exporte werden lokal im Browser erzeugt.
+- Schutzdaten werden vor Konto-Massenaktionen vollständig geladen; bei unvollständigen Daten oder unsicherem Zustand pausiert die Queue.
+
+---
+
+## 🧪 Tests & Qualitätssicherung
+
+```bash
+npm test
+```
+
+Die derzeit **38 Tests** prüfen unter anderem:
+
+- Schutzregeln und kombinierte Aktionen,
+- Deduplizierung und vollständige Pagination,
+- Wiederaufnahme nach verlorenen Serverantworten,
+- sichere Soft-Block-Phasen und bestehende Blocks,
+- Speicherfehler vor Kontoänderungen,
+- Simulation ohne API-Aufrufe,
+- erklärbare Audit-Schwellen und unbekannte Daten,
+- Snapshots und Änderungen abonnierter Moderationslisten,
+- zeitlich begrenzte Stummschaltungen,
+- Tastaturnavigation und Ansichtseinstellungen,
+- einmalige Fehlerszenarien im Testlabor.
+
+Zusätzlich prüft `node check-dom-ids.js`, ob alle von JavaScript referenzierten DOM-IDs im HTML vorhanden sind.
 
 ---
 
 ## 🛠️ Technische Architektur
 
-```
+```text
 C.T.H.U.L.H.U./
-├── index.html          # Single-Page-App mit allen Tab-Panels
-├── app.js              # ~6.000 Zeilen: State-Verwaltung, API-Logik und UI-Rendering
-├── style.css           # ~2.100 Zeilen: Glassmorphism Design-System
-├── server.js           # Minimaler Node.js Server zur Bereitstellung der statischen Dateien
-├── run.bat             # Windows-Starter per Doppelklick
-└── screenshots/        # Bilder für die README.md
+├── index.html              # Single-Page-App und neun Arbeitsbereiche
+├── app.js                  # Sitzungszustand, XRPC-Aufrufe und bestehende Modul-Logik
+├── style.css               # Zentrales Design-System
+├── safety-core.js          # Wiederaufnehmbare Konto-Warteschlange
+├── safety-ui.js            # Schutzcenter und Aktionsvorschau
+├── ghost-analysis.js       # Reine, testbare Audit-Auswertung
+├── ghost-ui.js             # Erklärbarer Geister-Auditor
+├── list-monitor-core.js    # Snapshot-Vergleich für Listen-Abos
+├── list-monitor-ui.js      # Scan, Verlauf und Export von Listenänderungen
+├── timed-mute-core.js      # Zustandsmodell für Ablaufzeiten
+├── timed-mute-ui.js        # Prüfung und Verwaltung fälliger Mutes
+├── a11y-core.js            # Normalisierte Ansichtseinstellungen und Tab-Navigation
+├── a11y-ui.js              # Barrierearme Bedienoberfläche und ARIA-Ergänzungen
+├── test-lab-core.js        # Deterministische Fehlerszenarien
+├── test-lab.js             # Interaktives Fehlerlabor im Demo-Modus
+├── tests/                  # Node-Test-Suite
+├── server.js               # Minimaler lokaler HTTP-Server
+├── run.bat                 # Windows-Startdatei
+└── screenshots/            # Abbildungen für diese README
 ```
+
+Die neuen Kernmodule verwenden kleine UMD-Schnittstellen. Dadurch laufen dieselben zustandsbezogenen Funktionen im Browser und direkt in Node-Tests, ohne ein Frontend-Framework oder einen kosmischen Paketmanager im Paketmanager.
 
 ---
 
 ## 🤝 Mitwirken
 
-Beiträge, Fehlerberichte und Feature-Ideen sind herzlich willkommen! Bitte erstelle ein [Issue](https://github.com/kolkrabeofdoom/CTHULHU/issues) oder reiche einen Pull Request ein.
+Beiträge, Fehlerberichte, Forschungshinweise und Feature-Ideen sind willkommen. Bitte erstelle ein [Issue](https://github.com/kolkrabeofdoom/CTHULHU/issues) oder reiche einen Pull Request ein. Ein solidarischer Umgang miteinander ist dabei Teil der technischen Qualität, kein optionales Theme.
 
 ---
 
 ## 📜 Lizenz
 
-[MIT](LICENSE) — Freie Nutzung, Modifikation und Weitergabe.
+[MIT](LICENSE) — freie Nutzung, Modifikation und Weitergabe.
 
 ---
 
 ## 🐦 Mit 🖤 entwickelt für die Bluesky-Community
 
-*Von [Kolkrabe of Doom](https://bsky.app/profile/kolkrabe.bsky.social) — "Just your average postanarchist nerd raven"*
+*Von [Kolkrabe of Doom](https://bsky.app/profile/kolkrabe.bsky.social) — „Just your average postanarchist nerd raven“*

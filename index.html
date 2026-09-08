@@ -9,8 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="safety.css">
+    <link rel="stylesheet" href="list-monitor.css">
+    <link rel="stylesheet" href="a11y.css">
+    <link rel="stylesheet" href="test-lab.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Direkt zum Hauptinhalt</a>
     <div class="glass-bg"></div>
     <div class="app-container">
         <!-- HEADER -->
@@ -32,7 +37,7 @@
             <p class="subtitle">Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</p>
         </header>
 
-        <main class="app-content">
+        <main class="app-content" id="main-content" tabindex="-1">
             <!-- SECTION 1: LOGIN (VISIBLE BY DEFAULT) -->
             <section id="login-section" class="card fade-in">
                 <h2>1. Mit Bluesky verbinden</h2>
@@ -771,7 +776,7 @@
                         <div class="card stats-card fade-in">
                             <h3>Follower-Audit & Status</h3>
                             <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
-                                Analysiere deine Follower, um Spam-Bots oder völlig inaktive Accounts zu identifizieren.
+                                Prüfe nachvollziehbare Profil- und Aktivitätshinweise. Diese Kriterien beweisen weder Automatisierung noch unerwünschtes Verhalten.
                             </p>
                             <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
                                 <input type="checkbox" id="checkbox-ghosts-inactivity" style="width: auto; margin: 0;">
@@ -787,15 +792,15 @@
                             <div class="stats-grid">
                                 <div class="stat-item error">
                                     <span class="stat-value" id="stat-ghosts-bots">0</span>
-                                    <span class="stat-label">Spam-Bots</span>
+                                    <span class="stat-label">Mit Hinweisen</span>
                                 </div>
                                 <div class="stat-item warning" style="border-color: rgba(132, 204, 22, 0.3); color: #a3e635;">
                                     <span class="stat-value" id="stat-ghosts-zombies">0</span>
-                                    <span class="stat-label">Zombie-Verdacht</span>
+                                    <span class="stat-label">Manuell unauffällig</span>
                                 </div>
                                 <div class="stat-item warning">
                                     <span class="stat-value" id="stat-ghosts-inactive">0</span>
-                                    <span class="stat-label">Inaktiv</span>
+                                    <span class="stat-label">Älterer Feed-Eintrag</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-ghosts-selected">0</span>
@@ -817,7 +822,7 @@
                             <h3>Soft-Block Aktionen</h3>
                             <p class="info-text" style="font-size: 0.85rem; margin-bottom: 15px; line-height: 1.4;">
                                 💡 **Was ist ein Soft-Block?** <br>
-                                Der Account wird blockiert und sofort wieder entblockt. Dadurch wird er gezwungen, dir zu entfolgen, ohne dauerhaft gesperrt zu bleiben. Perfekt, um Karteileichen und Bots loszuwerden!
+                                Der Account wird blockiert und sofort wieder entblockt. Dadurch werden Folgebeziehungen gelöst. Entfernte Abonnements anderer Konten können nicht wiederhergestellt werden. Prüfe die Konten und die Aktionsvorschau vor der Ausführung.
                             </p>
                             <div class="filter-actions">
                                 <div class="selection-buttons">
@@ -1319,6 +1324,18 @@
         </div>
     </div>
 
+    <script src="safety-core.js"></script>
+    <script src="ghost-analysis.js"></script>
+    <script src="list-monitor-core.js"></script>
+    <script src="timed-mute-core.js"></script>
+    <script src="a11y-core.js"></script>
+    <script src="test-lab-core.js"></script>
     <script src="app.js"></script>
+    <script src="ghost-ui.js"></script>
+    <script src="safety-ui.js"></script>
+    <script src="timed-mute-ui.js"></script>
+    <script src="list-monitor-ui.js"></script>
+    <script src="a11y-ui.js"></script>
+    <script src="test-lab.js"></script>
 </body>
 </html>

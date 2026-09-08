@@ -2,6 +2,8 @@
 
 # Test- und Diagnoseskripte (enthalten Zugangsdaten/App-Passwörter)
 test-*.js
+!test-lab.js
+!test-lab-core.js
 
 # Lokale Node.js-Abhängigkeiten (falls vorhanden)
 node_modules/

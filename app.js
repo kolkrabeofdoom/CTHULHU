@@ -585,8 +585,8 @@ function renderBlocklist() {
         card.className = `block-item fade-in ${user.status} ${isPhantom ? 'phantom' : ''} ${isWhitelisted ? 'whitelisted' : ''}`;
         card.id = `block-card-${user.did.replace(':', '_')}`;
         
-        // Disable checkbox if already unblocked, currently unblocking, or whitelisted
-        const isInteractive = user.status === 'blocked' && !state.isProcessing && !isWhitelisted;
+        // Selection is reviewed against the action-specific policy in the shared preview.
+        const isInteractive = user.status === 'blocked' && !state.isProcessing;
         const disabledAttr = isInteractive ? '' : 'disabled';
         
         let statusLabel = 'Blockiert';
@@ -619,7 +619,7 @@ function renderBlocklist() {
             
         card.innerHTML = `
             <label class="checkbox-container">
-                <input type="checkbox" ${user.selected && !isWhitelisted ? 'checked' : ''} ${disabledAttr} data-did="${user.did}">
+                <input type="checkbox" ${user.selected ? 'checked' : ''} ${disabledAttr} data-did="${user.did}">
                 <span class="checkmark"></span>
             </label>
             ${avatarEl}
@@ -1107,20 +1107,7 @@ DOM.btnUnblockSelected.addEventListener('click', () => {
 });
 
 DOM.btnUnblockAll.addEventListener('click', () => {
-    const listToUnblock = state.blockedUsers.filter(u => u.status !== 'unblocked' && !state.whitelist.has(u.did));
-    if (listToUnblock.length === 0) {
-        alert('Keine blockierten Konten zum Entfernen vorhanden (oder alle geschützten wurden übersprungen)!');
-        return;
-    }
-    
-    const totalBlocked = state.blockedUsers.filter(u => u.status !== 'unblocked').length;
-    const skipped = totalBlocked - listToUnblock.length;
-    const skipMsg = skipped > 0 ? `\n(Achtung: ${skipped} geschützte Konten auf der Whitelist werden übersprungen)` : '';
-    
-    const confirmMessage = `Bist du sicher, dass du ${listToUnblock.length} Blocks auf einmal aufheben möchtest?${skipMsg}\nDies kann nicht rückgängig gemacht werden.`;
-    if (confirm(confirmMessage)) {
-        startUnblockingFlow(listToUnblock);
-    }
+    startUnblockingFlow(state.blockedUsers.filter(u => u.status !== 'unblocked'));
 });
 
 DOM.btnMuteSelected.addEventListener('click', () => {
@@ -1130,37 +1117,12 @@ DOM.btnMuteSelected.addEventListener('click', () => {
         return;
     }
     
-    const confirmMessage = `Möchtest du die ${listToMute.length} ausgewählten Accounts stummschalten und gleichzeitig entblocken?`;
-    if (confirm(confirmMessage)) {
-        startMutingFlow(listToMute);
-    }
+    startMutingFlow(listToMute);
 });
 
 // Start the muting flow (convert blocks to mute)
 function startMutingFlow(users) {
-    state.queue = users.map(u => u.did);
-    state.runTotal = users.length;
-    state.isProcessing = true;
-    state.isPaused = false;
-    state.activeWorker = processMuteQueue;
-    
-    // UI state adjustments
-    setActionButtonsDisabled(true);
-    DOM.progressContainer.classList.remove('hidden');
-    DOM.executionControls.classList.remove('hidden');
-    DOM.finishedControls.classList.add('hidden');
-    DOM.btnPause.classList.remove('hidden');
-    DOM.btnResume.classList.add('hidden');
-    DOM.btnCancel.disabled = false;
-    
-    log(`Starte die Umwandlung von ${state.queue.length} Blocks in Stummschaltung...`, 'system');
-    updateStats();
-    renderBlocklist();
-    
-    state.abortController = new AbortController();
-    
-    // Start processing queue with muting worker
-    processMuteQueue();
+    return batchSafety.preview('convert', users);
 }
 
 async function processMuteQueue() {
@@ -1282,30 +1244,7 @@ async function processMuteQueue() {
 
 // Start the unblocking flow
 function startUnblockingFlow(users) {
-    state.currentUnblockAction = { description: 'Block-Entferner: Entblockt: ' + users.map(u => '@' + u.handle).join(', '), targets: users.map(u => ({ did: u.did, handle: u.handle })) };
-    state.queue = users.map(u => u.did);
-    state.runTotal = users.length;
-    state.isProcessing = true;
-    state.isPaused = false;
-    state.activeWorker = processQueue;
-    
-    // UI state adjustments
-    setActionButtonsDisabled(true);
-    DOM.progressContainer.classList.remove('hidden');
-    DOM.executionControls.classList.remove('hidden');
-    DOM.finishedControls.classList.add('hidden');
-    DOM.btnPause.classList.remove('hidden');
-    DOM.btnResume.classList.add('hidden');
-    DOM.btnCancel.disabled = false;
-    
-    log(`Starte das Aufheben von ${state.queue.length} Blocks...`, 'system');
-    updateStats();
-    renderBlocklist(); // Redraw to update disabled elements
-    
-    state.abortController = new AbortController();
-    
-    // Start processing queue
-    processQueue();
+    return batchSafety.preview('unblock', users);
 }
 
 // Process the unblocking queue in batches (concurrency of 3-5 requests)
@@ -1925,35 +1864,7 @@ async function processRestoreQueue() {
 
 // Start the block restoring (import) flow
 async function startRestoringFlow(usersToRestore) {
-    state.usersToRestore = usersToRestore;
-    state.queue = usersToRestore.map(u => u.did);
-    state.runTotal = usersToRestore.length;
-    state.isProcessing = true;
-    state.isPaused = false;
-    state.activeWorker = processRestoreQueue;
-    
-    state.restoreStats = {
-        success: 0,
-        error: 0,
-        total: usersToRestore.length,
-        successfullyBlocked: []
-    };
-    
-    // UI state adjustments
-    setActionButtonsDisabled(true);
-    DOM.progressContainer.classList.remove('hidden');
-    DOM.executionControls.classList.remove('hidden');
-    DOM.btnPause.classList.remove('hidden');
-    DOM.btnResume.classList.add('hidden');
-    DOM.btnCancel.disabled = false;
-    
-    log(`Starte das Importieren von ${state.queue.length} Blocks...`, 'system');
-    updateRestoreStats();
-    
-    state.abortController = new AbortController();
-    
-    // Start processing restoring queue
-    processRestoreQueue();
+    return batchSafety.preview('block', usersToRestore);
 }
 
 // Rescan Blocklist Handlers
@@ -3135,73 +3046,11 @@ function renderTargetFollowers() {
 }
 
 function startFollowingFlow() {
-    const listToFollow = state.targetFollowers.filter(f => f.selected && f.relation !== 'following' && f.relation !== 'mutual' && f.relation !== 'blocked' && f.status !== 'followed');
-    
-    if (listToFollow.length === 0) {
-        alert('Bitte wähle mindestens ein Profil zum Folgen aus!');
-        return;
-    }
-    
-    // Bypass confirm dialog in mock/test mode
-    if (state.session && state.session.did !== 'did:plc:testuser123') {
-        const confirmMsg = `Bist du sicher, dass du den ${listToFollow.length} ausgewählten Accounts automatisiert folgen möchtest?`;
-        if (!confirm(confirmMsg)) return;
-    }
-    
-    state.currentFollowAction = { type: 'follow', description: 'Follower-Kopierer: Gefolgt: ' + listToFollow.map(u => '@' + u.handle).join(', '), targets: listToFollow.map(u => ({ did: u.did, handle: u.handle })) };
-    
-    state.followQueue = listToFollow.map(u => u.did);
-    state.followRunTotal = listToFollow.length;
-    state.isFollowProcessing = true;
-    state.isFollowPaused = false;
-    
-    setFollowButtonsDisabled(true);
-    DOM.followProgressContainer.classList.remove('hidden');
-    DOM.followExecutionControls.classList.remove('hidden');
-    DOM.btnFollowPause.classList.remove('hidden');
-    DOM.btnFollowResume.classList.add('hidden');
-    DOM.btnFollowCancel.disabled = false;
-    
-    log(`Starte automatisiertes Folgen für ${state.followQueue.length} Accounts...`, 'system');
-    updateFollowProgress();
-    renderTargetFollowers();
-    
-    processFollowQueue();
+    return batchSafety.preview('follow', state.targetFollowers.filter(u => u.selected && !['following', 'mutual', 'blocked'].includes(u.relation) && u.status !== 'followed'));
 }
 
 function startUnfollowingFlow() {
-    const listToUnfollow = state.targetFollowers.filter(f => f.selected && f.status !== 'unfollowed');
-    
-    if (listToUnfollow.length === 0) {
-        alert('Bitte wähle mindestens ein Profil zum Entfolgen aus!');
-        return;
-    }
-    
-    // Bypass confirm dialog in mock/test mode
-    if (state.session && state.session.did !== 'did:plc:testuser123') {
-        const confirmMsg = `Bist du sicher, dass du den ${listToUnfollow.length} ausgewählten Accounts entfolgen möchtest?`;
-        if (!confirm(confirmMsg)) return;
-    }
-    
-    state.currentFollowAction = { type: 'unfollow', description: 'Follower-Cleaner: Entfolgt: ' + listToUnfollow.map(u => '@' + u.handle).join(', '), targets: listToUnfollow.map(u => ({ did: u.did, handle: u.handle })) };
-    
-    state.followQueue = listToUnfollow.map(u => u.did);
-    state.followRunTotal = listToUnfollow.length;
-    state.isFollowProcessing = true;
-    state.isFollowPaused = false;
-    
-    setFollowButtonsDisabled(true);
-    DOM.followProgressContainer.classList.remove('hidden');
-    DOM.followExecutionControls.classList.remove('hidden');
-    DOM.btnFollowPause.classList.remove('hidden');
-    DOM.btnFollowResume.classList.add('hidden');
-    DOM.btnFollowCancel.disabled = false;
-    
-    log(`Starte automatisiertes Entfolgen für ${state.followQueue.length} Accounts...`, 'system');
-    updateFollowProgress();
-    renderTargetFollowers();
-    
-    processUnfollowQueue();
+    return batchSafety.preview('unfollow', state.targetFollowers.filter(u => u.selected && u.status !== 'unfollowed'));
 }
 
 function updateFollowProgress() {
@@ -4277,19 +4126,7 @@ function renderOverlapFollowers() {
 }
 
 function startOverlapFollowFlow() {
-    const list = state.overlapFollowers.filter(f => f.selected && f.status !== 'followed');
-    if (list.length === 0) {
-        alert('Bitte wähle mindestens ein Profil aus!');
-        return;
-    }
-    
-    state.followQueue = list.map(u => u.did);
-    state.followRunTotal = list.length;
-    
-    DOM.overlapProgressContainer.classList.remove('hidden');
-    updateOverlapFollowProgress();
-    
-    processOverlapFollowQueue();
+    return batchSafety.preview('follow', state.overlapFollowers.filter(u => u.selected && u.status !== 'followed'));
 }
 
 function updateOverlapFollowProgress() {
@@ -4370,8 +4207,8 @@ function initGhostsTab() {
     }
     
     DOM.btnGhostsSelectAll.addEventListener('click', () => {
-        state.ghostFollowers.forEach(f => {
-            if (f.status !== 'unfollowed') {
+        getFilteredGhostFollowers().forEach(f => {
+            if (f.status !== 'unfollowed' && !ghostAuditUI.isReviewed(f)) {
                 f.selected = true;
             }
         });
@@ -4393,7 +4230,7 @@ async function fetchLastPostDate(did) {
         const url = `${state.session.serverUrl}/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(did)}&limit=1`;
         const data = await apiFetch(url);
         if (data && data.feed && data.feed.length > 0) {
-            return data.feed[0].post.record.createdAt;
+            return data.feed[0].reason?.indexedAt || data.feed[0].post.record.createdAt;
         }
     } catch (err) {
         // Ignorieren
@@ -4451,6 +4288,7 @@ async function runGhostsAudit() {
     
     try {
         state.ghostFollowers = [];
+        state.ghostAuditPartial = false;
         
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
         if (isMock) {
@@ -4459,9 +4297,9 @@ async function runGhostsAudit() {
             const mockAudited = [
                 { did: 'did:plc:regular3', handle: 'regular-troll.bsky.social', displayName: 'Regular Troll', relation: 'mutual' },
                 { did: 'did:plc:target2', handle: 'target-follower.bsky.social', displayName: 'Target Follower', relation: 'follower' },
-                { did: 'did:plc:target3', handle: 'target-none.bsky.social', displayName: 'Target None (Bot)', relation: 'follower' },
-                { did: 'did:plc:target4', handle: 'target-none2.bsky.social', displayName: 'Target None 2 (Inactive)', relation: 'follower' },
-                { did: 'did:plc:zombie1', handle: 'zombie-spammer.bsky.social', displayName: 'Zombie Spammer', relation: 'follower' }
+                { did: 'did:plc:target3', handle: 'target-none.bsky.social', displayName: 'Profil ohne Bio', relation: 'follower' },
+                { did: 'did:plc:target4', handle: 'target-none2.bsky.social', displayName: 'Lesendes Profil', relation: 'follower' },
+                { did: 'did:plc:zombie1', handle: 'zombie-spammer.bsky.social', displayName: 'Profil mit vielen Follows', relation: 'follower' }
             ];
             
             state.ghostFollowers = mockAudited.map(f => {
@@ -4475,6 +4313,7 @@ async function runGhostsAudit() {
                     lastPost = new Date().toISOString();
                 } else if (f.did === 'did:plc:zombie1') {
                     lastPost = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+                    follows = 900; followers = 20;
                 } else if (f.did === 'did:plc:target2') {
                     lastPost = new Date(Date.now() - 120 * 24 * 60 * 60 * 1000).toISOString(); // 120 days ago -> inactive
                 } else if (f.did === 'did:plc:target3') {
@@ -4506,13 +4345,14 @@ async function runGhostsAudit() {
                     avatar: '',
                     relation: f.relation,
                     status: 'idle',
-                    selected: f.did === 'did:plc:target3' || f.did === 'did:plc:target4' || f.did === 'did:plc:zombie1' || (checkInactivity && f.did === 'did:plc:target2')
+                    selected: false
                 };
             });
             
         } else {
             log('Rufe deine Follower-Liste ab...', 'info');
             const followerDids = [];
+            const followerProfiles = new Map();
             let cursor = '';
             let page = 1;
             do {
@@ -4522,20 +4362,21 @@ async function runGhostsAudit() {
                 if (data.followers) {
                     data.followers.forEach(f => {
                         followerDids.push(f.did);
-                        if (!state.detailedProfilesMap.has(f.did)) {
+                        followerProfiles.set(f.did, f);
+                        {
                             state.detailedProfilesMap.set(f.did, {
                                 did: f.did,
                                 description: f.description || '',
-                                postsCount: 0,
-                                followersCount: 0,
-                                followsCount: 0
+                                postsCount: undefined,
+                                followersCount: undefined,
+                                followsCount: undefined
                             });
                         }
                     });
                 }
                 cursor = data.cursor;
                 page++;
-                if (page > 30) break; // limit to 3000
+                if (page > 30) { state.ghostAuditPartial = !!cursor; break; } // Report the existing 3000-account limit.
             } while (cursor);
             
             log(`${followerDids.length} Follower gefunden. Lade Profildetails...`, 'info');
@@ -4546,9 +4387,9 @@ async function runGhostsAudit() {
                 state.detailedProfilesMap.set(p.did, {
                     did: p.did,
                     description: p.description || '',
-                    postsCount: p.postsCount || 0,
-                    followersCount: p.followersCount || 0,
-                    followsCount: p.followsCount || 0
+                    postsCount: p.postsCount,
+                    followersCount: p.followersCount,
+                    followsCount: p.followsCount
                 });
             });
             
@@ -4576,7 +4417,7 @@ async function runGhostsAudit() {
             const blockedDids = new Set(state.blockedUsers.filter(u => u.status !== 'unblocked').map(u => u.did));
             
             followerDids.forEach(did => {
-                const profile = profiles.find(p => p.did === did);
+                const profile = profiles.find(p => p.did === did) || followerProfiles.get(did);
                 if (!profile) return;
                 
                 let relation = 'follower';
@@ -4610,170 +4451,19 @@ async function runGhostsAudit() {
 }
 
 function updateGhostsStats() {
-    let bots = 0;
-    let zombies = 0;
-    let inactive = 0;
-    let selected = 0;
-    
-    const checkInactivity = DOM.checkboxGhostsInactivity?.checked || false;
-    const ninetyDaysAgo = Date.now() - 90 * 24 * 60 * 60 * 1000;
-    
-    state.ghostFollowers.forEach(f => {
-        const details = state.detailedProfilesMap.get(f.did);
-        if (details) {
-            const isBot = (details.postsCount === 0 && !f.avatar && !details.description) || 
-                          (details.followsCount > 500 && details.followersCount < 50 && (details.followsCount / Math.max(1, details.followersCount)) > 5);
-            const isZombie = !isBot && details.postsCount > 0 && details.followsCount > 500 && details.followersCount < 30 && (details.followsCount / Math.max(1, details.followersCount)) > 8;
-            
-            const isTimeInactive = checkInactivity && details.lastPostDate && (new Date(details.lastPostDate).getTime() < ninetyDaysAgo);
-            
-            if (isBot) bots++;
-            else if (isZombie) zombies++;
-            else if (details.postsCount === 0 || isTimeInactive) inactive++;
-        }
-        if (f.selected) selected++;
-    });
-    
-    DOM.statGhostsBots.textContent = bots;
-    DOM.statGhostsZombies.textContent = zombies;
-    DOM.statGhostsInactive.textContent = inactive;
-    DOM.statGhostsSelected.textContent = selected;
+    return ghostAuditUI.stats();
 }
 
 function getFilteredGhostFollowers() {
-    if (!DOM.ghostsSearchInput) return state.ghostFollowers;
-    const query = DOM.ghostsSearchInput.value.toLowerCase().trim();
-    if (!query) return state.ghostFollowers;
-    
-    return state.ghostFollowers.filter(f => {
-        const details = state.detailedProfilesMap.get(f.did) || {};
-        return f.handle.toLowerCase().includes(query) || 
-               (f.displayName || '').toLowerCase().includes(query) ||
-               (details.description || '').toLowerCase().includes(query);
-    });
+    return ghostAuditUI.filtered();
 }
 
 function renderGhostFollowers() {
-    DOM.ghostsListGrid.innerHTML = '';
-    const filtered = getFilteredGhostFollowers();
-    DOM.ghostsVisibleCountBadge.textContent = `${filtered.length} von ${state.ghostFollowers.length} angezeigt`;
-    
-    if (filtered.length === 0) {
-        DOM.ghostsListGrid.classList.add('hidden');
-        DOM.emptyGhosts.classList.remove('hidden');
-        return;
-    }
-    
-    DOM.emptyGhosts.classList.add('hidden');
-    DOM.ghostsListGrid.classList.remove('hidden');
-    
-    const checkInactivity = DOM.checkboxGhostsInactivity?.checked || false;
-    const ninetyDaysAgo = Date.now() - 90 * 24 * 60 * 60 * 1000;
-    
-    filtered.forEach(user => {
-        const card = document.createElement('div');
-        let statusClass = user.status;
-        if (user.status === 'unfollowed') statusClass = 'inactive';
-        card.className = `ghost-card fade-in ${statusClass}`;
-        
-        let relationLabel = 'Folgt dir';
-        let badgeClass = 'block-status-badge follower';
-        if (user.relation === 'mutual') {
-            relationLabel = 'Mutual';
-            badgeClass = 'block-status-badge mutual';
-        }
-        
-        if (user.status === 'processing') {
-            relationLabel = 'Soft-Block...';
-            badgeClass = 'block-status-badge processing';
-        } else if (user.status === 'unfollowed') {
-            relationLabel = 'Bereinigt ✓';
-            badgeClass = 'block-status-badge none';
-        }
-        
-        const details = state.detailedProfilesMap.get(user.did) || {};
-        let qualityBadgeHtml = '';
-        
-        const isBot = (details.postsCount === 0 && !user.avatar && !details.description) || 
-                      (details.followsCount > 500 && details.followersCount < 50 && (details.followsCount / Math.max(1, details.followersCount)) > 5);
-        const isZombie = !isBot && details.postsCount > 0 && details.followsCount > 500 && details.followersCount < 30 && (details.followsCount / Math.max(1, details.followersCount)) > 8;
-        
-        const isTimeInactive = checkInactivity && details.lastPostDate && (new Date(details.lastPostDate).getTime() < ninetyDaysAgo);
-        
-        if (isBot) {
-            qualityBadgeHtml = `<span class="quality-badge spambot">⚠️ Bot?</span>`;
-        } else if (isZombie) {
-            qualityBadgeHtml = `<span class="quality-badge zombie">🧟 Zombie?</span>`;
-        } else if (details.postsCount === 0) {
-            qualityBadgeHtml = `<span class="quality-badge inactive">💤 Inaktiv</span>`;
-        } else if (isTimeInactive) {
-            qualityBadgeHtml = `<span class="quality-badge inactive" style="background: rgba(147, 197, 253, 0.2); border-color: rgba(147, 197, 253, 0.4); color: #93c5fd;">💤 Inaktiv (>90 Tage)</span>`;
-        }
-        
-        const bioHtml = details.description ? `<div class="ghost-card-bio" title="${details.description}">${details.description}</div>` : '';
-        
-        const avatarSrc = user.avatar || '';
-        const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="ghost-card-avatar" onerror="this.src=''; this.className='ghost-card-avatar ghost-card-avatar-placeholder'">`
-            : `<div class="ghost-card-avatar ghost-card-avatar-placeholder"></div>`;
-            
-        const isInteractive = user.status !== 'unfollowed';
-        if (isZombie && user.selected) card.classList.add('ghost-zombie-selected');
-        if (isBot) card.classList.add('ghost-bot-card');
-        
-        card.innerHTML = `
-            <div class="ghost-card-avatar-wrap">
-                ${avatarEl}
-            </div>
-            <div class="ghost-card-badge-wrap">
-                ${qualityBadgeHtml}
-            </div>
-            <div class="ghost-card-handle">${user.handle}</div>
-            <div class="ghost-card-followers"><strong>${details.followersCount || 0}</strong> Followern</div>
-            ${bioHtml}
-            <div class="ghost-card-footer">
-                <span class="ghost-card-status">${user.status === 'unfollowed' ? 'Bereinigt ✓' : 'Aktiv'}</span>
-                <label class="ghost-checkbox-container">
-                    <input type="checkbox" ${user.selected && isInteractive ? 'checked' : ''} ${isInteractive ? '' : 'disabled'} data-did="${user.did}">
-                    <span class="ghost-checkmark"></span>
-                </label>
-            </div>
-        `;
-        
-        const cb = card.querySelector('input[type="checkbox"]');
-        if (cb) {
-            cb.addEventListener('change', () => {
-                user.selected = cb.checked;
-                updateGhostsStats();
-            });
-        }
-        
-        DOM.ghostsListGrid.appendChild(card);
-    });
+    return ghostAuditUI.render();
 }
 
 function startSoftBlockingFlow() {
-    const list = state.ghostFollowers.filter(f => f.selected && f.status !== 'unfollowed');
-    if (list.length === 0) {
-        alert('Bitte wähle mindestens ein Profil aus!');
-        return;
-    }
-    
-    if (state.session && state.session.did !== 'did:plc:testuser123') {
-        if (!confirm(`Bist du sicher, dass du ${list.length} Accounts per Soft-Block entfernen möchtest? (Die Konten folgen dir danach nicht mehr)`)) {
-            return;
-        }
-    }
-    
-    state.currentFollowAction = { type: 'softblock', description: 'Geister-Auditor: Soft-Block: ' + list.map(u => '@' + u.handle).join(', '), targets: list.map(u => ({ did: u.did, handle: u.handle })) };
-    
-    state.followQueue = list.map(u => u.did);
-    state.followRunTotal = list.length;
-    
-    DOM.ghostsProgressContainer.classList.remove('hidden');
-    updateGhostsProgress();
-    
-    processSoftBlockQueue();
+    return batchSafety.preview('softblock', state.ghostFollowers.filter(u => u.selected && u.status !== 'unfollowed' && !ghostAuditUI.isReviewed(u)));
 }
 
 function updateGhostsProgress() {
@@ -5183,91 +4873,7 @@ function renderInteractionReplies() {
 }
 
 async function runBulkInteractionAction(actionType) {
-    const list = state.selectedPostReplies.filter(r => r.selected && r.status !== 'blocked' && r.status !== 'followed');
-    if (list.length === 0) {
-        alert('Bitte wähle mindestens einen Kommentar aus!');
-        return;
-    }
-    
-    if (actionType === 'block') {
-        if (state.session && state.session.did !== 'did:plc:testuser123') {
-            if (!confirm(`Bist du sicher, dass du ${list.length} Accounts blockieren möchtest?`)) return;
-        }
-        
-        log(`Blockiere ${list.length} Accounts in der Warteschlange...`, 'system');
-        
-        for (const item of list) {
-            item.status = 'processing';
-            renderInteractionReplies();
-            try {
-                const isMock = state.session && state.session.did === 'did:plc:testuser123';
-                if (isMock) {
-                    await new Promise(resolve => setTimeout(resolve, 200));
-                    log(`[Mock] Blockiert: @${item.handle}`, 'success');
-                } else {
-                    await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            repo: state.session.did,
-                            collection: 'app.bsky.graph.block',
-                            record: {
-                                $type: 'app.bsky.graph.block',
-                                subject: item.did,
-                                createdAt: new Date().toISOString()
-                            }
-                        })
-                    });
-                    log(`Erfolgreich blockiert: @${item.handle}`, 'success');
-                }
-                item.status = 'blocked';
-                item.selected = false;
-                
-            } catch (err) {
-                item.status = 'error';
-                log(`Fehler beim Blockieren von @${item.handle}: ${getErrorMessage(err)}`, 'error');
-            }
-        }
-        
-    } else {
-        log(`Folge ${list.length} Accounts in der Warteschlange...`, 'system');
-        
-        for (const item of list) {
-            item.status = 'processing';
-            renderInteractionReplies();
-            try {
-                const isMock = state.session && state.session.did === 'did:plc:testuser123';
-                if (isMock) {
-                    await new Promise(resolve => setTimeout(resolve, 200));
-                    log(`[Mock] Gefolgt: @${item.handle}`, 'success');
-                } else {
-                    await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            repo: state.session.did,
-                            collection: 'app.bsky.graph.follow',
-                            record: {
-                                $type: 'app.bsky.graph.follow',
-                                subject: item.did,
-                                createdAt: new Date().toISOString()
-                            }
-                        })
-                    });
-                    log(`Erfolgreich gefolgt: @${item.handle}`, 'success');
-                }
-                item.status = 'followed';
-                item.selected = false;
-                state.myFollows.add(item.did);
-                
-            } catch (err) {
-                item.status = 'error';
-                log(`Fehler beim Folgen von @${item.handle}: ${getErrorMessage(err)}`, 'error');
-            }
-        }
-    }
-    
-    recalculateRelationships();
-    updateInteractStats();
-    renderInteractionReplies();
+    return batchSafety.preview(actionType === 'block' ? 'block' : 'follow', state.selectedPostReplies.filter(u => u.selected));
 }
 
 // --- TAB 6: LIST MANAGER LOGIC ---
@@ -5449,29 +5055,41 @@ async function fetchMyLists() {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
         if (isMock) {
             state.userLists = [
-                { uri: 'at://did:plc:testuser123/app.bsky.graph.list/list1', rkey: 'list1', name: '👥 Meine White-List' },
-                { uri: 'at://did:plc:testuser123/app.bsky.graph.list/list2', rkey: 'list2', name: '🚫 Krypto-Bots blockieren' }
+                { uri: 'at://did:plc:testuser123/app.bsky.graph.list/list1', rkey: 'list1', name: '👥 Meine Kontakte', purpose: 'app.bsky.graph.defs#curatelist', subscriptionKinds: [] },
+                { uri: 'at://did:plc:moderator1/app.bsky.graph.list/list2', rkey: 'list2', name: '🚫 Beispiel-Moderationsliste', purpose: 'app.bsky.graph.defs#modlist', subscriptionKinds: ['block'] },
+                { uri: 'at://did:plc:moderator2/app.bsky.graph.list/list3', rkey: 'list3', name: '🔇 Ruhigere Timeline', purpose: 'app.bsky.graph.defs#modlist', subscriptionKinds: ['mute'] }
             ];
         } else {
-            const res = await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.getLists?actor=${state.session.did}&limit=100`);
-            const lists = res.lists || [];
+            const fetchListPages = async (method, params = '') => {
+                const result = [];
+                const seenCursors = new Set();
+                let cursor = '';
+                do {
+                    let url = `${state.session.serverUrl}/xrpc/${method}?limit=100${params}`;
+                    if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
+                    const page = await apiFetch(url);
+                    result.push(...(page.lists || []));
+                    cursor = page.cursor || '';
+                    if (cursor && seenCursors.has(cursor)) throw new Error(`${method} lieferte wiederholt dieselbe Seite.`);
+                    seenCursors.add(cursor);
+                } while (cursor);
+                return result;
+            };
+            const ownLists = await fetchListPages('app.bsky.graph.getLists', `&actor=${encodeURIComponent(state.session.did)}`);
+            const lists = ownLists.map(list => ({ ...list, subscriptionKinds: [] }));
             
             // Fetch muted lists (subscriptions)
             try {
-                const muteRes = await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.getListMutes?limit=100`);
-                if (muteRes.lists) {
-                    lists.push(...muteRes.lists);
-                }
+                const muteLists = await fetchListPages('app.bsky.graph.getListMutes');
+                lists.push(...muteLists.map(list => ({ ...list, subscriptionKinds: ['mute'] })));
             } catch (muteErr) {
                 log(`Konnte stummgeschaltete Listen-Abonnements nicht laden: ${getErrorMessage(muteErr)}`, 'warning');
             }
             
             // Fetch blocked lists (subscriptions)
             try {
-                const blockRes = await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.getListBlocks?limit=100`);
-                if (blockRes.lists) {
-                    lists.push(...blockRes.lists);
-                }
+                const blockLists = await fetchListPages('app.bsky.graph.getListBlocks');
+                lists.push(...blockLists.map(list => ({ ...list, subscriptionKinds: ['block'] })));
             } catch (blockErr) {
                 log(`Konnte blockierte Listen-Abonnements nicht laden: ${getErrorMessage(blockErr)}`, 'warning');
             }
@@ -5482,7 +5100,10 @@ async function fetchMyLists() {
             for (const l of lists) {
                 if (!seenUris.has(l.uri)) {
                     seenUris.add(l.uri);
-                    uniqueLists.push(l);
+                    uniqueLists.push({ ...l, subscriptionKinds: [...(l.subscriptionKinds || [])] });
+                } else {
+                    const existing = uniqueLists.find(list => list.uri === l.uri);
+                    existing.subscriptionKinds = [...new Set([...(existing.subscriptionKinds || []), ...(l.subscriptionKinds || [])])];
                 }
             }
             
@@ -5491,7 +5112,8 @@ async function fetchMyLists() {
                 rkey: l.uri.split('/').pop(),
                 name: l.name,
                 purpose: l.purpose,
-                description: l.description || ''
+                description: l.description || '',
+                subscriptionKinds: l.subscriptionKinds || []
             }));
         }
         
@@ -5545,6 +5167,7 @@ async function fetchMyLists() {
         }
         
         populateBlockerListsDropdown();
+        window.dispatchEvent(new CustomEvent('cthulhu:lists-loaded'));
     } catch (err) {
         log(`Fehler beim Laden deiner Listen: ${getErrorMessage(err)}`, 'warning');
         DOM.selectUserListsPrimary.innerHTML = '<option value="" disabled>Fehler beim Laden</option>';
@@ -6436,36 +6059,7 @@ async function mergeSelectedLists() {
 // --- NEW FUNCTIONS FOR C.T.H.U.L.H.U. LISTEN-MANAGER EXTENSIONS ---
 
 function startListBatch(type) {
-    if (state.isListsProcessing) return;
-
-    const selected = state.selectedListMembers.filter(m => m.selected);
-    if (selected.length === 0) {
-        alert('Bitte wähle zuerst mindestens ein Mitglied aus!');
-        return;
-    }
-
-    const containsProtected = selected.some(m => m.isProtected);
-    if (containsProtected && (type === 'block' || type === 'mute' || type === 'unfollow')) {
-        const confirmMsg = `Warnung: Die Auswahl enthält geschützte Accounts (Mutuals/Whitelist). Möchtest du sie trotzdem verarbeiten?`;
-        if (!confirm(confirmMsg)) {
-            return;
-        }
-    }
-
-    state.listsQueue = selected.map(m => ({ did: m.did, handle: m.handle, displayName: m.displayName }));
-    state.listsRunTotal = selected.length;
-    state.isListsProcessing = true;
-    state.isListsPaused = false;
-    state.listsOperationType = type;
-
-    if (DOM.listsProgressContainer) DOM.listsProgressContainer.classList.remove('hidden');
-    if (DOM.btnListsPause) DOM.btnListsPause.classList.remove('hidden');
-    if (DOM.btnListsResume) DOM.btnListsResume.classList.add('hidden');
-    updateListsProgressUI(0, state.listsRunTotal, `Verarbeite 0 von ${state.listsRunTotal}...`);
-
-    log(`Starte Massenaktion (${type === 'block' ? 'Blockieren' : type === 'mute' ? 'Stummschalten' : 'Entfolgen'}) für ${state.listsRunTotal} Accounts...`, 'system');
-
-    processListsQueue();
+    return batchSafety.preview(type, state.selectedListMembers.filter(u => u.selected));
 }
 
 function updateListsProgressUI(done, total, text) {
@@ -7008,153 +6602,9 @@ function renderActionHistory() {
 async function rollbackAction(actionId) {
     const action = state.actionHistory.find(a => a.id === actionId);
     if (!action) return;
-    
-    if (action.type === 'softblock') {
-        alert('Ein Soft-Block kann nicht automatisch rückgängig gemacht werden, da der Account dir danach nicht mehr folgt. Du kannst den betroffenen Accounts jedoch wieder folgen.');
-        if (confirm('Möchtest du den bereinigten Accounts wieder folgen?')) {
-            const list = action.targets;
-            state.followQueue = list.map(t => t.did);
-            state.followRunTotal = list.length;
-            
-            DOM.overlapProgressContainer.classList.remove('hidden');
-            updateOverlapFollowProgress();
-            processOverlapFollowQueue();
-        }
-        return;
-    }
-    
-    if (action.type === 'mute') {
-        if (!confirm(`Möchtest du das Stummschalten für diese ${action.targets.length} Accounts aufheben?`)) return;
-        log(`Hebe Stummschaltung auf für ${action.targets.length} Accounts...`, 'system');
-        
-        for (const target of action.targets) {
-            try {
-                const isMock = state.session && state.session.did === 'did:plc:testuser123';
-                if (isMock) {
-                    log(`[Mock] Stummschaltung aufgehoben: @${target.handle}`, 'success');
-                } else {
-                    await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.unmuteActor`, {
-                        method: 'POST',
-                        body: JSON.stringify({ actor: target.did })
-                    });
-                    log(`Stummschaltung aufgehoben: @${target.handle}`, 'success');
-                }
-            } catch (err) {
-                log(`Fehler bei Unmute von @${target.handle}: ${getErrorMessage(err)}`, 'error');
-            }
-        }
-        state.actionHistory = state.actionHistory.filter(a => a.id !== actionId);
-        if (state.session && state.session.did) {
-            localStorage.setItem('cthulhu_action_history_' + state.session.did, JSON.stringify(state.actionHistory));
-        }
-        renderActionHistory();
-        return;
-    }
-    
-    if (!confirm(`Möchtest du die Aktion "${action.description.substring(0, 60)}..." wirklich rückgängig machen?`)) {
-        return;
-    }
-    
-    log(`Rolle Aktion zurück (${action.type})...`, 'system');
-    
-    const undoBtns = DOM.undoHistoryList.querySelectorAll('.btn-undo-rollback');
-    undoBtns.forEach(btn => btn.disabled = true);
-    
-    try {
-        const isMock = state.session && state.session.did === 'did:plc:testuser123';
-        
-        for (const target of action.targets) {
-            log(`Rolle zurück für @${target.handle}...`, 'info');
-            
-            if (isMock) {
-                await new Promise(resolve => setTimeout(resolve, 150));
-            } else {
-                if (action.type === 'follow') {
-                    let rkey = state.myFollowsRkeys.get(target.did);
-                    if (!rkey) {
-                        const res = await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.follow&limit=50`);
-                        const record = (res.records || []).find(r => r.value.subject === target.did);
-                        if (record) rkey = record.uri.split('/').pop();
-                    }
-                    if (rkey) {
-                        await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.deleteRecord`, {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                repo: state.session.did,
-                                collection: 'app.bsky.graph.follow',
-                                rkey: rkey
-                            })
-                        });
-                        state.myFollows.delete(target.did);
-                        state.myFollowsRkeys.delete(target.did);
-                    }
-                } else if (action.type === 'unfollow') {
-                    await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            repo: state.session.did,
-                            collection: 'app.bsky.graph.follow',
-                            record: {
-                                $type: 'app.bsky.graph.follow',
-                                subject: target.did,
-                                createdAt: new Date().toISOString()
-                            }
-                        })
-                    });
-                    state.myFollows.add(target.did);
-                } else if (action.type === 'block') {
-                    let rkey = target.rkey;
-                    if (!rkey) {
-                        const res = await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.block&limit=100`);
-                        const record = (res.records || []).find(r => r.value.subject === target.did);
-                        if (record) rkey = record.uri.split('/').pop();
-                    }
-                    if (rkey) {
-                        await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.deleteRecord`, {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                repo: state.session.did,
-                                collection: 'app.bsky.graph.block',
-                                rkey: rkey
-                            })
-                        });
-                    }
-                } else if (action.type === 'unblock') {
-                    await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            repo: state.session.did,
-                            collection: 'app.bsky.graph.block',
-                            record: {
-                                $type: 'app.bsky.graph.block',
-                                subject: target.did,
-                                createdAt: new Date().toISOString()
-                            }
-                        })
-                    });
-                }
-            }
-        }
-        
-        log(`Rollback erfolgreich durchgeführt!`, 'success');
-        state.actionHistory = state.actionHistory.filter(a => a.id !== actionId);
-        if (state.session && state.session.did) {
-            localStorage.setItem('cthulhu_action_history_' + state.session.did, JSON.stringify(state.actionHistory));
-        }
-        renderActionHistory();
-        
-        if (action.type === 'follow' || action.type === 'unfollow') {
-            recalculateRelationships();
-        } else if (action.type === 'block' || action.type === 'unblock') {
-            fetchAllBlocks();
-        }
-        
-    } catch (err) {
-        log(`Fehler bei Rollback: ${getErrorMessage(err)}`, 'error');
-        alert(`Rollback fehlgeschlagen: ${getErrorMessage(err)}`);
-    } finally {
-        undoBtns.forEach(btn => btn.disabled = false);
-    }
+    const inverse = { block: 'unblock', unblock: 'block', follow: 'unfollow', unfollow: 'follow', mute: 'unmute', softblock: 'follow' };
+    if (action.type === 'softblock') alert('Entfernte Abonnements anderer Konten lassen sich nicht wiederherstellen. Die Vorschau ermöglicht nur eigenes erneutes Folgen.');
+    return batchSafety.preview(inverse[action.type], action.targets);
 }
 
 // --- 2. WHITELIST LOGIC ---
@@ -7746,56 +7196,7 @@ function renderTimelineActors() {
 }
 
 async function startTimelineMuteFlow() {
-    const list = state.timelineActors.filter(a => a.selected && a.status !== 'muted');
-    if (list.length === 0) {
-        alert('Bitte wähle mindestens einen Account zum Stummschalten aus!');
-        return;
-    }
-    
-    if (state.session && state.session.did !== 'did:plc:testuser123') {
-        if (!confirm(`Bist du sicher, dass du diese ${list.length} Accounts auf Bluesky stummschalten möchtest?`)) {
-            return;
-        }
-    }
-    
-    log(`Mute ${list.length} Accounts in der Timeline...`, 'system');
-    
-    const targetsForHistory = [];
-    
-    for (const actor of list) {
-        actor.status = 'processing';
-        renderTimelineActors();
-        
-        try {
-            const isMock = state.session.did === 'did:plc:testuser123';
-            if (isMock) {
-                await new Promise(resolve => setTimeout(resolve, 200));
-                log(`[Mock] Stummgeschaltet: @${actor.handle}`, 'success');
-            } else {
-                await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.muteActor`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        actor: actor.did
-                    })
-                });
-                log(`Erfolgreich stummgeschaltet: @${actor.handle}`, 'success');
-            }
-            actor.status = 'muted';
-            actor.selected = false;
-            targetsForHistory.push({ did: actor.did, handle: actor.handle });
-            
-        } catch (err) {
-            actor.status = 'error';
-            log(`Fehler beim Muten von @${actor.handle}: ${getErrorMessage(err)}`, 'error');
-        }
-    }
-    
-    if (targetsForHistory.length > 0) {
-        addActionToHistory('mute', `Timeline-Filter: Stummgeschaltet: ${targetsForHistory.map(t => '@' + t.handle).join(', ')}`, targetsForHistory);
-    }
-    
-    updateTimelineStats();
-    renderTimelineActors();
+    return batchSafety.preview('mute', state.timelineActors.filter(u => u.selected && u.status !== 'muted'));
 }
 
 // --- BLOCKER FEATURE LOGIC ---
@@ -7836,46 +7237,7 @@ async function blockSingleUser() {
             : await resolveHandleOrDid(actor);
         const targetHandle = isMock ? actor : (actor.startsWith('did:') ? targetDid : actor);
         
-        // Strict follower check (covers both mutuals and followers)
-        const isFollower = isMock 
-            ? (targetDid === 'did:plc:protected1' || targetDid === 'did:plc:target2')
-            : state.myFollowers.has(targetDid);
-            
-        if (isFollower) {
-            throw new Error('Dieser Account folgt dir (Follower oder Mutual) und kann nicht blockiert werden.');
-        }
-        
-        if (!confirm(`Bist du sicher, dass du @${targetHandle} blockieren möchtest?`)) {
-            DOM.btnBlockerSingleBlock.disabled = false;
-            return;
-        }
-        
-        log(`Blockiere @${targetHandle}...`, 'info');
-        
-        if (isMock || state.isDryRun) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            log(`${isMock ? '[Mock]' : '[Dry-Run]'} Blockiert: @${targetHandle}`, 'success');
-        } else {
-            await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    repo: state.session.did,
-                    collection: 'app.bsky.graph.block',
-                    record: {
-                        $type: 'app.bsky.graph.block',
-                        subject: targetDid,
-                        createdAt: new Date().toISOString()
-                    }
-                })
-            });
-            log(`Erfolgreich blockiert: @${targetHandle}`, 'success');
-            
-            // Add to history
-            addActionToHistory('block', `Einzelner Block: @${targetHandle}`, [{ did: targetDid, handle: targetHandle }]);
-        }
-        
-        DOM.blockerSingleIdentifier.value = '';
-        alert(`@${targetHandle} wurde erfolgreich blockiert.`);
+        await batchSafety.preview('block', [{ did: targetDid, handle: targetHandle }]);
     } catch (err) {
         const errMsg = getErrorMessage(err);
         showBlockerSingleError(`Fehler beim Blockieren: ${errMsg}`);
@@ -8332,7 +7694,7 @@ function renderBlockerCandidates() {
             ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
             : `<div class="block-avatar avatar-placeholder"></div>`;
             
-        let isInteractive = user.status !== 'blocked' && user.relation !== 'blocked' && user.relation !== 'mutual' && user.relation !== 'follower' && !state.isBlockerProcessing;
+        let isInteractive = user.status !== 'blocked' && user.relation !== 'blocked' && !state.isBlockerProcessing;
         const disabledAttr = isInteractive ? '' : 'disabled';
         
         const details = state.detailedProfilesMap.get(user.did);
@@ -8411,30 +7773,7 @@ function updateBlockerStats() {
 }
 
 function startBlockerFlow(users) {
-    state.blockerQueue = users.map(u => u.did);
-    state.blockerRunTotal = users.length;
-    state.isBlockerProcessing = true;
-    state.isBlockerPaused = false;
-    
-    DOM.blockerProgressContainer.classList.remove('hidden');
-    DOM.blockerExecutionControls.classList.remove('hidden');
-    DOM.btnBlockerPause.classList.remove('hidden');
-    DOM.btnBlockerResume.classList.add('hidden');
-    DOM.btnBlockerCancel.disabled = false;
-    
-    DOM.btnBlockerSingleBlock.disabled = true;
-    DOM.btnBlockerFollowersLoad.disabled = true;
-    DOM.btnBlockerPostLoad.disabled = true;
-    DOM.btnBlockerSelectAll.disabled = true;
-    DOM.btnBlockerDeselectAll.disabled = true;
-    DOM.btnBlockerBlockSelected.disabled = true;
-    DOM.btnBlockerBlockAll.disabled = true;
-    
-    log(`Starte das Massen-Blockieren für ${state.blockerQueue.length} Accounts...`, 'system');
-    updateBlockerStats();
-    renderBlockerCandidates();
-    
-    processBlockerQueue();
+    return batchSafety.preview('block', users);
 }
 
 async function processBlockerQueue() {
@@ -8756,20 +8095,14 @@ function initBlockerTab() {
     });
     
     DOM.btnBlockerBlockSelected.addEventListener('click', () => {
-        const toBlock = state.blockerCandidates.filter(u => u.selected && u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual');
+        const toBlock = state.blockerCandidates.filter(u => u.selected && u.status !== 'blocked' && u.relation !== 'blocked');
         if (toBlock.length === 0) return;
-        if (state.session && state.session.did !== 'did:plc:testuser123') {
-            if (!confirm(`Bist du sicher, dass du ${toBlock.length} Accounts blockieren möchtest?`)) return;
-        }
         startBlockerFlow(toBlock);
     });
     
     DOM.btnBlockerBlockAll.addEventListener('click', () => {
-        const toBlock = state.blockerCandidates.filter(u => u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual');
+        const toBlock = state.blockerCandidates.filter(u => u.status !== 'blocked' && u.relation !== 'blocked');
         if (toBlock.length === 0) return;
-        if (state.session && state.session.did !== 'did:plc:testuser123') {
-            if (!confirm(`Bist du sicher, dass du ALLE ${toBlock.length} geladenen Accounts blockieren möchtest?`)) return;
-        }
         startBlockerFlow(toBlock);
     });
     

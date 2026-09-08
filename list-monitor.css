@@ -1,0 +1,13 @@
+.list-monitor-card { margin-top: 25px; }
+.list-monitor-controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin: .8rem 0; }
+.list-monitor-controls select { flex: 1 1 18rem; min-width: 0; padding: .7rem; background: rgba(15, 23, 42, .8); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); }
+.list-monitor-status { min-height: 1.5rem; }
+.list-monitor-list { margin: 1rem 0; padding: 1rem; border: 1px solid var(--card-border); border-radius: var(--radius-sm); }
+.list-monitor-list h3 { margin-top: 0; }
+.list-monitor-event { margin-top: .7rem; padding: .6rem; background: rgba(15, 23, 42, .55); border-radius: var(--radius-sm); }
+.list-monitor-event summary { cursor: pointer; }
+.list-monitor-event ul { max-height: 22rem; overflow: auto; padding-left: 1.4rem; }
+.list-monitor-contact { color: #fde68a; font-weight: 600; }
+.list-monitor-error { color: #fecaca; }
+.list-monitor-card :focus-visible { outline: 3px solid #77e8cf; outline-offset: 3px; }
+@media (max-width: 560px) { .list-monitor-controls > * { flex: 1 1 100%; width: 100%; } }

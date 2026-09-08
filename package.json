@@ -1,10 +1,11 @@
 {
   "name": "cthulhu",
-  "version": "2.2.1",
-  "description": "Bluesky Unblocker application (C.T.H.U.L.H.U.)",
+  "version": "2.3.0",
+  "description": "Lokale Bluesky-Suite für Moderation, Listen, Audits und sichere Massenaktionen",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [
     "bluesky",

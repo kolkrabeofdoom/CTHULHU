@@ -8,13 +8,14 @@
 
 ### **C**leanup **T**ool for **H**eavy **U**nblocks, **L**ist **H**andling & **U**ser-**S**ifting
 
-*Eine lokale, browserbasierte Suite zur selbstbestimmten Verwaltung von Bluesky-Konten*
+*Eine lokale Suite zur selbstbestimmten Verwaltung von Bluesky-Konten – als Windows-App oder im Browser*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
+[![Version](https://img.shields.io/badge/version-3.0.0-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-38%20passing-10b981.svg)](#-tests--qualitätssicherung)
+[![Desktop](https://img.shields.io/badge/desktop-Windows%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
+[![Tests](https://img.shields.io/badge/tests-62%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 
@@ -39,6 +40,16 @@
 | 📜 **Verlauf & Whitelist** | Schutzkontakte manuell oder über Interaktionssignale pflegen, sichern und Massenaktionen kontrolliert rückgängig machen |
 
 Alle Konto-Massenaktionen laufen seit Version 2.3.0 durch eine gemeinsame Vorschau mit Schutzregeln und wiederaufnehmbarer Warteschlange. Listenoperationen wie Klonen oder Verschmelzen behalten ihre jeweils eigene, spezialisierte Steuerung.
+
+---
+
+## 🐙 Neu in Version 3.0.0
+
+- **Windows-App:** C.T.H.U.L.H.U. läuft als eigenständiges Programm mit Installer (Tauri 2). Kein Node.js, kein Terminal, kein Browser-Tab.
+- **Angemeldet bleiben, ohne Passwort zu speichern:** Die Desktop-App legt auf Wunsch nur die Sitzung im Windows-Anmeldeinformations-Manager ab und meldet sich beim nächsten Start selbst an.
+- **Umzug in die App:** Whitelist, Verlauf, Bewertungen und Einstellungen lassen sich als Datei sichern und in der App (oder auf einem anderen Rechner) wieder einlesen.
+- **Sicherheit:** Fremde Anzeigenamen, Profiltexte und Antworten können kein Markup mehr einschleusen. Gespeicherte Profile enthalten keine Passwörter mehr; Altbestände werden automatisch bereinigt. Abgelaufene Tokens werden erneuert, eine Content-Security-Policy sperrt fremde Skripte.
+- **Aufgeräumter Unterbau:** Die frühere 8.000-Zeilen-Datei ist in Module je Arbeitsbereich zerlegt, mit Vite-Build, ESLint und lokal eingebundenen Schriften. Dabei sind zwei alte Fehler aufgefallen und behoben: Massen-Entfolgen im Listen-Manager brach am Ende ab, und neu geschützte Konten blieben ausgewählt.
 
 ---
 
@@ -323,11 +334,41 @@ Die Einstellungen sind bereits vor der Anmeldung erreichbar und bleiben lokal im
 
 ---
 
-## 🚀 Erste Schritte
+## 🖥️ Desktop-App für Windows
+
+### Installieren
+
+Den aktuellen Installer gibt es unter [Releases](https://github.com/kolkrabeofdoom/CTHULHU/releases): `CTHULHU_x.y.z_x64-setup.exe` installiert ohne Administratorrechte für das eigene Benutzerkonto, die `.msi` eignet sich für verwaltete Umgebungen. Windows 10 und 11 bringen die benötigte WebView2-Laufzeit mit.
+
+> ℹ️ Der Installer ist (noch) nicht signiert. Windows SmartScreen zeigt deshalb beim ersten Start einen Hinweis; über *Weitere Informationen → Trotzdem ausführen* geht es weiter. Wer dem nicht traut, baut die App selbst – das ist der Sinn von Open Source.
+
+### Was anders ist als im Browser
+
+- **Angemeldet bleiben:** Optional wird die Sitzung (Server, DID, Handle, Refresh-Token) im Windows-Anmeldeinformations-Manager abgelegt, nie das App-Passwort. Abmelden löscht den Eintrag und beendet die Sitzung auch beim Server. Unter *Windows-Anmeldeinformationen → de.kolkrabeofdoom.cthulhu* lässt sich der Eintrag jederzeit von Hand entfernen.
+- **Eigener Datenspeicher:** Die App sieht die Daten der Browser-Version nicht. Zum Umziehen in der Browser-Version auf dem Anmeldebildschirm *Lokale Daten sichern & übernehmen → Sicherung speichern* wählen und die Datei in der App unter *Daten aus der Browser-Version übernehmen* einlesen.
+- **Exporte** (JSON, CSV) landen im Download-Ordner; der Pfad erscheint im Protokoll.
+- **Links** zu Bluesky-Profilen öffnen sich im Standardbrowser.
+- Es läuft immer nur eine Instanz, damit sich Warteschlangen nicht gegenseitig stören.
+
+### Selbst bauen
+
+Voraussetzungen: [Node.js](https://nodejs.org/) 20+, [Rust](https://rustup.rs/) und die [Visual Studio Build Tools](https://visualstudio.microsoft.com/de/visual-cpp-build-tools/) mit „Desktopentwicklung mit C++“.
+
+```bash
+npm install
+npm run desktop:build     # Installer in src-tauri/target/release/bundle/
+npm run desktop:dev       # App mit Hot Reload während der Entwicklung
+```
+
+Bei jedem Tag `v*` baut GitHub Actions die Installer automatisch und legt einen Release-Entwurf an.
+
+---
+
+## 🚀 Erste Schritte (Browser-Version)
 
 ### Voraussetzungen
 
-- [Node.js](https://nodejs.org/) 18 oder neuer
+- [Node.js](https://nodejs.org/) 20 oder neuer
 - Ein [Bluesky](https://bsky.app)-Konto
 - Ein eigenes **App-Passwort** für C.T.H.U.L.H.U.
 
@@ -341,15 +382,20 @@ cd CTHULHU
 npm install
 ```
 
+`npm install` lädt die Build-Werkzeuge (Vite, ESLint, Tauri-CLI) und die Schriften.
+
 ### Server starten
 
 ```bash
+npm run build
 npm start
 ```
 
-Unter Windows kann alternativ `run.bat` gestartet werden. Öffne danach [http://localhost:3000](http://localhost:3000).
+Unter Windows erledigt `run.bat` alle Schritte auf einmal. Öffne danach [http://localhost:3000](http://localhost:3000).
 
-Die Serveradresse im Login kann für eine eigene PDS-Instanz angepasst werden. Profile lassen sich lokal für den schnelleren Kontowechsel vormerken; Passwörter werden dabei nicht gespeichert.
+Die Serveradresse im Login kann für eine eigene PDS-Instanz angepasst werden. Profile lassen sich lokal für den schnelleren Kontowechsel vormerken. Gespeichert werden nur Handle, Server, Anzeigename und Avatar, nie das Passwort. Ältere Versionen haben das App-Passwort mitgespeichert; diese Einträge werden beim ersten Start automatisch bereinigt.
+
+Der Server lauscht nur auf `127.0.0.1`. Wer ihn bewusst im Netzwerk anbieten will, setzt `CTHULHU_HOST=0.0.0.0` und weiß hoffentlich, was er tut.
 
 ### Demo- & Testmodus
 
@@ -371,7 +417,12 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 ## 🔐 Privatsphäre & Sicherheit
 
 - Die Anwendung wird lokal bereitgestellt und enthält keine Tracker, Analytics oder Telemetrie.
-- Anmeldedaten und Sitzungstoken liegen ausschließlich im `sessionStorage` des Tabs und werden nicht dauerhaft gespeichert.
+- Das App-Passwort wird nur für die Anmeldung verwendet und danach aus dem Formular entfernt. Sitzungstoken liegen ausschließlich im Arbeitsspeicher des Tabs; ein Neuladen meldet ab.
+- Abgelaufene Access-Tokens werden automatisch über den Refresh-Token erneuert. Beim Abmelden wird die Sitzung auch serverseitig beendet.
+- Der Access-Token wird ausschließlich an den Server gesendet, an dem die Anmeldung erfolgte.
+- Fremde Inhalte (Anzeigenamen, Profiltexte, Antworten) werden grundsätzlich escaped. Eine Content-Security-Policy erlaubt nur eigene Skripte; Inline-Skripte und Inline-Eventhandler sind gesperrt.
+- Der lokale Server liefert nur den Build-Ordner `dist/` aus, lauscht nur auf localhost und lehnt fremde Host-Header ab.
+- Die Desktop-App darf nur drei eigene Befehle aufrufen (Sitzung lesen, speichern, löschen) und Links ausschließlich per `https://` im Standardbrowser öffnen. Dateisystem, Shell und andere Systemfunktionen sind nicht freigegeben.
 - API-Anfragen gehen direkt an den gewählten PDS beziehungsweise die von Bluesky verwendeten XRPC-Dienste.
 - Der optionale URL-Import ruft ausschließlich die von der nutzenden Person angegebene Adresse ab.
 - Whitelist, Bewertungen, Warteschlange, Listen-Snapshots, Ablaufzeiten, Ansichtseinstellungen und Verlauf liegen im `localStorage` beziehungsweise `sessionStorage` des Browsers.
@@ -387,7 +438,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **38 Tests** prüfen unter anderem:
+Die derzeit **58 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination,
@@ -399,9 +450,15 @@ Die derzeit **38 Tests** prüfen unter anderem:
 - Snapshots und Änderungen abonnierter Moderationslisten,
 - zeitlich begrenzte Stummschaltungen,
 - Tastaturnavigation und Ansichtseinstellungen,
-- einmalige Fehlerszenarien im Testlabor.
+- einmalige Fehlerszenarien im Testlabor,
+- Escaping fremder Profildaten und das Verbot ungeschützter `innerHTML`-Zuweisungen,
+- Token-Erneuerung und Token-Versand nur an den eigenen PDS,
+- den lokalen Server gegen Pfad-Ausbrüche, versteckte Dateien und fremde Host-Header,
+- Sicherung und Übernahme lokaler Daten einschließlich Rückabwicklung bei vollem Speicher,
+- die Übereinstimmung der CSP zwischen Browser- und Desktop-Version sowie die Minimalrechte der App,
+- die Prüfung der Sitzungsdaten im Windows-Tresor (`cargo test` in `src-tauri`).
 
-Zusätzlich prüft `node check-dom-ids.js`, ob alle von JavaScript referenzierten DOM-IDs im HTML vorhanden sind.
+Zusätzlich prüft `npm run check:dom`, ob alle von JavaScript angesprochenen DOM-IDs existieren, und `npm run lint` meldet unter anderem jede nicht definierte Variable. `npm run check` fasst alles samt Build zusammen.
 
 ---
 
@@ -409,30 +466,52 @@ Zusätzlich prüft `node check-dom-ids.js`, ob alle von JavaScript referenzierte
 
 ```text
 C.T.H.U.L.H.U./
-├── index.html              # Single-Page-App und neun Arbeitsbereiche
-├── app.js                  # Sitzungszustand, XRPC-Aufrufe und bestehende Modul-Logik
-├── style.css               # Zentrales Design-System
-├── safety-core.js          # Wiederaufnehmbare Konto-Warteschlange
-├── safety-ui.js            # Schutzcenter und Aktionsvorschau
-├── ghost-analysis.js       # Reine, testbare Audit-Auswertung
-├── ghost-ui.js             # Erklärbarer Geister-Auditor
-├── list-monitor-core.js    # Snapshot-Vergleich für Listen-Abos
-├── list-monitor-ui.js      # Scan, Verlauf und Export von Listenänderungen
-├── timed-mute-core.js      # Zustandsmodell für Ablaufzeiten
-├── timed-mute-ui.js        # Prüfung und Verwaltung fälliger Mutes
-├── a11y-core.js            # Normalisierte Ansichtseinstellungen und Tab-Navigation
-├── a11y-ui.js              # Barrierearme Bedienoberfläche und ARIA-Ergänzungen
-├── test-lab-core.js        # Deterministische Fehlerszenarien
-├── test-lab.js             # Interaktives Fehlerlabor im Demo-Modus
-├── tests/                  # Node-Test-Suite
-├── server.js               # Minimaler lokaler HTTP-Server
-├── run.bat                 # Windows-Startdatei
-└── screenshots/            # Abbildungen für diese README
+├── index.html                  # Oberfläche mit neun Arbeitsbereichen
+├── src/
+│   ├── app/
+│   │   ├── main.js             # Einstiegspunkt, Ladereihenfolge
+│   │   ├── tabs.js             # Tab-Navigation
+│   │   ├── demo.js             # Demo-Daten für ?test=1
+│   │   └── desktop.js          # Anpassungen für die Desktop-App
+│   ├── shared/                 # gemeinsame Infrastruktur ohne Abhängigkeit zu Modulen
+│   │   ├── state.js, dom.js    # Zustand und DOM-Referenzen
+│   │   ├── api.js              # apiFetch und Sitzungs-Client
+│   │   ├── session-core.js     # Token-Erneuerung, Token nur an den eigenen PDS
+│   │   ├── html.js             # html`...`-Template mit automatischem Escaping
+│   │   ├── platform.js         # Browser oder Desktop: Tresor, Links, Downloads
+│   │   ├── contacts.js, profiles.js, identity.js, whitelist-store.js, log.js
+│   │   └── avatar-fallback.js
+│   ├── features/               # ein Ordner je Modul
+│   │   ├── auth/               # Anmeldung, gespeicherte Profile
+│   │   ├── blocklist/          # Block-Entferner, Diagramm, Listenwerkzeuge
+│   │   ├── blocker/  followers/  overlap/  interactions/  timeline/
+│   │   ├── ghosts/             # Auditor plus reine Auswertung (ghost-analysis.js)
+│   │   ├── lists/              # Listen-Manager plus Abo-Monitor
+│   │   ├── history/  whitelist/
+│   │   ├── safety/             # Schutzcenter, Vorschau, wiederaufnehmbare Warteschlange
+│   │   ├── backup/             # Sicherung und Übernahme lokaler Daten
+│   │   ├── timed-mute/  a11y/  test-lab/
+│   └── styles/                 # style.css plus components.css (Hilfsklassen)
+├── src-tauri/                  # Windows-App (Tauri 2): Fenster, Sitzungstresor, Rechte, Icons
+├── public/                     # unveränderte statische Dateien (Logo)
+├── tests/                      # Node-Test-Suite
+├── scripts/check-dom-ids.js    # prüft alle getElementById-Aufrufe gegen das HTML
+├── server.js                   # lokaler Server für den Build in dist/
+├── csp.config.js               # Content-Security-Policy für Browser und App
+├── vite.config.js, eslint.config.js
+├── .github/workflows/          # Prüfung und Windows-Installer per GitHub Actions
+└── run.bat                     # Windows-Start: installieren, bauen, starten
 ```
 
-Die neuen Kernmodule verwenden kleine UMD-Schnittstellen. Dadurch laufen dieselben zustandsbezogenen Funktionen im Browser und direkt in Node-Tests, ohne ein Frontend-Framework oder einen kosmischen Paketmanager im Paketmanager.
+Jedes Modul ist ein ES-Modul mit expliziten Imports. Die rein logischen Kerne (`*-core.js`, `ghost-analysis.js`, `session-core.js`, `html.js`) kommen ohne DOM aus und werden direkt in Node getestet. Vite bündelt alles samt Schriften in `dist/`. Zur Laufzeit wird nichts von Dritten nachgeladen, auch keine Google Fonts mehr; die einzige gebündelte Bibliothek ist die Tauri-Schnittstelle, die im Browser untätig bleibt.
 
----
+### Entwicklung
+
+```bash
+npm install        # einmalig: Vite, ESLint, Schriften
+npm run dev        # Entwicklungsserver mit Hot Reload auf http://127.0.0.1:5173
+npm run check      # ESLint, DOM-ID-Prüfung, Tests und Build in einem Rutsch
+```
 
 ## 🤝 Mitwirken
 

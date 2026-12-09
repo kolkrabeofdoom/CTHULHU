@@ -1,6 +1,7 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { analyze, validate, defaults } = require('../ghost-analysis');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { GhostAnalysis } from '../src/features/ghosts/ghost-analysis.js';
+const { analyze, validate, defaults } = GhostAnalysis;
 const profile = { avatar: '' };
 const complete = { postsCount: 20, followsCount: 100, followersCount: 50, description: 'Bio' };
 test('unknown profile counts are never treated as zero', () => {

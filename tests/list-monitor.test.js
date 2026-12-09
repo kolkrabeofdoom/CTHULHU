@@ -1,6 +1,6 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const Core = require('../list-monitor-core');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ListMonitorCore as Core } from '../src/features/lists/list-monitor-core.js';
 const list = { uri: 'at://did:plc:mod/app.bsky.graph.list/example', name: 'Example', subscriptionKinds: ['mute', 'mute'] };
 const a = { did: 'did:plc:a', handle: 'a.test', displayName: 'A', accessJwt: 'SECRET' };
 const b = { did: 'did:plc:b', handle: 'b.test', displayName: 'B' };

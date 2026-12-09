@@ -1,0 +1,106 @@
+/*
+ * Komponenten und Hilfsklassen, die frühere Inline-Styles aus index.html ersetzen.
+ * !important entspricht dem Vorrang, den die Inline-Styles vorher hatten.
+ */
+
+.field {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-primary) !important;
+}
+
+.section-label {
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    color: var(--text-muted) !important;
+}
+
+.icon-inline {
+    margin-right: 4px !important;
+    vertical-align: middle !important;
+}
+
+.u-stack {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.u-mb-0 { margin-bottom: 0px !important; }
+.u-mt-5 { margin-top: 5px !important; }
+.u-mb-5 { margin-bottom: 5px !important; }
+.u-mt-8 { margin-top: 8px !important; }
+.u-mb-8 { margin-bottom: 8px !important; }
+.u-mt-10 { margin-top: 10px !important; }
+.u-mb-10 { margin-bottom: 10px !important; }
+.u-mt-12 { margin-top: 12px !important; }
+.u-mb-12 { margin-bottom: 12px !important; }
+.u-mt-15 { margin-top: 15px !important; }
+.u-mb-15 { margin-bottom: 15px !important; }
+.u-mt-20 { margin-top: 20px !important; }
+.u-mb-20 { margin-bottom: 20px !important; }
+.u-mt-25 { margin-top: 25px !important; }
+.u-mb-0 { margin-bottom: 0 !important; }
+.u-m-0 { margin: 0 !important; }
+.u-ml-28 { margin-left: 28px !important; }
+.u-gap-4 { gap: 4px !important; }
+.u-gap-8 { gap: 8px !important; }
+.u-gap-10 { gap: 10px !important; }
+.u-gap-15 { gap: 15px !important; }
+.u-pt-15 { padding-top: 15px !important; }
+.u-pb-15 { padding-bottom: 15px !important; }
+.u-pt-20 { padding-top: 20px !important; }
+.u-pb-20 { padding-bottom: 20px !important; }
+.u-p-10 { padding: 10px !important; }
+.u-p-15 { padding: 15px !important; }
+.u-pad-sm { padding: 8px 12px !important; }
+.u-pad-md { padding: 12px 16px !important; }
+.u-pad-10-14 { padding: 10px 14px !important; }
+.u-w-full { width: 100% !important; }
+.u-flex { display: flex !important; }
+.u-flex-1 { flex: 1 !important; }
+.u-wrap { flex-wrap: wrap !important; }
+.u-shrink-0 { flex-shrink: 0 !important; }
+.u-items-center { align-items: center !important; }
+.u-justify-center { justify-content: center !important; }
+.u-justify-between { justify-content: space-between !important; }
+.u-fs-80 { font-size: 0.8rem !important; }
+.u-fs-85 { font-size: 0.85rem !important; }
+.u-fs-90 { font-size: 0.9rem !important; }
+.u-fs-95 { font-size: 0.95rem !important; }
+.u-fw-600 { font-weight: 600 !important; }
+.u-muted { color: var(--text-muted) !important; }
+.u-secondary { color: var(--text-secondary) !important; }
+.u-primary { color: var(--text-primary) !important; }
+.u-text-center { text-align: center !important; }
+.u-text-left { text-align: left !important; }
+.u-tracking { letter-spacing: 0.5px !important; }
+.u-pointer { cursor: pointer !important; }
+.u-va-middle { vertical-align: middle !important; }
+.u-minw-90 { min-width: 90px !important; }
+.u-minw-110 { min-width: 110px !important; }
+.u-minw-150 { min-width: 150px !important; }
+.u-maxw-400 { max-width: 400px !important; }
+.u-border-t { border-top: 1px solid var(--card-border) !important; }
+.u-border-b { border-bottom: 1px solid var(--card-border) !important; }
+
+/* Datensicherung auf dem Anmeldebildschirm */
+.backup-panel {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--card-border);
+}
+.backup-panel summary {
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.backup-panel p {
+    margin: 10px 0;
+}
+.backup-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}

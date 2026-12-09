@@ -1,6 +1,6 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const Core = require('../a11y-core');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { A11yCore as Core } from '../src/features/a11y/a11y-core.js';
 
 test('accessibility preferences use safe defaults and the system motion preference', () => {
     assert.deepEqual(Core.normalize(null, true), { ...Core.DEFAULTS, reduceMotion: true });

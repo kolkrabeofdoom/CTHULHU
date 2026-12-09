@@ -1,6 +1,6 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const Core = require('../timed-mute-core');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TimedMuteCore as Core } from '../src/features/timed-mute/timed-mute-core.js';
 const now = Date.parse('2026-09-08T12:00:00Z');
 const job = (overrides = {}) => ({ id: 'job-1', action: 'mute', expiresAt: '2026-09-09T12:00:00Z', status: 'paused', items: [{ did: 'did:plc:a', handle: 'a.test', status: 'pending' }], ...overrides });
 

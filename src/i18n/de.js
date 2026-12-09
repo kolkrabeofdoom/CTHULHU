@@ -1246,5 +1246,18 @@ export default {
     // Verlauf (Speicher)
     "history.verlauf_nicht_gespeichert": "Verlauf konnte nicht gespeichert werden: {error}",
     "history.verlauf_nicht_geladen": "Gespeicherter Verlauf konnte nicht geladen werden: {error}",
-    "history.konten_anzahl": "{count} Konten"
+    "history.konten_anzahl": "{count} Konten",
+
+    // Updates
+    "updater.jetzt_installieren": "Jetzt installieren",
+    "updater.download_seite": "Download-Seite öffnen",
+    "updater.spaeter": "Später",
+    "updater.version_verfuegbar": "Version {version} ist verfügbar.",
+    "updater.wird_geladen": "Version {version} wird geladen …",
+    "updater.wird_geladen_prozent": "Version {version} wird geladen … {percent} %",
+    "updater.startet_neu": "Update installiert, die App startet neu …",
+    "updater.aktuell": "Die App ist auf dem neuesten Stand.",
+    "updater.pruefung_fehlgeschlagen": "Suche nach Updates fehlgeschlagen: {error}",
+    "updater.installation_fehlgeschlagen": "Update konnte nicht installiert werden: {error}. Die neue Version gibt es auch auf der Download-Seite.",
+    "updater.installieren_bestaetigen": "Version {version} jetzt installieren? Die App startet danach neu. Eine laufende Massenaktion wird unterbrochen und lässt sich danach im Schutzcenter abgleichen und fortsetzen."
 };

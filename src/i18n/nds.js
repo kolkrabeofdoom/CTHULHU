@@ -1243,5 +1243,18 @@ export default {
     // Verlauf (Spieker)
     "history.verlauf_nicht_gespeichert": "Verlauf konn nich spiekert wäern: {error}",
     "history.verlauf_nicht_geladen": "Spiekerten Verlauf konn nich laaden wäern: {error}",
-    "history.konten_anzahl": "{count} Konten"
+    "history.konten_anzahl": "{count} Konten",
+
+    // Updates
+    "updater.jetzt_installieren": "Nu installeren",
+    "updater.download_seite": "Download-Siet opmaken",
+    "updater.spaeter": "Later",
+    "updater.version_verfuegbar": "Version {version} is dor.",
+    "updater.wird_geladen": "Version {version} warrt laadt …",
+    "updater.wird_geladen_prozent": "Version {version} warrt laadt … {percent} %",
+    "updater.startet_neu": "Update installeert, de App start nee …",
+    "updater.aktuell": "De App is op’n nieesten Stand.",
+    "updater.pruefung_fehlgeschlagen": "Söken na Updates hett nich klappt: {error}",
+    "updater.installation_fehlgeschlagen": "Dat Update kunn nich installeert wäern: {error}. De nee Version gifft dat ok op de Download-Siet.",
+    "updater.installieren_bestaetigen": "Version {version} nu installeren? De App start dorna nee. En lopen Massenakschoon warrt ünnerbraken un lett sik dorna in’t Schuttzentrum afglieken un wiedermaken."
 };

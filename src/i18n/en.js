@@ -1242,5 +1242,18 @@ export default {
     // History (storage)
     "history.verlauf_nicht_gespeichert": "History could not be saved: {error}",
     "history.verlauf_nicht_geladen": "Saved history could not be loaded: {error}",
-    "history.konten_anzahl": "{count} accounts"
+    "history.konten_anzahl": "{count} accounts",
+
+    // Updates
+    "updater.jetzt_installieren": "Install now",
+    "updater.download_seite": "Open download page",
+    "updater.spaeter": "Later",
+    "updater.version_verfuegbar": "Version {version} is available.",
+    "updater.wird_geladen": "Downloading version {version} …",
+    "updater.wird_geladen_prozent": "Downloading version {version} … {percent} %",
+    "updater.startet_neu": "Update installed, the app is restarting …",
+    "updater.aktuell": "The app is up to date.",
+    "updater.pruefung_fehlgeschlagen": "Checking for updates failed: {error}",
+    "updater.installation_fehlgeschlagen": "The update could not be installed: {error}. The new version is also available on the download page.",
+    "updater.installieren_bestaetigen": "Install version {version} now? The app restarts afterwards. A running bulk action is interrupted and can be reconciled and resumed in the safety center."
 };

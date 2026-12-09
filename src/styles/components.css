@@ -104,3 +104,23 @@
     gap: 8px;
     flex-wrap: wrap;
 }
+
+/* Update-Hinweis der Desktop-App */
+.update-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--success-border);
+    border-radius: 10px;
+    background: var(--success-bg);
+    color: var(--text-primary);
+}
+.update-bar span {
+    flex: 1 1 260px;
+}
+.update-bar.hidden {
+    display: none;
+}

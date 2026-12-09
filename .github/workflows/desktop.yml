@@ -84,11 +84,19 @@ jobs:
       - run: npm ci
       - name: Rust-Tests (Sitzungstresor)
         run: cargo test --manifest-path src-tauri/Cargo.toml
-      - name: Pakete bauen (bei Tags als Release-Entwurf)
+      # Update-Pakete werden nur mit dem Signierschlüssel gebaut (Secret TAURI_SIGNING_PRIVATE_KEY).
+      # Ohne ihn (etwa in PRs aus Forks) entstehen die normalen Pakete ohne Update-Signatur.
+      - name: Pakete bauen (bei Tags als Release-Entwurf mit latest.json für Updates)
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          args: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '--config src-tauri/tauri.updater.conf.json' || '' }}
+          includeUpdaterJson: true
+          # Updates laufen über den NSIS-Installer (ohne Administratorrechte, wie die Installation selbst).
+          updaterJsonPreferNsis: true
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
           releaseName: 'C.T.H.U.L.H.U. v__VERSION__'
           releaseBody: 'Windows: Installer (.exe) und MSI-Paket. Linux: .deb (Debian/Ubuntu), .rpm (Fedora/openSUSE) und AppImage. Details siehe README.'

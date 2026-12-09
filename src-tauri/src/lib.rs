@@ -30,6 +30,9 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        // Updates kommen nur, wenn ihre Signatur zum Schlüssel in tauri.conf.json passt.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![
             session_load,
             session_save,

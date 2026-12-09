@@ -41,10 +41,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "nsis",
-      "msi"
-    ],
+    "targets": "all",
     "publisher": "kolkrabeofdoom",
     "copyright": "MIT-Lizenz, kolkrabeofdoom",
     "category": "SocialNetworking",

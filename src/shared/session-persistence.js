@@ -9,7 +9,7 @@ export async function persistRememberedSession() {
     try {
         await secureSession.save(session);
     } catch (error) {
-        log(`Sitzung konnte nicht im Windows-Tresor gespeichert werden: ${error}`, 'warning');
+        log(`Sitzung konnte nicht im Tresor des Betriebssystems gespeichert werden: ${error}`, 'warning');
     }
 }
 

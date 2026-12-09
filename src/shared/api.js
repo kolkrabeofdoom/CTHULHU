@@ -1,5 +1,7 @@
 // XRPC-Zugriff: Sitzungs-Client, apiFetch und kleine Helfer.
 import { SessionCore } from './session-core.js';
+import { createRateGate, formatClock } from './rate-limit-core.js';
+import { log } from './log.js';
 import { state } from './state.js';
 import { persistRememberedSession } from './session-persistence.js';
 
@@ -11,8 +13,28 @@ export function getErrorMessage(error) {
     return String(error);
 }
 // Helper for making API calls with AbortController
+// Ratenlimit: bei HTTP 429 bis zur Freigabe warten statt abzubrechen.
+// Andere Teile der Oberfläche erfahren davon über das Ereignis „cthulhu:ratelimit“.
+const rateGate = createRateGate({
+    onWait(info) {
+        if (info) {
+            const minutes = Math.max(1, Math.round(info.ms / 60000));
+            log(`Ratenlimit von ${new URL(info.server).host} erreicht (${info.reason}). Es geht automatisch um ${formatClock(info.until)} weiter (in ca. ${minutes} Min.).`, 'warning');
+        }
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cthulhu:ratelimit', { detail: info }));
+    }
+});
+
+export function isRateLimitWaiting() {
+    return rateGate.isWaiting();
+}
+export function cancelRateLimitWait() {
+    return rateGate.cancelWait();
+}
+
 // Gemeinsamer Sitzungs-Client: Token nur an den eigenen PDS, automatische Erneuerung
 const sessionClient = SessionCore.createSessionClient({
+    rateGate,
     fetchImpl: (url, init) => fetch(url, init),
     getSession: () => state.session,
     onTokens: (tokens) => {

@@ -4,15 +4,19 @@
  * - hängt den Access-Token nur an Anfragen zum eigenen PDS (gleicher Origin)
  * - erneuert abgelaufene Tokens einmalig über com.atproto.server.refreshSession
  * - bündelt parallele Erneuerungen zu einer einzigen Anfrage
+ * - wartet bei Ratenlimits (HTTP 429) bis zur Freigabe und wiederholt (rateGate)
+ * - timeoutMs gilt je Versuch, damit Wartezeiten nicht als Zeitüberschreitung enden
  *
  * Reine Logik ohne DOM, damit sie in Node getestet werden kann.
  */
+
+import { anySignal } from './rate-limit-core.js';
 
 function originOf(url) {
     try { return new URL(url).origin; } catch (_) { return null; }
 }
 
-export function createSessionClient({ fetchImpl, getSession, onTokens }) {
+export function createSessionClient({ fetchImpl, getSession, onTokens, rateGate = null }) {
     let pendingRefresh = null;
 
     function belongsToSession(url) {
@@ -22,7 +26,7 @@ export function createSessionClient({ fetchImpl, getSession, onTokens }) {
         return target !== null && target === originOf(session.serverUrl);
     }
 
-    function send(url, init) {
+    function send(url, { timeoutMs, ...init }) {
         const headers = new Headers(init.headers || {});
         const session = getSession();
         if (session && session.accessJwt && belongsToSession(url)) {
@@ -30,7 +34,8 @@ export function createSessionClient({ fetchImpl, getSession, onTokens }) {
         } else {
             headers.delete('Authorization');
         }
-        return fetchImpl(url, { ...init, headers });
+        const signal = timeoutMs ? anySignal([init.signal, AbortSignal.timeout(timeoutMs)]) : init.signal;
+        return fetchImpl(url, { ...init, headers, ...(signal ? { signal } : {}) });
     }
 
     async function isExpired(response) {
@@ -64,13 +69,25 @@ export function createSessionClient({ fetchImpl, getSession, onTokens }) {
         return pendingRefresh;
     }
 
-    async function request(url, init = {}) {
+    async function attempt(url, init) {
         const response = await send(url, init);
         if (!belongsToSession(url) || !(await isExpired(response))) return response;
         const session = getSession();
         if (!session || !session.refreshJwt) return response;
         await refresh();
         return send(url, init);
+    }
+
+    async function request(url, init = {}) {
+        const isWrite = (init.method || 'GET').toUpperCase() !== 'GET';
+        for (let tries = 0; ; tries++) {
+            if (rateGate && isWrite) await rateGate.beforeWrite(url, init.signal);
+            const response = await attempt(url, init);
+            if (!rateGate) return response;
+            rateGate.observe(url, response);
+            if (response.status !== 429) return response;
+            await rateGate.afterLimited(url, response, tries, init.signal);
+        }
     }
 
     return { request, refresh, belongsToSession };

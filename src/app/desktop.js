@@ -1,6 +1,7 @@
 // Anpassungen, die nur in der Desktop-App greifen.
 import { isDesktop, onDownloadFinished, openExternal } from '../shared/platform.js';
 import { log } from '../shared/log.js';
+import { t } from '../shared/i18n.js';
 
 export function initDesktop() {
     if (!isDesktop) return;
@@ -14,11 +15,11 @@ export function initDesktop() {
         const url = new URL(link.href, window.location.href);
         if (url.origin === window.location.origin) return;
         event.preventDefault();
-        openExternal(url.href).catch(error => log(`Link konnte nicht geöffnet werden: ${error}`, 'error'));
+        openExternal(url.href).catch(error => log(t('desktop.link_konnte_nicht_geoeffnet_werden', { error }), 'error'));
     });
 
     onDownloadFinished((success, path) => {
-        if (success) log(`Datei gespeichert: ${path}`, 'success');
-        else log('Speichern der Datei ist fehlgeschlagen.', 'error');
+        if (success) log(t('desktop.datei_gespeichert', { path }), 'success');
+        else log(t('desktop.speichern_der_datei_ist_fehlgeschlagen'), 'error');
     });
 }

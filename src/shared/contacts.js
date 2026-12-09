@@ -4,12 +4,13 @@ import { apiFetch, getErrorMessage, parseRkey } from './api.js';
 import { DOM } from './dom.js';
 import { log } from './log.js';
 import { state } from './state.js';
+import { t } from './i18n.js';
 
 export async function fetchMyFollowsAndFollowers() {
     if (!state.session) return;
     DOM.btnReloadOwnData.disabled = true;
     DOM.ownDataStatusText.textContent = 'Lade...';
-    log('Lade eigene Follows & Follower für den Abgleich...', 'system');
+    log(t('contacts.lade_eigene_follows_follower_fuer'), 'system');
     
     // MOCK MODE check
     if (state.session && state.session.did === 'did:plc:testuser123') {
@@ -23,8 +24,8 @@ export async function fetchMyFollowsAndFollowers() {
         ]);
         state.myFollowsLoaded = true;
         state.myFollowersLoaded = true;
-        DOM.ownDataStatusText.textContent = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
-        log('Mock-eigene Follows & Follower geladen.', 'success');
+        DOM.ownDataStatusText.textContent = t('contacts.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
+        log(t('contacts.mock_eigene_follows_follower_geladen'), 'success');
         DOM.btnReloadOwnData.disabled = false;
         if (state.targetFollowers.length > 0) {
             recalculateRelationships();
@@ -58,7 +59,7 @@ export async function fetchMyFollowsAndFollowers() {
             if (page > 200) break; // safety limit (20k accounts followed)
         } while (cursor);
         state.myFollowsLoaded = true;
-        log(`Eigene Follows geladen: ${state.myFollows.size} Accounts.`, 'success');
+        log(t('contacts.eigene_follows_geladen_accounts', { size: state.myFollows.size }), 'success');
         
         // 2. Fetch Followers
         cursor = '';
@@ -74,9 +75,9 @@ export async function fetchMyFollowsAndFollowers() {
             if (page > 200) break; // safety limit (20k followers)
         } while (cursor);
         state.myFollowersLoaded = true;
-        log(`Eigene Follower geladen: ${state.myFollowers.size} Accounts.`, 'success');
+        log(t('contacts.eigene_follower_geladen_accounts', { size: state.myFollowers.size }), 'success');
         
-        DOM.ownDataStatusText.textContent = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
+        DOM.ownDataStatusText.textContent = t('contacts.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
         
         // Re-evaluate target followers relationship if loaded
         if (state.targetFollowers.length > 0) {
@@ -84,8 +85,8 @@ export async function fetchMyFollowsAndFollowers() {
             renderTargetFollowers();
         }
     } catch (err) {
-        log(`Fehler beim Laden der eigenen Follow-Daten: ${getErrorMessage(err)}`, 'error');
-        DOM.ownDataStatusText.textContent = 'Fehler beim Laden';
+        log(t('contacts.fehler_beim_laden_der_eigenen', { error: getErrorMessage(err) }), 'error');
+        DOM.ownDataStatusText.textContent = t('contacts.fehler_beim_laden');
     } finally {
         DOM.btnReloadOwnData.disabled = false;
     }

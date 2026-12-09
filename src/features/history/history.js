@@ -3,6 +3,7 @@ import { batchSafety } from '../safety/safety-ui.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // --- NEW FUNCTIONS FOR C.T.H.U.L.H.U. v1.3.0 ---
 
@@ -51,15 +52,15 @@ export function renderActionHistory() {
         const card = document.createElement('div');
         card.className = 'undo-item fade-in';
         
-        const dateStr = new Date(action.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + new Date(action.timestamp).toLocaleDateString('de-DE');
+        const dateStr = new Date(action.timestamp).toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + new Date(action.timestamp).toLocaleDateString(t.locale);
         
-        let typeBadge = '⚙️ Aktion';
-        if (action.type === 'follow') typeBadge = '👥 Gefolgt';
-        if (action.type === 'unfollow') typeBadge = '🧹 Entfolgt';
-        if (action.type === 'block') typeBadge = '🚫 Blockiert';
-        if (action.type === 'unblock') typeBadge = '🛡️ Entblockiert';
-        if (action.type === 'softblock') typeBadge = '👻 Soft-Block';
-        if (action.type === 'mute') typeBadge = '🔇 Stumm';
+        let typeBadge = t('history.aktion');
+        if (action.type === 'follow') typeBadge = t('history.gefolgt');
+        if (action.type === 'unfollow') typeBadge = t('history.entfolgt');
+        if (action.type === 'block') typeBadge = t('history.blockiert');
+        if (action.type === 'unblock') typeBadge = t('history.entblockiert');
+        if (action.type === 'softblock') typeBadge = t('history.soft_block');
+        if (action.type === 'mute') typeBadge = t('history.stumm');
         
         card.innerHTML = html`
             <div class="undo-item-header">
@@ -85,6 +86,6 @@ async function rollbackAction(actionId) {
     const action = state.actionHistory.find(a => a.id === actionId);
     if (!action) return;
     const inverse = { block: 'unblock', unblock: 'block', follow: 'unfollow', unfollow: 'follow', mute: 'unmute', softblock: 'follow' };
-    if (action.type === 'softblock') alert('Entfernte Abonnements anderer Konten lassen sich nicht wiederherstellen. Die Vorschau ermöglicht nur eigenes erneutes Folgen.');
+    if (action.type === 'softblock') alert(t('history.entfernte_abonnements_anderer_konten_las'));
     return batchSafety.preview(inverse[action.type], action.targets);
 }

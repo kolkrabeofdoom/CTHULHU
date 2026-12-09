@@ -1,32 +1,33 @@
+import { t } from '../../shared/i18n.js';
 
 export const TestLabCore = (function () {
     const VERSION = 1;
     const scenarios = Object.freeze({
         disconnect_after_one: {
-            label: 'Verbindungsabbruch nach einem Konto',
-            error: 'Simulierter Verbindungsabbruch. Verbindung wiederherstellen und Aktion fortsetzen.',
+            label: t('testlab.verbindungsabbruch_nach_einem_konto'),
+            error: t('testlab.simulierter_verbindungsabbruch_verbindun'),
             passes: 1
         },
         expired_session: {
-            label: 'Abgelaufene Sitzung vor dem ersten Konto',
-            error: 'Simulierte abgelaufene Sitzung (HTTP 401). Neu anmelden und Aktion fortsetzen.',
+            label: t('testlab.abgelaufene_sitzung_vor_dem_ersten'),
+            error: t('testlab.simulierte_abgelaufene_sitzung_http_401'),
             passes: 0
         },
         rate_limit: {
-            label: 'Ratenlimit vor dem ersten Konto',
-            error: 'Simuliertes Ratenlimit (HTTP 429). Später erneut fortsetzen.',
+            label: t('testlab.ratenlimit_vor_dem_ersten_konto'),
+            error: t('testlab.simuliertes_ratenlimit_http_429_spaeter'),
             passes: 0
         },
         server_timeout: {
-            label: 'Server-Zeitüberschreitung vor dem ersten Konto',
-            error: 'Simulierte Server-Zeitüberschreitung. Server prüfen und Aktion fortsetzen.',
+            label: t('testlab.server_zeitueberschreitung_vor_dem_erste'),
+            error: t('testlab.simulierte_server_zeitueberschreitung_se'),
             passes: 0
         }
     });
 
     const idle = () => ({ version: VERSION, kind: '', remaining: 0 });
     function arm(kind) {
-        if (!scenarios[kind]) throw new Error('Unbekanntes Testszenario');
+        if (!scenarios[kind]) throw new Error(t('testlab.unbekanntes_testszenario'));
         return { version: VERSION, kind, remaining: scenarios[kind].passes };
     }
     function normalize(value) {

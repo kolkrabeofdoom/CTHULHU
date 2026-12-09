@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n.js';
 
 export const TimedMuteCore = (() => {
     const VERSION = 1;
@@ -9,7 +10,7 @@ export const TimedMuteCore = (() => {
         const result = validStore(store);
         if (!job?.id || !['mute', 'convert'].includes(job.action) || !job.expiresAt) return result;
         const expires = Date.parse(job.expiresAt);
-        if (!Number.isFinite(expires) || expires <= now) throw new Error('Der Ablaufzeitpunkt muss in der Zukunft liegen.');
+        if (!Number.isFinite(expires) || expires <= now) throw new Error(t('timedmute.der_ablaufzeitpunkt_muss_in_der'));
         const existing = new Set(result.entries.filter(entry => entry.jobId === job.id).map(entry => entry.did));
         for (const item of job.items) if (!existing.has(item.did)) result.entries.push({
             id: `${job.id}:${item.did}`, jobId: job.id, did: item.did, handle: item.handle,

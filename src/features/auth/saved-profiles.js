@@ -3,6 +3,7 @@ import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // Multi-Account Saved Profiles Logic
 export function loadSavedProfiles() {
@@ -17,7 +18,7 @@ export function loadSavedProfiles() {
         state.savedProfiles = state.savedProfiles.map(({ password, ...rest }) => rest);
         try {
             localStorage.setItem('unblocker_saved_profiles', JSON.stringify(state.savedProfiles));
-            log('Gespeicherte App-Passwörter aus älteren Versionen wurden aus dem Browser-Speicher entfernt.', 'warning');
+            log(t('profiles.gespeicherte_app_passwoerter_aus_aeltere'), 'warning');
         } catch (_) { /* Speicher nicht verfügbar: nichts zu tun */ }
     }
     renderSavedProfilesWidget();

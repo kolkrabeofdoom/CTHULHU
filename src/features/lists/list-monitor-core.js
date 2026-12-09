@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n.js';
 
 export const ListMonitorCore = (() => {
     const VERSION = 1;
@@ -14,11 +15,11 @@ export const ListMonitorCore = (() => {
         return [...result.values()].sort((a, b) => a.did.localeCompare(b.did));
     }
     function createSnapshot(list, members, capturedAt = new Date().toISOString()) {
-        if (!list?.uri || !list?.name) throw new Error('Liste ohne URI oder Namen kann nicht gespeichert werden.');
+        if (!list?.uri || !list?.name) throw new Error(t('listmonitor.liste_ohne_uri_oder_namen'));
         return { version: VERSION, listUri: list.uri, listName: list.name, subscriptionKinds: [...new Set(list.subscriptionKinds || [])], capturedAt, members: normalizeMembers(members) };
     }
     function compare(previous, current, contactReasons = () => []) {
-        if (!previous || previous.version !== VERSION || previous.listUri !== current.listUri) throw new Error('Vergleichsbasis ist ungültig oder gehört zu einer anderen Liste.');
+        if (!previous || previous.version !== VERSION || previous.listUri !== current.listUri) throw new Error(t('listmonitor.vergleichsbasis_ist_ungueltig_oder_gehoe'));
         const before = new Map(previous.members.map(member => [member.did, member]));
         const after = new Map(current.members.map(member => [member.did, member]));
         const changes = [];

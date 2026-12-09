@@ -14,6 +14,7 @@
  *
  * Reine Logik ohne DOM, damit sie in Node getestet werden kann.
  */
+import { t } from './i18n.js';
 
 export class RateLimitError extends Error {
     constructor(message, resetAt = null) {
@@ -117,7 +118,7 @@ export function createRateGate({
         const ms = Math.max(0, until - now());
         if (ms > maxWaitMs) {
             throw new RateLimitError(
-                `Ratenlimit des Servers erreicht (${reason}). Freigabe erst um ${formatClock(until)} – die Aktion ist pausiert und kann danach fortgesetzt werden.`,
+                t('ratelimit.ratenlimit_des_servers_erreicht_freigabe', { reason, clock: formatClock(until) }),
                 until
             );
         }
@@ -127,7 +128,7 @@ export function createRateGate({
             await sleep(ms, anySignal([signal, waitController.signal]));
         } catch (error) {
             throw waitController.signal.aborted
-                ? new RateLimitError('Warten auf das Ratenlimit abgebrochen. Die Aktion kann später fortgesetzt werden.', until)
+                ? new RateLimitError(t('ratelimit.warten_auf_das_ratenlimit_abgebrochen'), until)
                 : error;
         } finally {
             waitController = null;
@@ -142,14 +143,14 @@ export function createRateGate({
         if (server.remaining === null || server.resetAt === null) return;
         if (server.resetAt <= now()) { server.remaining = null; return; }
         if (server.remaining >= cost + reserve) return;
-        await wait(url, server.resetAt, 'Kontingent fast aufgebraucht', signal);
+        await wait(url, server.resetAt, t('ratelimit.kontingent_fast_aufgebraucht'), signal);
         server.remaining = null;
     }
 
     // Nach HTTP 429: bis zur Freigabe warten. Gibt zurück, ob wiederholt werden soll.
     async function afterLimited(url, response, attempt, signal) {
         if (attempt >= maxRetries) {
-            throw new RateLimitError('Ratenlimit des Servers wiederholt erreicht. Die Aktion ist pausiert und kann später fortgesetzt werden.');
+            throw new RateLimitError(t('ratelimit.ratenlimit_des_servers_wiederholt_erreic'));
         }
         const info = readLimit(response.headers, now());
         const server = stateFor(url);

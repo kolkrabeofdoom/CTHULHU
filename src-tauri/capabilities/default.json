@@ -1,13 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Minimalrechte für das Hauptfenster: Sitzungstresor, externe Links im Browser, Ereignisse",
+  "description": "Minimalrechte für das Hauptfenster: Sitzungstresor, externe Links im Browser, Ereignisse, Updates mit Neustart",
   "windows": ["main"],
   "permissions": [
     "core:default",
     "allow-session-load",
     "allow-session-save",
     "allow-session-clear",
+    "updater:default",
+    "process:allow-restart",
     {
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "https://*" }]

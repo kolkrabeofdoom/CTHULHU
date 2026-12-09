@@ -27,7 +27,7 @@ test('index.html lädt nichts von Dritten', () => {
 test('Desktop-Rechte bleiben minimal', () => {
     const cap = JSON.parse(fs.readFileSync(new URL('../src-tauri/capabilities/default.json', import.meta.url), 'utf8'));
     const ids = cap.permissions.map(p => (typeof p === 'string' ? p : p.identifier));
-    assert.deepEqual(ids.sort(), ['allow-session-clear', 'allow-session-load', 'allow-session-save', 'core:default', 'opener:allow-open-url'].sort());
+    assert.deepEqual(ids.sort(), ['allow-session-clear', 'allow-session-load', 'allow-session-save', 'core:default', 'opener:allow-open-url', 'process:allow-restart', 'updater:default'].sort());
     const opener = cap.permissions.find(p => p.identifier === 'opener:allow-open-url');
     assert.deepEqual(opener.allow, [{ url: 'https://*' }]);
 });

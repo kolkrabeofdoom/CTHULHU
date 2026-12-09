@@ -374,6 +374,7 @@ Alle Pakete gibt es unter [Releases](https://github.com/kolkrabeofdoom/CTHULHU/r
 - **Exporte** (JSON, CSV) landen im Download-Ordner; der Pfad erscheint im Protokoll.
 - **Links** zu Bluesky-Profilen öffnen sich im Standardbrowser.
 - Es läuft immer nur eine Instanz, damit sich Warteschlangen nicht gegenseitig stören.
+- **Automatische Updates:** Kurz nach dem Start fragt die App bei GitHub nach einer neuen Version. Gibt es eine, erscheint oben ein Hinweis; erst nach einem Klick auf *Jetzt installieren* und einer Rückfrage wird sie geladen, installiert und die App neu gestartet. Installiert wird nur, was mit dem Projektschlüssel signiert ist. Updates erhalten der Windows-Installer (.exe) und das AppImage; bei .msi, .deb und .rpm bietet der Hinweis im Zweifel die Download-Seite an.
 
 ### Selbst bauen
 
@@ -389,6 +390,16 @@ npm run desktop:dev       # App mit Hot Reload während der Entwicklung
 ```
 
 Gebaut werden jeweils die Pakete des eigenen Systems. Bei jedem Tag `v*` baut GitHub Actions die Windows- und Linux-Pakete automatisch und legt einen Release-Entwurf an.
+
+#### Updates veröffentlichen
+
+Updates sind signiert. Der öffentliche Schlüssel steht in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`), der private liegt nur als Repository-Secret bei GitHub:
+
+1. Schlüssel einmalig erzeugen: `npx tauri signer generate -w ~/.tauri/cthulhu.key` (mit Passwort).
+2. Inhalt von `~/.tauri/cthulhu.key.pub` als `pubkey` eintragen.
+3. Unter *Settings → Secrets and variables → Actions* die Secrets `TAURI_SIGNING_PRIVATE_KEY` (Inhalt von `cthulhu.key`) und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` anlegen.
+
+Ab dann baut jeder Tag `v*` zusätzlich signierte Update-Pakete und eine `latest.json`. Sobald der Release-Entwurf veröffentlicht ist, sehen ihn installierte Apps als Update. Ohne Secret bauen PRs und Forks weiterhin die normalen Pakete. Der private Schlüssel darf nicht verloren gehen: Ohne ihn können installierte Apps keine Updates mehr annehmen.
 
 ---
 
@@ -477,7 +488,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **105 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **111 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination samt Seitenlimit und Schutz vor endlos wiederholten Seiten,

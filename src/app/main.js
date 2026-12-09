@@ -52,6 +52,7 @@ import { initTimelineTab } from '../features/timeline/timeline.js';
 import { initWhitelistTab } from '../features/whitelist/whitelist.js';
 import { startDemoMode } from './demo.js';
 import { initDesktop } from './desktop.js';
+import { initUpdater } from '../features/updater/updater-ui.js';
 import { resumeStoredSession } from '../features/auth/login.js';
 import { initBackupPanel } from '../features/backup/backup-ui.js';
 
@@ -63,6 +64,7 @@ import '../features/a11y/a11y-ui.js';
 import '../features/test-lab/test-lab.js';
 
 initDesktop();
+initUpdater();
 initBackupPanel();
 loadSavedProfiles();
 initFollowerCopier();

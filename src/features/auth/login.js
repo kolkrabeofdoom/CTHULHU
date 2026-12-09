@@ -1,7 +1,7 @@
 // Anmeldung, Abmeldung und Passwortanzeige.
 import { switchTab } from '../../app/tabs.js';
 import { renderSavedProfilesWidget, saveProfileOnLogin } from './saved-profiles.js';
-import { fetchAllBlocks } from '../blocklist/blocklist.js';
+import { fetchAllBlocks } from '../blocklist/blocklist-loading.js';
 import { fetchMyLists } from '../lists/list-loading.js';
 import { apiFetch, getErrorMessage, refreshSessionTokens } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';

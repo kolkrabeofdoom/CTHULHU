@@ -1,6 +1,6 @@
 import { cthulhuTestLab } from '../test-lab/test-lab.js';
 import { renderBlockerCandidates, updateBlockerStats } from '../blocker/blocker.js';
-import { renderBlocklist, updateStats } from '../blocklist/blocklist.js';
+import { renderBlocklist, updateStats } from '../blocklist/blocklist-view.js';
 import { renderTargetFollowers, updateFollowerStats } from '../followers/follower-view.js';
 import { ghostAuditUI } from '../ghosts/ghost-ui.js';
 import { renderGhostFollowers } from '../ghosts/ghosts.js';

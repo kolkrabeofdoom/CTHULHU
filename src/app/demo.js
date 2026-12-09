@@ -1,6 +1,6 @@
 // Demo-Daten für den Testmodus (?test=1).
 import { renderSavedProfilesWidget } from '../features/auth/saved-profiles.js';
-import { renderBlocklist, updateStats } from '../features/blocklist/blocklist.js';
+import { renderBlocklist, updateStats } from '../features/blocklist/blocklist-view.js';
 import { renderActionHistory } from '../features/history/history.js';
 import { DOM } from '../shared/dom.js';
 import { state } from '../shared/state.js';

@@ -1,5 +1,5 @@
 // Whitelist und Smart-Whitelist.
-import { renderBlocklist, updateStats } from '../blocklist/blocklist.js';
+import { renderBlocklist, updateStats } from '../blocklist/blocklist-view.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';

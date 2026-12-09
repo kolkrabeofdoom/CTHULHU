@@ -71,3 +71,11 @@ test('Fortschritt ohne bekannte Größe bleibt unbestimmt', () => {
     assert.equal(track({ event: 'Progress', data: { chunkLength: 10 } }), null);
     assert.equal(track({ event: 'Finished' }), 100);
 });
+
+test('Updates werden gegen einen hinterlegten Projektschlüssel geprüft und kommen nur aus den GitHub-Releases', async () => {
+    const fs = await import('node:fs');
+    const config = JSON.parse(fs.readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url), 'utf8'));
+    const updater = config.plugins.updater;
+    assert.match(Buffer.from(updater.pubkey, 'base64').toString('utf8'), /^untrusted comment: minisign public key: [0-9A-F]{16}\n\S+\n?$/);
+    assert.deepEqual(updater.endpoints, ['https://github.com/kolkrabeofdoom/CTHULHU/releases/latest/download/latest.json']);
+});

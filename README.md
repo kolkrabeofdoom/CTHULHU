@@ -15,7 +15,7 @@
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows-und-linux)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-82%20passing-10b981.svg)](#-tests--qualitätssicherung)
+[![Tests](https://img.shields.io/badge/tests-87%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 
@@ -392,6 +392,16 @@ Gebaut werden jeweils die Pakete des eigenen Systems. Bei jedem Tag `v*` baut Gi
 
 ---
 
+## 🌍 Sprachen
+
+Die Oberfläche gibt es auf **Deutsch**, **Englisch** und **Plattdüütsk (Ostwestfaolsk)**. Die Sprache lässt sich oben rechts wählen und bleibt im Browser gespeichert; ohne gespeicherte Wahl gilt Deutsch für deutschsprachige Browser, sonst Englisch. Ein Wechsel lädt die Seite neu.
+
+> ℹ️ Übersetzt sind bisher alle festen Texte der Oberfläche. Meldungen im Protokoll, Dialoge und die nachträglich eingeblendeten Bereiche (Schutzcenter, Ansicht, Geister-Auditor, Listenmonitor) folgen Modul für Modul und erscheinen bis dahin auf Deutsch.
+
+So funktioniert es technisch: Übersetzbare Elemente in `index.html` tragen `data-i18n="schlüssel"` beziehungsweise `data-i18n-attr="placeholder:schlüssel"`. Die Wörterbücher liegen in `src/i18n/` (`de.js`, `en.js`, `nds.js`); im Code steht `t('schlüssel', { werte })`. Fehlt ein Text auf Platt, erscheint der hochdeutsche. Tests stellen sicher, dass alle Sprachen dieselben Schlüssel und Platzhalter haben und der deutsche Text mit dem HTML übereinstimmt.
+
+---
+
 ## 🚀 Erste Schritte (Browser-Version)
 
 ### Voraussetzungen
@@ -466,7 +476,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **78 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **83 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination,
@@ -475,6 +485,7 @@ Die derzeit **78 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 - Speicherfehler vor Kontoänderungen,
 - Simulation ohne API-Aufrufe,
 - Ratenlimits: Abwarten, Vorab-Bremse, Tageslimit und Abbruch,
+- Übersetzungen: gleiche Schlüssel und Platzhalter in allen Sprachen, HTML und Wörterbuch im Einklang,
 - gebündelte Schreibzugriffe: Bündelgröße, Kosten, Schutz, Teilabbruch und Wiederaufnahme ohne Duplikate,
 - erklärbare Audit-Schwellen und unbekannte Daten,
 - Snapshots und Änderungen abonnierter Moderationslisten,
@@ -503,6 +514,7 @@ C.T.H.U.L.H.U./
 │   │   ├── tabs.js             # Tab-Navigation
 │   │   ├── demo.js             # Demo-Daten für ?test=1
 │   │   └── desktop.js          # Anpassungen für die Desktop-App
+│   ├── i18n/                   # Wörterbücher: de, en, nds (Plattdüütsk)
 │   ├── shared/                 # gemeinsame Infrastruktur ohne Abhängigkeit zu Modulen
 │   │   ├── state.js, dom.js    # Zustand und DOM-Referenzen
 │   │   ├── api.js              # apiFetch und Sitzungs-Client

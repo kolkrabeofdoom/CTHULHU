@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C.T.H.U.L.H.U. – Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</title>
+    <title data-i18n="ui.root.c_t_h_u_l_h_u_cleanup_to">C.T.H.U.L.H.U. – Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</title>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Direkt zum Hauptinhalt</a>
+    <a class="skip-link" href="#main-content" data-i18n="ui.root.direkt_zum_hauptinhalt">Direkt zum Hauptinhalt</a>
     <div class="glass-bg"></div>
     <div class="app-container">
         <!-- HEADER -->
@@ -21,25 +21,25 @@
                         <circle cx="1" cy="32" r="1.6" fill="#5eead4"></circle>
                         <circle cx="63" cy="32" r="1.6" fill="#b794f6"></circle>
                     </svg>
-                    <img src="logo.jpg" class="logo" alt="C.T.H.U.L.H.U. Logo">
+                    <img src="logo.jpg" class="logo" alt="C.T.H.U.L.H.U. Logo" data-i18n-attr="alt:ui.root.alt">
                 </div>
                 <h1>C.T.H.U.L.H.U.</h1>
             </div>
-            <p class="subtitle">Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</p>
+            <p class="subtitle" data-i18n="ui.root.cleanup_tool_for_heavy_u">Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</p>
         </header>
 
         <main class="app-content" id="main-content" tabindex="-1">
             <!-- SECTION 1: LOGIN (VISIBLE BY DEFAULT) -->
             <section id="login-section" class="card fade-in">
-                <h2>1. Mit Bluesky verbinden</h2>
+                <h2 data-i18n="ui.login-section.1_mit_bluesky_verbinden">1. Mit Bluesky verbinden</h2>
                 <p class="info-text">
-                    Aus Sicherheitsgründen empfehlen wir dringend, ein <strong>App-Passwort</strong> zu verwenden.
-                    Du kannst in deinen Bluesky-Einstellungen unter <em>Einstellungen &gt; App-Passwörter</em> ein neues Passwort erstellen.
+                    <span data-i18n="ui.login.intro_before">Aus Sicherheitsgründen empfehlen wir dringend, ein</span> <strong data-i18n="ui.login.intro_app_password">App-Passwort</strong> <span data-i18n="ui.login.intro_after">zu verwenden.</span>
+                    <span data-i18n="ui.login.intro_settings_before">Du kannst in deinen Bluesky-Einstellungen unter</span> <em data-i18n="ui.login.intro_settings_path">Einstellungen &gt; App-Passwörter</em> <span data-i18n="ui.login.intro_settings_after">ein neues Passwort erstellen.</span>
                 </p>
 
                 <!-- Saved Profiles Widget -->
                 <div id="saved-profiles-container" class="saved-profiles-container hidden">
-                    <h4 class="section-label u-mb-10 u-tracking">Gespeicherte Profile</h4>
+                    <h4 class="section-label u-mb-10 u-tracking" data-i18n="ui.saved-profiles-container.gespeicherte_profile">Gespeicherte Profile</h4>
                     <div id="saved-profiles-list" class="saved-profiles-list">
                         <!-- Dynamic profile list cards -->
                     </div>
@@ -47,18 +47,18 @@
                 
                 <form id="login-form">
                     <div class="form-group">
-                        <label for="server-url">PDS-Server (Standard: https://bsky.social)</label>
+                        <label for="server-url" data-i18n="ui.login-form.pds_server_standard_http">PDS-Server (Standard: https://bsky.social)</label>
                         <input type="text" id="server-url" placeholder="https://bsky.social">
                     </div>
                     <div class="form-group">
-                        <label for="identifier">Bluesky Handle / E-Mail</label>
-                        <input type="text" id="identifier" required placeholder="z.B. deinname.bsky.social">
+                        <label for="identifier" data-i18n="ui.login-form.bluesky_handle_e_mail">Bluesky Handle / E-Mail</label>
+                        <input type="text" id="identifier" required placeholder="z.B. deinname.bsky.social" data-i18n-attr="placeholder:ui.identifier.placeholder">
                     </div>
                     <div class="form-group">
-                        <label for="password">App-Passwort</label>
+                        <label for="password" data-i18n="ui.login-form.app_passwort">App-Passwort</label>
                         <div class="password-wrapper">
-                            <input type="password" id="password" required placeholder="xxxx-xxxx-xxxx-xxxx">
-                            <button type="button" id="toggle-password" class="btn-icon" title="Passwort anzeigen/ausblenden">
+                            <input type="password" id="password" required placeholder="xxxx-xxxx-xxxx-xxxx" data-i18n-attr="placeholder:ui.password.placeholder">
+                            <button type="button" id="toggle-password" class="btn-icon" title="Passwort anzeigen/ausblenden" data-i18n-attr="title:ui.toggle-password.title">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
@@ -70,18 +70,18 @@
                     <div class="form-group checkbox-form-group u-mt-15 u-mb-20">
                         <label class="filter-checkbox-container u-fs-90" style="background: none; border: none; padding: 0; justify-content: flex-start; height: auto;">
                             <input type="checkbox" id="chk-save-profile" checked>
-                            <span class="filter-checkbox-label u-secondary">Profil lokal für Schnellwechsel speichern (ohne Passwort)</span>
+                            <span class="filter-checkbox-label u-secondary" data-i18n="ui.login-form.profil_lokal_fuer_schnel">Profil lokal für Schnellwechsel speichern (ohne Passwort)</span>
                         </label>
                     </div>
                     <div class="form-group checkbox-form-group u-mb-20 hidden" id="remember-session-group">
                         <label class="filter-checkbox-container u-fs-90" style="background: none; border: none; padding: 0; justify-content: flex-start; height: auto;">
                             <input type="checkbox" id="chk-remember-session">
-                            <span class="filter-checkbox-label u-secondary">Angemeldet bleiben (Sitzung im Anmeldetresor des Systems, ohne Passwort)</span>
+                            <span class="filter-checkbox-label u-secondary" data-i18n="ui.remember-session-group.angemeldet_bleiben_sitzu">Angemeldet bleiben (Sitzung im Anmeldetresor des Systems, ohne Passwort)</span>
                         </label>
                     </div>
                     
                     <button type="submit" id="btn-login" class="btn btn-primary">
-                        <span>Verbindung herstellen</span>
+                        <span data-i18n="ui.btn-login.verbindung_herstellen">Verbindung herstellen</span>
                         <span class="spinner hidden"></span>
                     </button>
                 </form>
@@ -93,26 +93,26 @@
                 <!-- User Profile Banner -->
                 <div id="user-profile-card" class="card profile-card fade-in">
                     <div class="profile-info">
-                        <img id="user-avatar" src="" alt="Avatar" class="avatar hidden">
+                        <img id="user-avatar" src="" alt="Avatar" class="avatar hidden" data-i18n-attr="alt:ui.user-avatar.alt">
                         <div class="avatar-placeholder" id="user-avatar-placeholder"></div>
                         <div>
-                            <h3 id="user-display-name">Anzeigename</h3>
+                            <h3 id="user-display-name" data-i18n="ui.user-display-name">Anzeigename</h3>
                             <p id="user-handle">@username.bsky.social</p>
                         </div>
                     </div>
-                    <button id="btn-logout" class="btn btn-secondary">Abmelden</button>
+                    <button id="btn-logout" class="btn btn-secondary" data-i18n="ui.btn-logout">Abmelden</button>
                 </div>
                 <!-- Tabs Navigation -->
                 <div class="workspace-tabs fade-in">
-                    <button type="button" class="tab-btn active" id="tab-btn-blocklist" data-tab="tab-blocklist">🛡️ Block-Entferner</button>
-                    <button type="button" class="tab-btn" id="tab-btn-blocker" data-tab="tab-blocker">🚫 Blockieren</button>
-                    <button type="button" class="tab-btn" id="tab-btn-followers" data-tab="tab-followers">👥 Follower-Abgleich</button>
-                    <button type="button" class="tab-btn" id="tab-btn-overlap" data-tab="tab-overlap">🔍 Überlappungs-Finder</button>
-                    <button type="button" class="tab-btn" id="tab-btn-ghosts" data-tab="tab-ghosts">👻 Geister-Auditor</button>
-                    <button type="button" class="tab-btn" id="tab-btn-interactions" data-tab="tab-interactions">💬 Interaktions-Auditor</button>
-                    <button type="button" class="tab-btn" id="tab-btn-lists" data-tab="tab-lists">🗂️ Listen-Manager</button>
-                    <button type="button" class="tab-btn" id="tab-btn-timeline" data-tab="tab-timeline">📺 Timeline-Filter</button>
-                    <button type="button" class="tab-btn" id="tab-btn-history" data-tab="tab-history">📜 Verlauf & Whitelist</button>
+                    <button type="button" class="tab-btn active" id="tab-btn-blocklist" data-tab="tab-blocklist" data-i18n="ui.tab-btn-blocklist">🛡️ Block-Entferner</button>
+                    <button type="button" class="tab-btn" id="tab-btn-blocker" data-tab="tab-blocker" data-i18n="ui.tab-btn-blocker">🚫 Blockieren</button>
+                    <button type="button" class="tab-btn" id="tab-btn-followers" data-tab="tab-followers" data-i18n="ui.tab-btn-followers">👥 Follower-Abgleich</button>
+                    <button type="button" class="tab-btn" id="tab-btn-overlap" data-tab="tab-overlap" data-i18n="ui.tab-btn-overlap">🔍 Überlappungs-Finder</button>
+                    <button type="button" class="tab-btn" id="tab-btn-ghosts" data-tab="tab-ghosts" data-i18n="ui.tab-btn-ghosts">👻 Geister-Auditor</button>
+                    <button type="button" class="tab-btn" id="tab-btn-interactions" data-tab="tab-interactions" data-i18n="ui.tab-btn-interactions">💬 Interaktions-Auditor</button>
+                    <button type="button" class="tab-btn" id="tab-btn-lists" data-tab="tab-lists" data-i18n="ui.tab-btn-lists">🗂️ Listen-Manager</button>
+                    <button type="button" class="tab-btn" id="tab-btn-timeline" data-tab="tab-timeline" data-i18n="ui.tab-btn-timeline">📺 Timeline-Filter</button>
+                    <button type="button" class="tab-btn" id="tab-btn-history" data-tab="tab-history" data-i18n="ui.tab-btn-history">📜 Verlauf & Whitelist</button>
                 </div>
 
                 <!-- TAB 1: BLOCKLIST -->
@@ -121,23 +121,23 @@
                     <div class="dashboard-grid">
                         <!-- Stats Card -->
                         <div class="card stats-card fade-in">
-                            <h3>Statistik</h3>
+                            <h3 data-i18n="ui.tab-blocklist.statistik">Statistik</h3>
                             <div class="stats-grid">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-total">0</span>
-                                    <span class="stat-label">Blockiert gesamt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocklist.blockiert_gesamt">Blockiert gesamt</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocklist.ausgewaehlt">Ausgewählt</span>
                                 </div>
                                 <div class="stat-item success">
                                     <span class="stat-value" id="stat-success">0</span>
-                                    <span class="stat-label">Entfernt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocklist.entfernt">Entfernt</span>
                                 </div>
                                 <div class="stat-item error">
                                     <span class="stat-value" id="stat-error">0</span>
-                                    <span class="stat-label">Fehler</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocklist.fehler">Fehler</span>
                                 </div>
                             </div>
 
@@ -147,18 +147,18 @@
                                     <input type="checkbox" id="chk-dry-run">
                                     <span class="switch-slider"></span>
                                 </label>
-                                <span class="switch-slider-label-text u-secondary u-fs-90" style="margin-left: 8px; user-select: none;" title="Aktionen nur simulieren, ohne PDS-Einträge wirklich zu ändern">Simulationsmodus (Dry-Run)</span>
+                                <span class="switch-slider-label-text u-secondary u-fs-90" style="margin-left: 8px; user-select: none;" title="Aktionen nur simulieren, ohne PDS-Einträge wirklich zu ändern" data-i18n-attr="title:ui.tab-blocklist.title" data-i18n="ui.tab-blocklist.simulationsmodus_dry_run">Simulationsmodus (Dry-Run)</span>
                             </div>
 
                             <!-- Block-Analyse Collapsible Panel -->
                             <div class="analysis-panel-wrapper u-mt-15 u-border-t u-pt-15 u-mb-15">
-                                <button type="button" id="btn-toggle-analysis" class="btn btn-small btn-secondary u-w-full u-flex u-justify-between u-items-center u-pad-10-14" title="Block-Statistiken über die Zeit anzeigen">
-                                    <span>📊 Block-Analyse (Verlauf)</span>
+                                <button type="button" id="btn-toggle-analysis" class="btn btn-small btn-secondary u-w-full u-flex u-justify-between u-items-center u-pad-10-14" title="Block-Statistiken über die Zeit anzeigen" data-i18n-attr="title:ui.btn-toggle-analysis.title">
+                                    <span data-i18n="ui.btn-toggle-analysis.block_analyse_verlauf">📊 Block-Analyse (Verlauf)</span>
                                     <span id="analysis-arrow" style="transition: transform 0.3s; display: inline-block;">▼</span>
                                 </button>
                                 <div id="analysis-content" class="analysis-content hidden u-mt-15">
                                     <div class="u-w-full u-p-10 u-flex u-items-center u-justify-center" id="chart-container" style="height: 180px; background: rgba(15, 23, 42, 0.4); border: 1px solid var(--card-border); border-radius: var(--radius-sm); box-sizing: border-box; position: relative;">
-                                        <div class="info-text-small u-muted">Keine Daten zum Analysieren geladen.</div>
+                                        <div class="info-text-small u-muted" data-i18n="ui.chart-container.keine_daten_zum_analysie">Keine Daten zum Analysieren geladen.</div>
                                     </div>
                                 </div>
                             </div>
@@ -173,9 +173,9 @@
 
                             <!-- Execution Controls -->
                             <div class="execution-controls hidden" id="execution-controls">
-                                <button id="btn-pause" class="btn btn-warning">Pause</button>
-                                <button id="btn-resume" class="btn btn-primary hidden">Fortsetzen</button>
-                                <button id="btn-cancel" class="btn btn-danger">Abbrechen</button>
+                                <button id="btn-pause" class="btn btn-warning" data-i18n="ui.btn-pause">Pause</button>
+                                <button id="btn-resume" class="btn btn-primary hidden" data-i18n="ui.btn-resume">Fortsetzen</button>
+                                <button id="btn-cancel" class="btn btn-danger" data-i18n="ui.btn-cancel">Abbrechen</button>
                             </div>
 
                             <!-- Finished State Controls -->
@@ -185,91 +185,91 @@
                                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                         <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                     </svg>
-                                    <span>Vorgang abgeschlossen & verifiziert!</span>
+                                    <span data-i18n="ui.finished-controls.vorgang_abgeschlossen_ve">Vorgang abgeschlossen & verifiziert!</span>
                                 </div>
-                                <button id="btn-rescan-finished" class="btn btn-primary u-w-full" title="Blockliste neu laden und verifizieren">
+                                <button id="btn-rescan-finished" class="btn btn-primary u-w-full" title="Blockliste neu laden und verifizieren" data-i18n-attr="title:ui.btn-rescan-finished.title">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="rescan-icon u-va-middle" style="margin-right: 6px;">
                                         <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
                                     </svg>
-                                    <span>Blockliste neu scannen</span>
+                                    <span data-i18n="ui.btn-rescan-finished.blockliste_neu_scannen">Blockliste neu scannen</span>
                                 </button>
                             </div>
                         </div>
 
                         <!-- Action Control Panel -->
                         <div class="card action-card fade-in">
-                            <h3>Aktionen</h3>
+                            <h3 data-i18n="ui.tab-blocklist.aktionen">Aktionen</h3>
                             <div class="filter-actions">
                                 <div class="filter-row">
-                                    <input type="text" id="search-input" placeholder="Name oder Handle filtern...">
+                                    <input type="text" id="search-input" placeholder="Name oder Handle filtern..." data-i18n-attr="placeholder:ui.search-input.placeholder">
                                 </div>
                                 <div class="filter-options-row">
-                                    <select id="select-sort" title="Blockliste sortieren">
-                                        <option value="date-desc" selected>Neueste zuerst</option>
-                                        <option value="date-asc">Älteste zuerst</option>
-                                        <option value="name-asc">Name A-Z</option>
-                                        <option value="name-desc">Name Z-A</option>
+                                    <select id="select-sort" title="Blockliste sortieren" data-i18n-attr="title:ui.select-sort.title">
+                                        <option value="date-desc" selected data-i18n="ui.select-sort.neueste_zuerst">Neueste zuerst</option>
+                                        <option value="date-asc" data-i18n="ui.select-sort.aelteste_zuerst">Älteste zuerst</option>
+                                        <option value="name-asc" data-i18n="ui.select-sort.name_a_z">Name A-Z</option>
+                                        <option value="name-desc" data-i18n="ui.select-sort.name_z_a">Name Z-A</option>
                                     </select>
-                                    <label class="filter-checkbox-container" title="Nur Profile mit ungültigem Handle (z.B. gelöschte Accounts) anzeigen">
+                                    <label class="filter-checkbox-container" title="Nur Profile mit ungültigem Handle (z.B. gelöschte Accounts) anzeigen" data-i18n-attr="title:ui.tab-blocklist.title.a1">
                                         <input type="checkbox" id="chk-filter-inactive">
                                         <span class="filter-checkbox-label">Inaktive/Gelöschte</span>
                                     </label>
                                 </div>
                                 <div class="selection-buttons">
-                                    <button id="btn-select-all" class="btn btn-small btn-secondary" title="Alle Konten markieren">Alle</button>
-                                    <button id="btn-select-24h" class="btn btn-small btn-secondary" title="Blocks der letzten 24 Stunden markieren">Letzte 24h</button>
-                                    <button id="btn-select-48h" class="btn btn-small btn-secondary" title="Blocks der letzten 48 Stunden markieren">Letzte 48h</button>
-                                    <button id="btn-select-phantoms" class="btn btn-small btn-secondary" title="Nur Phantom-Blocks markieren">👻 Phantom-Blocks</button>
-                                    <button id="btn-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben">Aufheben</button>
+                                    <button id="btn-select-all" class="btn btn-small btn-secondary" title="Alle Konten markieren" data-i18n-attr="title:ui.btn-select-all.title" data-i18n="ui.btn-select-all">Alle</button>
+                                    <button id="btn-select-24h" class="btn btn-small btn-secondary" title="Blocks der letzten 24 Stunden markieren" data-i18n-attr="title:ui.btn-select-24h.title" data-i18n="ui.btn-select-24h">Letzte 24h</button>
+                                    <button id="btn-select-48h" class="btn btn-small btn-secondary" title="Blocks der letzten 48 Stunden markieren" data-i18n-attr="title:ui.btn-select-48h.title" data-i18n="ui.btn-select-48h">Letzte 48h</button>
+                                    <button id="btn-select-phantoms" class="btn btn-small btn-secondary" title="Nur Phantom-Blocks markieren" data-i18n-attr="title:ui.btn-select-phantoms.title" data-i18n="ui.btn-select-phantoms">👻 Phantom-Blocks</button>
+                                    <button id="btn-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben" data-i18n-attr="title:ui.btn-deselect-all.title" data-i18n="ui.btn-deselect-all">Aufheben</button>
                                 </div>
                                 <div class="custom-time-filter">
-                                    <input type="number" id="input-custom-time" value="7" min="1" title="Zeitwert eingeben">
-                                    <select id="select-custom-unit" title="Zeiteinheit auswählen">
-                                        <option value="h">Stunden</option>
-                                        <option value="d" selected>Tage</option>
+                                    <input type="number" id="input-custom-time" value="7" min="1" title="Zeitwert eingeben" data-i18n-attr="title:ui.input-custom-time.title">
+                                    <select id="select-custom-unit" title="Zeiteinheit auswählen" data-i18n-attr="title:ui.select-custom-unit.title">
+                                        <option value="h" data-i18n="ui.select-custom-unit.stunden">Stunden</option>
+                                        <option value="d" selected data-i18n="ui.select-custom-unit.tage">Tage</option>
                                     </select>
-                                    <button id="btn-select-custom" class="btn btn-small btn-secondary" title="Blocks im angegebenen Zeitraum markieren">Zeitraum markieren</button>
+                                    <button id="btn-select-custom" class="btn btn-small btn-secondary" title="Blocks im angegebenen Zeitraum markieren" data-i18n-attr="title:ui.btn-select-custom.title" data-i18n="ui.btn-select-custom">Zeitraum markieren</button>
                                 </div>
                             </div>
                             <div class="action-buttons-group">
                                 <button id="btn-unblock-selected" class="btn btn-danger-action btn-large">
-                                    <span>Markierte Blocks aufheben</span>
+                                    <span data-i18n="ui.btn-unblock-selected.markierte_blocks_aufhebe">Markierte Blocks aufheben</span>
                                 </button>
                                 <button id="btn-unblock-all" class="btn btn-danger-action btn-large">
-                                    <span>ALLE Blocks aufheben</span>
+                                    <span data-i18n="ui.btn-unblock-all.alle_blocks_aufheben">ALLE Blocks aufheben</span>
                                 </button>
                                 <button id="btn-mute-selected" class="btn btn-secondary-action btn-large">
-                                    <span>Markierte in Stummschaltung umwandeln</span>
+                                    <span data-i18n="ui.btn-mute-selected.markierte_in_stummschalt">Markierte in Stummschaltung umwandeln</span>
                                 </button>
-                                <button id="btn-clean-inactives" class="btn btn-secondary-action btn-large" style="border-color: rgba(245, 158, 11, 0.4); color: #f59e0b; background: rgba(245, 158, 11, 0.1);" title="Alle inaktiven und gelöschten Accounts (z.B. handle.invalid) sofort entblocken">
-                                    <span>Inaktive/Gelöschte bereinigen</span>
+                                <button id="btn-clean-inactives" class="btn btn-secondary-action btn-large" style="border-color: rgba(245, 158, 11, 0.4); color: #f59e0b; background: rgba(245, 158, 11, 0.1);" title="Alle inaktiven und gelöschten Accounts (z.B. handle.invalid) sofort entblocken" data-i18n-attr="title:ui.btn-clean-inactives.title">
+                                    <span data-i18n="ui.btn-clean-inactives.inaktive_geloeschte_bere">Inaktive/Gelöschte bereinigen</span>
                                 </button>
                             </div>
-                            <div id="action-info" class="info-text-small">
+                            <div id="action-info" class="info-text-small" data-i18n="ui.action-info">
                                 Wähle Konten aus der Liste unten aus oder klicke direkt auf "ALLE Blocks aufheben", um deine gesamte Blockliste zu leeren.
                             </div>
                             
                             <!-- Backup & Restore -->
                             <div class="backup-restore-section u-mt-20 u-border-t u-pt-15">
-                                <h4 class="section-label u-mb-10 u-tracking">Backup & Wiederherstellung</h4>
+                                <h4 class="section-label u-mb-10 u-tracking" data-i18n="ui.tab-blocklist.backup_wiederherstellung">Backup & Wiederherstellung</h4>
                                 <div class="backup-buttons u-flex u-gap-8 u-wrap">
-                                    <button id="btn-export-json" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Blockliste als JSON-Backup herunterladen">
+                                    <button id="btn-export-json" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Blockliste als JSON-Backup herunterladen" data-i18n-attr="title:ui.btn-export-json.title">
                                         <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                         </svg>
-                                        <span>Export JSON</span>
+                                        <span data-i18n="ui.btn-export-json.export_json">Export JSON</span>
                                     </button>
-                                    <button id="btn-export-csv" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Blockliste als CSV-Backup herunterladen">
+                                    <button id="btn-export-csv" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Blockliste als CSV-Backup herunterladen" data-i18n-attr="title:ui.btn-export-csv.title">
                                         <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                         </svg>
-                                        <span>Export CSV</span>
+                                        <span data-i18n="ui.btn-export-csv.export_csv">Export CSV</span>
                                     </button>
-                                    <button id="btn-import-json" class="btn btn-small btn-secondary u-flex-1 u-minw-110" title="Blockliste aus Backup (JSON, CSV, TXT) wiederherstellen">
+                                    <button id="btn-import-json" class="btn btn-small btn-secondary u-flex-1 u-minw-110" title="Blockliste aus Backup (JSON, CSV, TXT) wiederherstellen" data-i18n-attr="title:ui.btn-import-json.title">
                                         <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                                         </svg>
-                                        <span>Import Backup</span>
+                                        <span data-i18n="ui.btn-import-json.import_backup">Import Backup</span>
                                     </button>
                                     <input type="file" id="input-import-file" accept=".json,.csv,.txt" class="hidden">
                                 </div>
@@ -277,19 +277,19 @@
 
                             <!-- Mute-Listen Werkzeuge -->
                             <div class="list-tools-section u-mt-20 u-border-t u-pt-15">
-                                <h4 class="section-label u-mb-10 u-tracking">Mute-Listen Werkzeuge</h4>
+                                <h4 class="section-label u-mb-10 u-tracking" data-i18n="ui.tab-blocklist.mute_listen_werkzeuge">Mute-Listen Werkzeuge</h4>
                                 <div class="list-buttons u-flex u-gap-8">
-                                    <button id="btn-export-list" class="btn btn-small btn-secondary u-flex-1" title="Markierte Konten als abonnierbare Mute-Liste auf Bluesky veröffentlichen">
+                                    <button id="btn-export-list" class="btn btn-small btn-secondary u-flex-1" title="Markierte Konten als abonnierbare Mute-Liste auf Bluesky veröffentlichen" data-i18n-attr="title:ui.btn-export-list.title">
                                         <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                                         </svg>
-                                        <span>Mute-Liste erstellen</span>
+                                        <span data-i18n="ui.btn-export-list.mute_liste_erstellen">Mute-Liste erstellen</span>
                                     </button>
-                                    <button id="btn-import-list" class="btn btn-small btn-secondary u-flex-1" title="Profile aus einer Bluesky Liste laden und markieren">
+                                    <button id="btn-import-list" class="btn btn-small btn-secondary u-flex-1" title="Profile aus einer Bluesky Liste laden und markieren" data-i18n-attr="title:ui.btn-import-list.title">
                                         <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/>
                                         </svg>
-                                        <span>Aus Liste importieren</span>
+                                        <span data-i18n="ui.btn-import-list.aus_liste_importieren">Aus Liste importieren</span>
                                     </button>
                                 </div>
                             </div>
@@ -300,7 +300,7 @@
                                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                                 </svg>
                                 <span>
-                                    <strong>Verzögerung bei Drittanbieter-PDS (z.B. eigene PDS-Instanzen):</strong> Wenn dein PDS-Server eine Synchronisationsverzögerung zum Bluesky-Relay hat, kann es eine Weile dauern, bis aufgehobene Blocks in der offiziellen App (bsky.app) als entblockt angezeigt werden. Die Löschung wird jedoch sofort auf deinem eigenen PDS-Server durchgeführt und verifiziert.
+                                    <strong data-i18n="ui.blocklist.pds_delay_title">Verzögerung bei Drittanbieter-PDS (z.B. eigene PDS-Instanzen):</strong> <span data-i18n="ui.blocklist.pds_delay_text">Wenn dein PDS-Server eine Synchronisationsverzögerung zum Bluesky-Relay hat, kann es eine Weile dauern, bis aufgehobene Blocks in der offiziellen App (bsky.app) als entblockt angezeigt werden. Die Löschung wird jedoch sofort auf deinem eigenen PDS-Server durchgeführt und verifiziert.</span>
                                 </span>
                             </div>
                         </div>
@@ -309,29 +309,29 @@
                     <!-- Blocklist Section -->
                     <div class="card list-card fade-in">
                         <div class="card-header-flex">
-                            <h2>Blockierte Konten</h2>
+                            <h2 data-i18n="ui.tab-blocklist.blockierte_konten">Blockierte Konten</h2>
                             <div class="header-actions-group">
-                                <span class="badge" id="visible-count-badge">0 geladen</span>
-                                <button id="btn-rescan" class="btn btn-small btn-secondary" title="Blockliste neu laden und verifizieren">
+                                <span class="badge" id="visible-count-badge" data-i18n="ui.visible-count-badge">0 geladen</span>
+                                <button id="btn-rescan" class="btn btn-small btn-secondary" title="Blockliste neu laden und verifizieren" data-i18n-attr="title:ui.btn-rescan.title">
                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="rescan-icon icon-inline">
                                         <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
                                     </svg>
-                                    <span>Erneut scannen</span>
+                                    <span data-i18n="ui.btn-rescan.erneut_scannen">Erneut scannen</span>
                                 </button>
                             </div>
                         </div>
                         
                         <div id="loading-blocks" class="loading-state">
                             <span class="spinner-large"></span>
-                            <p>Lade Blockliste herunter... Bitte warten.</p>
-                            <p class="sub-loading-text" id="loading-cursor-text">Hole Datensätze...</p>
+                            <p data-i18n="ui.loading-blocks.lade_blockliste_herunter">Lade Blockliste herunter... Bitte warten.</p>
+                            <p class="sub-loading-text" id="loading-cursor-text" data-i18n="ui.loading-cursor-text">Hole Datensätze...</p>
                         </div>
 
                         <div id="empty-blocks" class="empty-state hidden">
                             <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <p>Keine blockierten Konten gefunden!</p>
+                            <p data-i18n="ui.empty-blocks.keine_blockierten_konten">Keine blockierten Konten gefunden!</p>
                         </div>
 
                         <!-- Blocklist Grid -->
@@ -344,43 +344,43 @@
                     <div class="dashboard-grid">
                         <!-- Block Sources Card -->
                         <div class="card stats-card fade-in">
-                            <h3>1. Block-Quellen</h3>
+                            <h3 data-i18n="ui.tab-blocker.1_block_quellen">1. Block-Quellen</h3>
                             
                             <!-- Form 1: Single User Block -->
                             <div class="block-section-form u-mb-20 u-border-b u-pb-20">
-                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8">Einzelnen User blockieren</h4>
+                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8" data-i18n="ui.tab-blocker.einzelnen_user_blockiere">Einzelnen User blockieren</h4>
                                 <div class="form-group u-mb-10">
-                                    <label for="blocker-single-identifier">Bluesky Handle / DID</label>
-                                    <input type="text" id="blocker-single-identifier" placeholder="z.B. user.bsky.social">
+                                    <label for="blocker-single-identifier" data-i18n="ui.tab-blocker.bluesky_handle_did">Bluesky Handle / DID</label>
+                                    <input type="text" id="blocker-single-identifier" placeholder="z.B. user.bsky.social" data-i18n-attr="placeholder:ui.blocker-single-identifier.placeholder">
                                 </div>
                                 <button type="button" id="btn-blocker-single-block" class="btn btn-danger-action u-w-full">
-                                    <span>User sofort blockieren</span>
+                                    <span data-i18n="ui.btn-blocker-single-block.user_sofort_blockieren">User sofort blockieren</span>
                                 </button>
                                 <div id="blocker-single-error" class="error-box hidden u-mt-10"></div>
                             </div>
 
                             <!-- Form 2: Load User Followers -->
                             <div class="block-section-form u-mb-20 u-border-b u-pb-20">
-                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8">Follower eines Users blockieren</h4>
+                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8" data-i18n="ui.tab-blocker.follower_eines_users_blo">Follower eines Users blockieren</h4>
                                 <div class="form-group u-mb-10">
-                                    <label for="blocker-followers-identifier">Ziel-User Handle / DID</label>
-                                    <input type="text" id="blocker-followers-identifier" placeholder="z.B. zielname.bsky.social">
+                                    <label for="blocker-followers-identifier" data-i18n="ui.tab-blocker.ziel_user_handle_did">Ziel-User Handle / DID</label>
+                                    <input type="text" id="blocker-followers-identifier" placeholder="z.B. zielname.bsky.social" data-i18n-attr="placeholder:ui.blocker-followers-identifier.placeholder">
                                 </div>
                                 <button type="button" id="btn-blocker-followers-load" class="btn btn-primary u-w-full">
-                                    <span>Follower als Kandidaten laden</span>
+                                    <span data-i18n="ui.btn-blocker-followers-load.follower_als_kandidaten_">Follower als Kandidaten laden</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </div>
 
                             <!-- Form 3: Load Post Likers -->
                             <div class="block-section-form">
-                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8">Liker eines Posts blockieren</h4>
+                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8" data-i18n="ui.tab-blocker.liker_eines_posts_blocki">Liker eines Posts blockieren</h4>
                                 <div class="form-group u-mb-10">
-                                    <label for="blocker-post-url">Bluesky Post-URL</label>
+                                    <label for="blocker-post-url" data-i18n="ui.tab-blocker.bluesky_post_url">Bluesky Post-URL</label>
                                     <input type="text" id="blocker-post-url" placeholder="https://bsky.app/profile/name/post/3kx...">
                                 </div>
                                 <button type="button" id="btn-blocker-post-load" class="btn btn-primary u-w-full">
-                                    <span>Liker als Kandidaten laden</span>
+                                    <span data-i18n="ui.btn-blocker-post-load.liker_als_kandidaten_lad">Liker als Kandidaten laden</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </div>
@@ -388,41 +388,41 @@
 
                         <!-- Status & Actions Card -->
                         <div class="card action-card fade-in">
-                            <h3>2. Status & Aktionen</h3>
+                            <h3 data-i18n="ui.tab-blocker.2_status_aktionen">2. Status & Aktionen</h3>
                             
                             <!-- Stats Grid -->
                             <div class="stats-grid u-mb-20">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-blocker-loaded">0</span>
-                                    <span class="stat-label">Geladen</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocker.geladen">Geladen</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-blocker-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocker.ausgewaehlt">Ausgewählt</span>
                                 </div>
                                 <div class="stat-item success">
                                     <span class="stat-value" id="stat-blocker-success">0</span>
-                                    <span class="stat-label">Blockiert</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocker.blockiert">Blockiert</span>
                                 </div>
                                 <div class="stat-item error">
                                     <span class="stat-value" id="stat-blocker-error">0</span>
-                                    <span class="stat-label">Fehler</span>
+                                    <span class="stat-label" data-i18n="ui.tab-blocker.fehler">Fehler</span>
                                 </div>
                             </div>
 
                             <div class="filter-actions">
                                 <div class="selection-buttons u-mb-15">
-                                    <button id="btn-blocker-select-all" class="btn btn-small btn-secondary">Alle markieren</button>
-                                    <button id="btn-blocker-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
+                                    <button id="btn-blocker-select-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-blocker-select-all">Alle markieren</button>
+                                    <button id="btn-blocker-deselect-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-blocker-deselect-all">Aufheben</button>
                                 </div>
                             </div>
 
                             <div class="action-buttons-group">
                                 <button id="btn-blocker-block-selected" class="btn btn-danger-action btn-large">
-                                    <span>Markierte Kandidaten blockieren</span>
+                                    <span data-i18n="ui.btn-blocker-block-selected.markierte_kandidaten_blo">Markierte Kandidaten blockieren</span>
                                 </button>
                                 <button id="btn-blocker-block-all" class="btn btn-danger-action btn-large u-mt-8">
-                                    <span>ALLE geladenen Kandidaten blockieren</span>
+                                    <span data-i18n="ui.btn-blocker-block-all.alle_geladenen_kandidate">ALLE geladenen Kandidaten blockieren</span>
                                 </button>
                             </div>
 
@@ -436,31 +436,31 @@
 
                             <!-- Blocker Execution Controls -->
                             <div class="execution-controls hidden u-mt-15" id="blocker-execution-controls">
-                                <button id="btn-blocker-pause" class="btn btn-warning">Pause</button>
-                                <button id="btn-blocker-resume" class="btn btn-primary hidden">Fortsetzen</button>
-                                <button id="btn-blocker-cancel" class="btn btn-danger">Abbrechen</button>
+                                <button id="btn-blocker-pause" class="btn btn-warning" data-i18n="ui.btn-blocker-pause">Pause</button>
+                                <button id="btn-blocker-resume" class="btn btn-primary hidden" data-i18n="ui.btn-blocker-resume">Fortsetzen</button>
+                                <button id="btn-blocker-cancel" class="btn btn-danger" data-i18n="ui.btn-blocker-cancel">Abbrechen</button>
                             </div>
 
                             <!-- Liste erstellen/ergänzen -->
                             <div class="list-tools-section u-mt-20 u-border-t u-pt-15">
-                                <h4 class="section-label u-mb-10 u-tracking">In Liste packen</h4>
+                                <h4 class="section-label u-mb-10 u-tracking" data-i18n="ui.tab-blocker.in_liste_packen">In Liste packen</h4>
                                 
                                 <div class="form-group u-mb-10">
-                                    <label for="blocker-list-select">Bestehende Liste auswählen</label>
+                                    <label for="blocker-list-select" data-i18n="ui.tab-blocker.bestehende_liste_auswaeh">Bestehende Liste auswählen</label>
                                     <select class="field u-w-full u-pad-md u-pointer" id="blocker-list-select">
-                                        <option value="" disabled selected>Lade Listen...</option>
+                                        <option value="" disabled selected data-i18n="ui.blocker-list-select.lade_listen">Lade Listen...</option>
                                     </select>
                                 </div>
                                 <button type="button" id="btn-blocker-add-existing-list" class="btn btn-secondary u-w-full u-mb-15">
-                                    <span>Zu ausgewählter Liste hinzufügen</span>
+                                    <span data-i18n="ui.btn-blocker-add-existing-list.zu_ausgewaehlter_liste_h">Zu ausgewählter Liste hinzufügen</span>
                                 </button>
                                 
                                 <div class="form-group u-mb-10">
-                                    <label for="blocker-list-new-name">Neue Liste erstellen & befüllen</label>
-                                    <input type="text" id="blocker-list-new-name" placeholder="z.B. Block-Kandidaten">
+                                    <label for="blocker-list-new-name" data-i18n="ui.tab-blocker.neue_liste_erstellen_bef">Neue Liste erstellen & befüllen</label>
+                                    <input type="text" id="blocker-list-new-name" placeholder="z.B. Block-Kandidaten" data-i18n-attr="placeholder:ui.blocker-list-new-name.placeholder">
                                 </div>
                                 <button type="button" id="btn-blocker-create-new-list" class="btn btn-secondary u-w-full">
-                                    <span>Neue Liste erstellen & befüllen</span>
+                                    <span data-i18n="ui.btn-blocker-create-new-list.neue_liste_erstellen_bef">Neue Liste erstellen & befüllen</span>
                                 </button>
                             </div>
                         </div>
@@ -469,17 +469,17 @@
                     <!-- Blocker Candidates List Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2>Kandidaten zum Blockieren</h2>
-                            <span class="badge" id="blocker-visible-count-badge">0 geladen</span>
+                            <h2 data-i18n="ui.tab-blocker.kandidaten_zum_blockiere">Kandidaten zum Blockieren</h2>
+                            <span class="badge" id="blocker-visible-count-badge" data-i18n="ui.blocker-visible-count-badge">0 geladen</span>
                         </div>
                         
                         <div id="loading-blocker" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Lade Profile... Bitte warten.</p>
+                            <p data-i18n="ui.loading-blocker.lade_profile_bitte_warte">Lade Profile... Bitte warten.</p>
                         </div>
                         
                         <div id="empty-blocker" class="empty-state">
-                            <p>Wähle eine Quelle oben aus, um Konten zum Blockieren zu laden.</p>
+                            <p data-i18n="ui.empty-blocker.waehle_eine_quelle_oben_">Wähle eine Quelle oben aus, um Konten zum Blockieren zu laden.</p>
                         </div>
 
                         <!-- Candidates Grid -->
@@ -487,8 +487,8 @@
                         
                         <!-- Pagination controls -->
                         <div class="pagination-controls u-mt-20 u-flex u-justify-center u-gap-10">
-                            <button id="btn-blocker-load-more" class="btn btn-secondary hidden">Mehr laden</button>
-                            <button id="btn-blocker-load-all" class="btn btn-secondary hidden">Alle laden</button>
+                            <button id="btn-blocker-load-more" class="btn btn-secondary hidden" data-i18n="ui.btn-blocker-load-more">Mehr laden</button>
+                            <button id="btn-blocker-load-all" class="btn btn-secondary hidden" data-i18n="ui.btn-blocker-load-all">Alle laden</button>
                         </div>
                     </div>
                 </div>
@@ -497,27 +497,27 @@
                 <div id="tab-followers" class="tab-content hidden fade-in">
                     <!-- Workspace Mode Selector -->
                     <div class="workspace-mode-selector u-mb-20 u-flex u-gap-10" style="max-width: 100%;">
-                        <button type="button" class="btn btn-secondary active u-flex-1 u-p-10 u-fs-95" id="btn-mode-copy">👥 Modus: Follower kopieren</button>
-                        <button type="button" class="btn btn-secondary u-flex-1 u-p-10 u-fs-95" id="btn-mode-clean">🧹 Modus: Unfollow-Cleaner</button>
+                        <button type="button" class="btn btn-secondary active u-flex-1 u-p-10 u-fs-95" id="btn-mode-copy" data-i18n="ui.btn-mode-copy">👥 Modus: Follower kopieren</button>
+                        <button type="button" class="btn btn-secondary u-flex-1 u-p-10 u-fs-95" id="btn-mode-clean" data-i18n="ui.btn-mode-clean">🧹 Modus: Unfollow-Cleaner</button>
                     </div>
 
                     <div class="dashboard-grid">
                         <!-- Target Account Control Card -->
                         <div class="card stats-card fade-in">
-                            <h3 id="followers-control-title">Ziel-Account & Status</h3>
+                            <h3 id="followers-control-title" data-i18n="ui.followers-control-title">Ziel-Account & Status</h3>
                             
                             <!-- Copy Mode Wrapper -->
                             <div id="followers-target-form-wrapper">
-                                <p class="info-text u-fs-90 u-mb-15">
+                                <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.followers-target-form-wrapper.gib_den_handle_eines_acc">
                                     Gib den Handle eines Accounts ein, um dessen Follower mit deinen abzugleichen.
                                 </p>
                                 <form class="u-mb-20" id="followers-target-form">
                                     <div class="form-group u-mb-15">
-                                        <label for="target-identifier">Bluesky Handle / DID des Ziel-Accounts</label>
-                                        <input type="text" id="target-identifier" required placeholder="z.B. zielname.bsky.social">
+                                        <label for="target-identifier" data-i18n="ui.followers-target-form.bluesky_handle_did_des_z">Bluesky Handle / DID des Ziel-Accounts</label>
+                                        <input type="text" id="target-identifier" required placeholder="z.B. zielname.bsky.social" data-i18n-attr="placeholder:ui.target-identifier.placeholder">
                                     </div>
                                     <button type="submit" id="btn-load-target" class="btn btn-primary u-w-full">
-                                        <span>Follower laden</span>
+                                        <span data-i18n="ui.btn-load-target.follower_laden">Follower laden</span>
                                         <span class="spinner hidden"></span>
                                     </button>
                                 </form>
@@ -525,11 +525,11 @@
 
                             <!-- Clean Mode Wrapper (Unfollow Cleaner) -->
                             <div id="unfollow-cleaner-wrapper" class="hidden">
-                                <p class="info-text u-fs-90 u-mb-15">
+                                <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.unfollow-cleaner-wrapper.analysiere_personen_dene">
                                     Analysiere Personen, denen du folgst, um Inaktive oder Nicht-Mutuals (die dir nicht zurückfolgen) zu finden.
                                 </p>
                                 <button type="button" id="btn-analyze-unfollow" class="btn btn-primary u-w-full u-mb-20">
-                                    <span>Eigene Follows analysieren</span>
+                                    <span data-i18n="ui.btn-analyze-unfollow.eigene_follows_analysier">Eigene Follows analysieren</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </div>
@@ -537,8 +537,8 @@
                             <!-- Own Cached Data Status -->
                             <div class="info-box-wrapper u-border-t u-pt-15 u-mb-15">
                                 <div id="own-data-status" class="info-text-small u-text-left u-secondary u-flex u-items-center u-justify-between u-gap-10" style="margin-top: 0;">
-                                    <span>Eigene Daten: <strong id="own-data-status-text">Nicht geladen</strong></span>
-                                    <button type="button" id="btn-reload-own-data" class="btn btn-small btn-secondary" title="Eigene Follower/Follows-Daten neu laden" style="padding: 4px 8px;">🔄 Aktualisieren</button>
+                                    <span><span data-i18n="ui.overlap.own_data">Eigene Daten:</span> <strong id="own-data-status-text" data-i18n="ui.own-data-status-text">Nicht geladen</strong></span>
+                                    <button type="button" id="btn-reload-own-data" class="btn btn-small btn-secondary" title="Eigene Follower/Follows-Daten neu laden" style="padding: 4px 8px;" data-i18n-attr="title:ui.btn-reload-own-data.title" data-i18n="ui.btn-reload-own-data">🔄 Aktualisieren</button>
                                 </div>
                             </div>
 
@@ -546,19 +546,19 @@
                             <div class="stats-grid">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-target-loaded">0</span>
-                                    <span class="stat-label">Geladen</span>
+                                    <span class="stat-label" data-i18n="ui.tab-followers.geladen">Geladen</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-target-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-followers.ausgewaehlt">Ausgewählt</span>
                                 </div>
                                 <div class="stat-item success">
                                     <span class="stat-value" id="stat-target-mutual">0</span>
-                                    <span class="stat-label" id="label-stat-mutual">Mutuals</span>
+                                    <span class="stat-label" id="label-stat-mutual" data-i18n="ui.label-stat-mutual">Mutuals</span>
                                 </div>
                                 <div class="stat-item error">
                                     <span class="stat-value" id="stat-target-blocked">0</span>
-                                    <span class="stat-label" id="label-stat-blocked">Blockiert</span>
+                                    <span class="stat-label" id="label-stat-blocked" data-i18n="ui.label-stat-blocked">Blockiert</span>
                                 </div>
                             </div>
 
@@ -572,65 +572,65 @@
 
                             <!-- Follow/Unfollow controls -->
                             <div class="execution-controls hidden" id="follow-execution-controls">
-                                <button id="btn-follow-pause" class="btn btn-warning">Pause</button>
-                                <button id="btn-follow-resume" class="btn btn-primary hidden">Fortsetzen</button>
-                                <button id="btn-follow-cancel" class="btn btn-danger">Abbrechen</button>
+                                <button id="btn-follow-pause" class="btn btn-warning" data-i18n="ui.btn-follow-pause">Pause</button>
+                                <button id="btn-follow-resume" class="btn btn-primary hidden" data-i18n="ui.btn-follow-resume">Fortsetzen</button>
+                                <button id="btn-follow-cancel" class="btn btn-danger" data-i18n="ui.btn-follow-cancel">Abbrechen</button>
                             </div>
                         </div>
 
                         <!-- Actions Card for Follower list -->
                         <div class="card action-card fade-in">
-                            <h3>Aktionen & Filter</h3>
+                            <h3 data-i18n="ui.tab-followers.aktionen_filter">Aktionen & Filter</h3>
                             <div class="filter-actions">
                                 <div class="filter-row">
-                                    <input type="text" id="follower-search-input" placeholder="Nach Name oder Handle filtern...">
+                                    <input type="text" id="follower-search-input" placeholder="Nach Name oder Handle filtern..." data-i18n-attr="placeholder:ui.follower-search-input.placeholder">
                                 </div>
                                 <div class="filter-options-row">
-                                    <select class="field u-w-full u-pad-md u-pointer" id="select-relationship-filter" title="Nach Beziehung filtern">
-                                        <option value="all" selected>Alle Beziehungen</option>
-                                        <option value="not-following">Folge ich noch nicht</option>
-                                        <option value="following">Folge ich bereits</option>
-                                        <option value="mutual">Mutual Followers</option>
-                                        <option value="blocked">Blockierte Accounts</option>
+                                    <select class="field u-w-full u-pad-md u-pointer" id="select-relationship-filter" title="Nach Beziehung filtern" data-i18n-attr="title:ui.select-relationship-filter.title">
+                                        <option value="all" selected data-i18n="ui.select-relationship-filter.alle_beziehungen">Alle Beziehungen</option>
+                                        <option value="not-following" data-i18n="ui.select-relationship-filter.folge_ich_noch_nicht">Folge ich noch nicht</option>
+                                        <option value="following" data-i18n="ui.select-relationship-filter.folge_ich_bereits">Folge ich bereits</option>
+                                        <option value="mutual" data-i18n="ui.select-relationship-filter.mutual_followers">Mutual Followers</option>
+                                        <option value="blocked" data-i18n="ui.select-relationship-filter.blockierte_accounts">Blockierte Accounts</option>
                                     </select>
-                                    <select class="field u-w-full u-pad-md u-pointer u-mt-8" id="select-quality-filter" title="Nach Profil-Qualität filtern">
-                                        <option value="all" selected>Alle Profile</option>
-                                        <option value="active">Aktiv (min. 1 Post)</option>
-                                        <option value="inactive">Inaktiv (0 Posts)</option>
-                                        <option value="spambot">👻 Spam-Bot Verdacht</option>
+                                    <select class="field u-w-full u-pad-md u-pointer u-mt-8" id="select-quality-filter" title="Nach Profil-Qualität filtern" data-i18n-attr="title:ui.select-quality-filter.title">
+                                        <option value="all" selected data-i18n="ui.select-quality-filter.alle_profile">Alle Profile</option>
+                                        <option value="active" data-i18n="ui.select-quality-filter.aktiv_min_1_post">Aktiv (min. 1 Post)</option>
+                                        <option value="inactive" data-i18n="ui.select-quality-filter.inaktiv_0_posts">Inaktiv (0 Posts)</option>
+                                        <option value="spambot" data-i18n="ui.select-quality-filter.spam_bot_verdacht">👻 Spam-Bot Verdacht</option>
                                     </select>
                                 </div>
                                 <div class="selection-buttons">
-                                    <button id="btn-follower-select-all" class="btn btn-small btn-secondary" title="Alle angezeigten Konten markieren">Alle</button>
-                                    <button id="btn-follower-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben">Aufheben</button>
+                                    <button id="btn-follower-select-all" class="btn btn-small btn-secondary" title="Alle angezeigten Konten markieren" data-i18n-attr="title:ui.btn-follower-select-all.title" data-i18n="ui.btn-follower-select-all">Alle</button>
+                                    <button id="btn-follower-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben" data-i18n-attr="title:ui.btn-follower-deselect-all.title" data-i18n="ui.btn-follower-deselect-all">Aufheben</button>
                                 </div>
                             </div>
 
                             <div class="action-buttons-group">
                                 <button id="btn-follow-selected" class="btn btn-primary btn-large">
-                                    <span>Markierten Accounts folgen</span>
+                                    <span data-i18n="ui.btn-follow-selected.markierten_accounts_folg">Markierten Accounts folgen</span>
                                 </button>
                                 <button id="btn-unfollow-selected" class="btn btn-danger-action btn-large hidden">
-                                    <span>Markierten Accounts entfolgen</span>
+                                    <span data-i18n="ui.btn-unfollow-selected.markierten_accounts_entf">Markierten Accounts entfolgen</span>
                                 </button>
                             </div>
                             
-                            <div id="follow-action-info" class="info-text-small u-mt-15">
+                            <div id="follow-action-info" class="info-text-small u-mt-15" data-i18n="ui.follow-action-info">
                                 Markiere die Accounts in der Liste, denen du folgen möchtest, und klicke auf "Markierten Accounts folgen".
                             </div>
 
                             <!-- Export & Import -->
                             <div class="backup-restore-section u-mt-20 u-border-t u-pt-15">
-                                <h4 class="section-label u-mb-10 u-tracking">Export & Import</h4>
+                                <h4 class="section-label u-mb-10 u-tracking" data-i18n="ui.tab-followers.export_import">Export & Import</h4>
                                 <div class="backup-buttons u-flex u-gap-8">
-                                    <button id="btn-follower-export-csv" class="btn btn-small btn-secondary u-flex-1" title="Aktuelle Liste als CSV-Datei herunterladen">
-                                        <span>Export CSV</span>
+                                    <button id="btn-follower-export-csv" class="btn btn-small btn-secondary u-flex-1" title="Aktuelle Liste als CSV-Datei herunterladen" data-i18n-attr="title:ui.btn-follower-export-csv.title">
+                                        <span data-i18n="ui.btn-follower-export-csv.export_csv">Export CSV</span>
                                     </button>
-                                    <button id="btn-follower-export-json" class="btn btn-small btn-secondary u-flex-1" title="Aktuelle Liste als JSON-Datei herunterladen">
-                                        <span>Export JSON</span>
+                                    <button id="btn-follower-export-json" class="btn btn-small btn-secondary u-flex-1" title="Aktuelle Liste als JSON-Datei herunterladen" data-i18n-attr="title:ui.btn-follower-export-json.title">
+                                        <span data-i18n="ui.btn-follower-export-json.export_json">Export JSON</span>
                                     </button>
-                                    <button id="btn-follower-import-custom" class="btn btn-small btn-secondary u-flex-1" title="Profile aus eigener Text- oder JSON-Datei importieren">
-                                        <span>Import Liste</span>
+                                    <button id="btn-follower-import-custom" class="btn btn-small btn-secondary u-flex-1" title="Profile aus eigener Text- oder JSON-Datei importieren" data-i18n-attr="title:ui.btn-follower-import-custom.title">
+                                        <span data-i18n="ui.btn-follower-import-custom.import_liste">Import Liste</span>
                                     </button>
                                     <input type="file" id="input-follower-import-file" accept=".txt,.json,.csv" class="hidden">
                                 </div>
@@ -638,11 +638,11 @@
 
                             <!-- List Management -->
                             <div class="list-tools-section u-mt-20 u-border-t u-pt-15">
-                                <h4 class="section-label u-mb-10 u-tracking">Listen-Management</h4>
+                                <h4 class="section-label u-mb-10 u-tracking" data-i18n="ui.tab-followers.listen_management">Listen-Management</h4>
                                 <div class="u-stack u-gap-8">
-                                    <input class="field u-fs-90 u-pad-sm" type="text" id="input-new-list-name" placeholder="Name für neue Bluesky-Liste..." style="font-family: var(--font-sans); transition: var(--transition);">
-                                    <button id="btn-follower-add-to-list" class="btn btn-small btn-secondary u-w-full u-fs-85" title="Markierte Profile in eine neue Bluesky-Benutzerliste eintragen">
-                                        <span>In neue Bluesky-Liste eintragen</span>
+                                    <input class="field u-fs-90 u-pad-sm" type="text" id="input-new-list-name" placeholder="Name für neue Bluesky-Liste..." style="font-family: var(--font-sans); transition: var(--transition);" data-i18n-attr="placeholder:ui.input-new-list-name.placeholder">
+                                    <button id="btn-follower-add-to-list" class="btn btn-small btn-secondary u-w-full u-fs-85" title="Markierte Profile in eine neue Bluesky-Benutzerliste eintragen" data-i18n-attr="title:ui.btn-follower-add-to-list.title">
+                                        <span data-i18n="ui.btn-follower-add-to-list.in_neue_bluesky_liste_ei">In neue Bluesky-Liste eintragen</span>
                                     </button>
                                 </div>
                             </div>
@@ -652,29 +652,29 @@
                     <!-- Target Follower List Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2 id="follower-list-title">Follower des Ziel-Accounts</h2>
+                            <h2 id="follower-list-title" data-i18n="ui.follower-list-title">Follower des Ziel-Accounts</h2>
                             <div class="header-actions-group">
-                                <span class="badge" id="follower-visible-count-badge">0 geladen</span>
-                                <button id="btn-load-more-target" class="btn btn-small btn-secondary hidden" title="Nächste 100 Follower laden">
-                                    <span>Mehr laden</span>
+                                <span class="badge" id="follower-visible-count-badge" data-i18n="ui.follower-visible-count-badge">0 geladen</span>
+                                <button id="btn-load-more-target" class="btn btn-small btn-secondary hidden" title="Nächste 100 Follower laden" data-i18n-attr="title:ui.btn-load-more-target.title">
+                                    <span data-i18n="ui.btn-load-more-target.mehr_laden">Mehr laden</span>
                                 </button>
-                                <button id="btn-load-all-target" class="btn btn-small btn-secondary hidden" title="Alle verbleibenden Follower automatisch nacheinander laden">
-                                    <span>Alle laden</span>
+                                <button id="btn-load-all-target" class="btn btn-small btn-secondary hidden" title="Alle verbleibenden Follower automatisch nacheinander laden" data-i18n-attr="title:ui.btn-load-all-target.title">
+                                    <span data-i18n="ui.btn-load-all-target.alle_laden">Alle laden</span>
                                 </button>
                             </div>
                         </div>
 
                         <div id="loading-followers" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Lade Follower des Ziel-Accounts... Bitte warten.</p>
-                            <p class="sub-loading-text" id="loading-followers-cursor-text">Hole Datensätze...</p>
+                            <p data-i18n="ui.loading-followers.lade_follower_des_ziel_a">Lade Follower des Ziel-Accounts... Bitte warten.</p>
+                            <p class="sub-loading-text" id="loading-followers-cursor-text" data-i18n="ui.loading-followers-cursor-text">Hole Datensätze...</p>
                         </div>
 
                         <div id="empty-followers" class="empty-state">
                             <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.109A11.386 11.386 0 0110.089 21c-2.243 0-4.352-.647-6.132-1.766L4 19.128m-.003 0a4.125 4.125 0 017.533-2.493M4 19.128v-.003c.501-.91.786-1.957.786-3.07M15 9.128a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm6.75 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
                             </svg>
-                            <p id="empty-followers-text">Gib einen Ziel-Account ein und klicke auf "Follower laden".</p>
+                            <p id="empty-followers-text" data-i18n="ui.empty-followers-text">Gib einen Ziel-Account ein und klicke auf "Follower laden".</p>
                         </div>
 
                         <!-- Target Follower Grid -->
@@ -687,25 +687,25 @@
                     <div class="dashboard-grid">
                         <!-- Targets Input Control Card -->
                         <div class="card stats-card fade-in">
-                            <h3>Ziel-Accounts & Status</h3>
-                            <p class="info-text u-fs-90 u-mb-15">
+                            <h3 data-i18n="ui.tab-overlap.ziel_accounts_status">Ziel-Accounts & Status</h3>
+                            <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.tab-overlap.gib_bis_zu_3_handles_ein">
                                 Gib bis zu 3 Handles ein, um deren gemeinsame Follower (Schnittmenge) zu finden.
                             </p>
                             <form class="u-mb-20" id="overlap-form">
                                 <div class="form-group u-mb-12">
-                                    <label for="overlap-target-1">Account 1</label>
-                                    <input type="text" id="overlap-target-1" required placeholder="z.B. user1.bsky.social">
+                                    <label for="overlap-target-1" data-i18n="ui.overlap-form.account_1">Account 1</label>
+                                    <input type="text" id="overlap-target-1" required placeholder="z.B. user1.bsky.social" data-i18n-attr="placeholder:ui.overlap-target-1.placeholder">
                                 </div>
                                 <div class="form-group u-mb-12">
-                                    <label for="overlap-target-2">Account 2</label>
-                                    <input type="text" id="overlap-target-2" required placeholder="z.B. user2.bsky.social">
+                                    <label for="overlap-target-2" data-i18n="ui.overlap-form.account_2">Account 2</label>
+                                    <input type="text" id="overlap-target-2" required placeholder="z.B. user2.bsky.social" data-i18n-attr="placeholder:ui.overlap-target-2.placeholder">
                                 </div>
                                 <div class="form-group u-mb-15">
-                                    <label for="overlap-target-3">Account 3 (Optional)</label>
-                                    <input type="text" id="overlap-target-3" placeholder="z.B. user3.bsky.social">
+                                    <label for="overlap-target-3" data-i18n="ui.overlap-form.account_3_optional">Account 3 (Optional)</label>
+                                    <input type="text" id="overlap-target-3" placeholder="z.B. user3.bsky.social" data-i18n-attr="placeholder:ui.overlap-target-3.placeholder">
                                 </div>
                                 <button type="submit" id="btn-load-overlap" class="btn btn-primary u-w-full">
-                                    <span>Schnittmenge laden</span>
+                                    <span data-i18n="ui.btn-load-overlap.schnittmenge_laden">Schnittmenge laden</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </form>
@@ -713,11 +713,11 @@
                             <div class="stats-grid">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-overlap-loaded">0</span>
-                                    <span class="stat-label">Gemeinsam</span>
+                                    <span class="stat-label" data-i18n="ui.tab-overlap.gemeinsam">Gemeinsam</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-overlap-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-overlap.ausgewaehlt">Ausgewählt</span>
                                 </div>
                             </div>
 
@@ -732,19 +732,19 @@
 
                         <!-- Actions Card -->
                         <div class="card action-card fade-in">
-                            <h3>Aktionen & Filter</h3>
+                            <h3 data-i18n="ui.tab-overlap.aktionen_filter">Aktionen & Filter</h3>
                             <div class="filter-actions">
                                 <div class="filter-row">
-                                    <input type="text" id="overlap-search-input" placeholder="Nach Name oder Handle filtern...">
+                                    <input type="text" id="overlap-search-input" placeholder="Nach Name oder Handle filtern..." data-i18n-attr="placeholder:ui.overlap-search-input.placeholder">
                                 </div>
                                 <div class="selection-buttons">
-                                    <button id="btn-overlap-select-all" class="btn btn-small btn-secondary">Alle</button>
-                                    <button id="btn-overlap-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
+                                    <button id="btn-overlap-select-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-overlap-select-all">Alle</button>
+                                    <button id="btn-overlap-deselect-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-overlap-deselect-all">Aufheben</button>
                                 </div>
                             </div>
                             <div class="action-buttons-group u-mt-20">
                                 <button id="btn-overlap-follow-selected" class="btn btn-primary btn-large u-w-full">
-                                    <span>Ausgewählten Accounts folgen</span>
+                                    <span data-i18n="ui.btn-overlap-follow-selected.ausgewaehlten_accounts_f">Ausgewählten Accounts folgen</span>
                                 </button>
                             </div>
                         </div>
@@ -753,15 +753,15 @@
                     <!-- Overlapping Followers List Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2>Gemeinsame Follower</h2>
-                            <span class="badge" id="overlap-visible-count-badge">0 geladen</span>
+                            <h2 data-i18n="ui.tab-overlap.gemeinsame_follower">Gemeinsame Follower</h2>
+                            <span class="badge" id="overlap-visible-count-badge" data-i18n="ui.overlap-visible-count-badge">0 geladen</span>
                         </div>
                         <div id="loading-overlap" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Berechne Schnittmenge und lade Profile... Bitte warten.</p>
+                            <p data-i18n="ui.loading-overlap.berechne_schnittmenge_un">Berechne Schnittmenge und lade Profile... Bitte warten.</p>
                         </div>
                         <div id="empty-overlap" class="empty-state">
-                            <p>Gib mindestens zwei Ziel-Accounts ein und klicke auf "Schnittmenge laden".</p>
+                            <p data-i18n="ui.empty-overlap.gib_mindestens_zwei_ziel">Gib mindestens zwei Ziel-Accounts ein und klicke auf "Schnittmenge laden".</p>
                         </div>
                         <div id="overlap-list-grid" class="block-grid hidden"></div>
                     </div>
@@ -771,37 +771,37 @@
                 <div id="tab-ghosts" class="tab-content hidden fade-in">
                     <div class="dashboard-grid">
                         <div class="card stats-card fade-in">
-                            <h3>Follower-Audit & Status</h3>
-                            <p class="info-text u-fs-90 u-mb-15">
+                            <h3 data-i18n="ui.tab-ghosts.follower_audit_status">Follower-Audit & Status</h3>
+                            <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.tab-ghosts.pruefe_nachvollziehbare_">
                                 Prüfe nachvollziehbare Profil- und Aktivitätshinweise. Diese Kriterien beweisen weder Automatisierung noch unerwünschtes Verhalten.
                             </p>
                             <div class="u-mb-12 u-flex u-items-center u-gap-8">
                                 <input class="u-m-0" type="checkbox" id="checkbox-ghosts-inactivity" style="width: auto;">
-                                <label class="u-fs-85 u-pointer u-secondary" for="checkbox-ghosts-inactivity">
+                                <label class="u-fs-85 u-pointer u-secondary" for="checkbox-ghosts-inactivity" data-i18n="ui.tab-ghosts.zeitbasierte_inaktivitae">
                                     Zeitbasierte Inaktivitäts-Prüfung aktivieren (lädt letzten Beitrag)
                                 </label>
                             </div>
                             <button type="button" id="btn-analyze-ghosts" class="btn btn-primary u-w-full u-mb-20">
-                                <span>Follower-Audit starten</span>
+                                <span data-i18n="ui.btn-analyze-ghosts.follower_audit_starten">Follower-Audit starten</span>
                                 <span class="spinner hidden"></span>
                             </button>
 
                             <div class="stats-grid">
                                 <div class="stat-item error">
                                     <span class="stat-value" id="stat-ghosts-bots">0</span>
-                                    <span class="stat-label">Mit Hinweisen</span>
+                                    <span class="stat-label" data-i18n="ui.tab-ghosts.mit_hinweisen">Mit Hinweisen</span>
                                 </div>
                                 <div class="stat-item warning" style="border-color: rgba(132, 204, 22, 0.3); color: #a3e635;">
                                     <span class="stat-value" id="stat-ghosts-zombies">0</span>
-                                    <span class="stat-label">Manuell unauffällig</span>
+                                    <span class="stat-label" data-i18n="ui.tab-ghosts.manuell_unauffaellig">Manuell unauffällig</span>
                                 </div>
                                 <div class="stat-item warning">
                                     <span class="stat-value" id="stat-ghosts-inactive">0</span>
-                                    <span class="stat-label">Älterer Feed-Eintrag</span>
+                                    <span class="stat-label" data-i18n="ui.tab-ghosts.aelterer_feed_eintrag">Älterer Feed-Eintrag</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-ghosts-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-ghosts.ausgewaehlt">Ausgewählt</span>
                                 </div>
                             </div>
 
@@ -816,15 +816,15 @@
 
                         <!-- Actions & Help -->
                         <div class="card action-card fade-in">
-                            <h3>Soft-Block Aktionen</h3>
+                            <h3 data-i18n="ui.tab-ghosts.soft_block_aktionen">Soft-Block Aktionen</h3>
                             <p class="info-text u-fs-85 u-mb-15" style="line-height: 1.4;">
-                                💡 **Was ist ein Soft-Block?** <br>
-                                Der Account wird blockiert und sofort wieder entblockt. Dadurch werden Folgebeziehungen gelöst. Entfernte Abonnements anderer Konten können nicht wiederhergestellt werden. Prüfe die Konten und die Aktionsvorschau vor der Ausführung.
+                                <strong data-i18n="ui.ghosts.softblock_title">💡 Was ist ein Soft-Block?</strong><br>
+                                <span data-i18n="ui.ghosts.softblock_text">Der Account wird blockiert und sofort wieder entblockt. Dadurch werden Folgebeziehungen gelöst. Entfernte Abonnements anderer Konten können nicht wiederhergestellt werden. Prüfe die Konten und die Aktionsvorschau vor der Ausführung.</span>
                             </p>
                             <div class="filter-actions">
                                 <div class="selection-buttons">
-                                    <button id="btn-ghosts-select-all" class="btn btn-small btn-secondary">Alle</button>
-                                    <button id="btn-ghosts-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
+                                    <button id="btn-ghosts-select-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-ghosts-select-all">Alle</button>
+                                    <button id="btn-ghosts-deselect-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-ghosts-deselect-all">Aufheben</button>
                                 </div>
                             </div>
                         </div>
@@ -833,24 +833,24 @@
                     <!-- Ghost Followers List Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2>Auditiertes Follower-Verzeichnis</h2>
+                            <h2 data-i18n="ui.tab-ghosts.auditiertes_follower_ver">Auditiertes Follower-Verzeichnis</h2>
                             <div class="u-flex u-gap-10 u-items-center">
-                                <input class="field u-fs-90 u-m-0" type="text" id="ghosts-search-input" placeholder="Name, Handle oder Bio filtern..." style="padding: 6px 12px; width: 220px;">
-                                <span class="badge" id="ghosts-visible-count-badge">0 geladen</span>
+                                <input class="field u-fs-90 u-m-0" type="text" id="ghosts-search-input" placeholder="Name, Handle oder Bio filtern..." style="padding: 6px 12px; width: 220px;" data-i18n-attr="placeholder:ui.ghosts-search-input.placeholder">
+                                <span class="badge" id="ghosts-visible-count-badge" data-i18n="ui.ghosts-visible-count-badge">0 geladen</span>
                             </div>
                         </div>
                         <div id="loading-ghosts" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Analysiere deine Follower-Profile... Bitte warten.</p>
+                            <p data-i18n="ui.loading-ghosts.analysiere_deine_followe">Analysiere deine Follower-Profile... Bitte warten.</p>
                         </div>
                         <div id="empty-ghosts" class="empty-state">
-                            <p>Klicke auf "Follower-Audit starten", um deine Follower auf Inaktivität und Spam-Aktivität zu durchsuchen.</p>
+                            <p data-i18n="ui.empty-ghosts.klicke_auf_follower_audi">Klicke auf "Follower-Audit starten", um deine Follower auf Inaktivität und Spam-Aktivität zu durchsuchen.</p>
                         </div>
                         <div id="ghosts-list-grid" class="ghost-grid hidden"></div>
                         
                         <div class="ghosts-action-footer u-flex u-justify-center u-mt-25 u-border-t u-pt-20">
                             <button id="btn-ghosts-softblock-selected" class="btn btn-danger-action btn-large u-maxw-400 u-w-full">
-                                <span>Ausgewählte per Soft-Block entfernen</span>
+                                <span data-i18n="ui.btn-ghosts-softblock-selected.ausgewaehlte_per_soft_bl">Ausgewählte per Soft-Block entfernen</span>
                             </button>
                         </div>
                     </div>
@@ -860,61 +860,61 @@
                 <div id="tab-interactions" class="tab-content hidden fade-in">
                     <div class="dashboard-grid">
                         <div class="card stats-card fade-in">
-                            <h3>Beiträge & Antworten</h3>
-                            <p class="info-text u-fs-90 u-mb-15">
+                            <h3 data-i18n="ui.tab-interactions.beitraege_antworten">Beiträge & Antworten</h3>
+                            <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.tab-interactions.waehle_einen_deiner_letz">
                                 Wähle einen deiner letzten Beiträge, um Antworten nach Spam-Bots zu analysieren oder neue Kontakte zu knüpfen.
                             </p>
                             
                             <div class="form-group u-mb-15">
-                                <label for="select-user-posts">Deine letzten Beiträge</label>
+                                <label for="select-user-posts" data-i18n="ui.tab-interactions.deine_letzten_beitraege">Deine letzten Beiträge</label>
                                 <select class="field u-w-full u-pad-md u-pointer" id="select-user-posts">
-                                    <option value="" disabled selected>Beiträge werden geladen...</option>
+                                    <option value="" disabled selected data-i18n="ui.select-user-posts.beitraege_werden_geladen">Beiträge werden geladen...</option>
                                 </select>
                             </div>
                             
                             <button type="button" id="btn-load-replies" class="btn btn-primary u-w-full u-mb-20">
-                                <span>Antworten analysieren</span>
+                                <span data-i18n="ui.btn-load-replies.antworten_analysieren">Antworten analysieren</span>
                                 <span class="spinner hidden"></span>
                             </button>
 
                             <div class="stats-grid">
                                 <div class="stat-item error">
                                     <span class="stat-value" id="stat-interact-spam">0</span>
-                                    <span class="stat-label">Spam-Verdacht</span>
+                                    <span class="stat-label" data-i18n="ui.tab-interactions.spam_verdacht">Spam-Verdacht</span>
                                 </div>
                                 <div class="stat-item success">
                                     <span class="stat-value" id="stat-interact-potential">0</span>
-                                    <span class="stat-label">Potential Follow</span>
+                                    <span class="stat-label" data-i18n="ui.tab-interactions.potential_follow">Potential Follow</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-interact-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-interactions.ausgewaehlt">Ausgewählt</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Actions & Mass Operations -->
                         <div class="card action-card fade-in">
-                            <h3>Massen-Aktionen</h3>
+                            <h3 data-i18n="ui.tab-interactions.massen_aktionen">Massen-Aktionen</h3>
                             <div class="filter-actions">
                                 <div class="filter-row">
                                     <select class="field u-w-full u-pad-md u-pointer" id="select-interaction-filter">
-                                        <option value="all" selected>Alle Antworten</option>
-                                        <option value="spam">Nur Spam-Verdacht</option>
-                                        <option value="non-follow">Nur Accounts, denen ich nicht folge</option>
+                                        <option value="all" selected data-i18n="ui.select-interaction-filter.alle_antworten">Alle Antworten</option>
+                                        <option value="spam" data-i18n="ui.select-interaction-filter.nur_spam_verdacht">Nur Spam-Verdacht</option>
+                                        <option value="non-follow" data-i18n="ui.select-interaction-filter.nur_accounts_denen_ich_n">Nur Accounts, denen ich nicht folge</option>
                                     </select>
                                 </div>
                                 <div class="selection-buttons u-mt-10">
-                                    <button id="btn-interact-select-all" class="btn btn-small btn-secondary">Alle</button>
-                                    <button id="btn-interact-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
+                                    <button id="btn-interact-select-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-interact-select-all">Alle</button>
+                                    <button id="btn-interact-deselect-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-interact-deselect-all">Aufheben</button>
                                 </div>
                             </div>
                             <div class="action-buttons-group u-stack u-mt-15 u-gap-8">
                                 <button id="btn-interact-block-selected" class="btn btn-danger-action btn-large">
-                                    <span>Ausgewählte blockieren</span>
+                                    <span data-i18n="ui.btn-interact-block-selected.ausgewaehlte_blockieren">Ausgewählte blockieren</span>
                                 </button>
                                 <button id="btn-interact-follow-selected" class="btn btn-primary btn-large">
-                                    <span>Ausgewählten folgen</span>
+                                    <span data-i18n="ui.btn-interact-follow-selected.ausgewaehlten_folgen">Ausgewählten folgen</span>
                                 </button>
                             </div>
                         </div>
@@ -923,15 +923,15 @@
                     <!-- Interactions List Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2>Antworten & Interaktionen</h2>
-                            <span class="badge" id="interact-visible-count-badge">0 geladen</span>
+                            <h2 data-i18n="ui.tab-interactions.antworten_interaktionen">Antworten & Interaktionen</h2>
+                            <span class="badge" id="interact-visible-count-badge" data-i18n="ui.interact-visible-count-badge">0 geladen</span>
                         </div>
                         <div id="loading-interactions" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Lade Kommentare und analysiere Texte... Bitte warten.</p>
+                            <p data-i18n="ui.loading-interactions.lade_kommentare_und_anal">Lade Kommentare und analysiere Texte... Bitte warten.</p>
                         </div>
                         <div id="empty-interactions" class="empty-state">
-                            <p>Wähle einen Beitrag aus und klicke auf "Antworten analysieren".</p>
+                            <p data-i18n="ui.empty-interactions.waehle_einen_beitrag_aus">Wähle einen Beitrag aus und klicke auf "Antworten analysieren".</p>
                         </div>
                         <div id="interactions-list-grid" class="block-grid hidden"></div>
                     </div>
@@ -941,120 +941,120 @@
                 <div id="tab-lists" class="tab-content hidden fade-in">
                     <div class="dashboard-grid">
                         <div class="card stats-card fade-in">
-                            <h3>Listen & Feeds verwalten</h3>
-                            <p class="info-text u-fs-90 u-mb-15">
+                            <h3 data-i18n="ui.tab-lists.listen_feeds_verwalten">Listen & Feeds verwalten</h3>
+                            <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.tab-lists.verwalte_deine_bluesky_l">
                                 Verwalte deine Bluesky-Listen. Du kannst sie klonen oder zwei Listen zusammenführen.
                             </p>
                             
                             <div class="form-group u-mb-15">
-                                <label for="select-user-lists-primary">Primäre Liste (Quelle / Basis)</label>
+                                <label for="select-user-lists-primary" data-i18n="ui.tab-lists.primaere_liste_quelle_ba">Primäre Liste (Quelle / Basis)</label>
                                 <select class="field u-w-full u-pad-md u-pointer" id="select-user-lists-primary">
-                                    <option value="" disabled selected>Listen werden geladen...</option>
+                                    <option value="" disabled selected data-i18n="ui.select-user-lists-primary.listen_werden_geladen">Listen werden geladen...</option>
                                 </select>
                             </div>
 
                             <button type="button" id="btn-load-list-members" class="btn btn-primary u-w-full u-mb-15">
-                                <span>Mitglieder anzeigen</span>
+                                <span data-i18n="ui.btn-load-list-members.mitglieder_anzeigen">Mitglieder anzeigen</span>
                             </button>
                             
                             <div class="stats-grid">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-lists-members-count">0</span>
-                                    <span class="stat-label">Mitglieder</span>
+                                    <span class="stat-label" data-i18n="ui.tab-lists.mitglieder">Mitglieder</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-lists-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-lists.ausgewaehlt">Ausgewählt</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Cloning and Merging Card -->
                         <div class="card action-card fade-in">
-                            <h3>Aktionen & Operationen</h3>
+                            <h3 data-i18n="ui.tab-lists.aktionen_operationen">Aktionen & Operationen</h3>
                             
-                            <h4 class="section-label u-mb-10">Klonen</h4>
+                            <h4 class="section-label u-mb-10" data-i18n="ui.tab-lists.klonen">Klonen</h4>
                             <div class="u-stack u-gap-8 u-mb-20">
-                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-clone-list-name" placeholder="Name für die geklonte Liste...">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-clone-list-name" placeholder="Name für die geklonte Liste..." data-i18n-attr="placeholder:ui.input-clone-list-name.placeholder">
                                 <button id="btn-lists-clone" class="btn btn-small btn-secondary u-w-full">
-                                    <span>Aktuelle Liste klonen</span>
+                                    <span data-i18n="ui.btn-lists-clone.aktuelle_liste_klonen">Aktuelle Liste klonen</span>
                                 </button>
                             </div>
 
-                            <h4 class="section-label u-mb-10">Zusammenführen (Merge)</h4>
+                            <h4 class="section-label u-mb-10" data-i18n="ui.tab-lists.zusammenfuehren_merge">Zusammenführen (Merge)</h4>
                             <div class="u-stack u-gap-8">
                                 <div class="form-group u-mb-10">
-                                    <label class="u-fs-80" for="select-user-lists-secondary">Mit dieser Liste zusammenführen</label>
+                                    <label class="u-fs-80" for="select-user-lists-secondary" data-i18n="ui.tab-lists.mit_dieser_liste_zusamme">Mit dieser Liste zusammenführen</label>
                                     <select class="field u-w-full u-pad-sm u-pointer" id="select-user-lists-secondary">
-                                        <option value="" disabled selected>Wähle zweite Liste...</option>
+                                        <option value="" disabled selected data-i18n="ui.select-user-lists-secondary.waehle_zweite_liste">Wähle zweite Liste...</option>
                                     </select>
                                 </div>
-                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-merge-list-name" placeholder="Name für neue merged Liste...">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-merge-list-name" placeholder="Name für neue merged Liste..." data-i18n-attr="placeholder:ui.input-merge-list-name.placeholder">
                                 <button id="btn-lists-merge" class="btn btn-small btn-secondary u-w-full">
-                                    <span>Beide Listen zusammenführen</span>
+                                    <span data-i18n="ui.btn-lists-merge.beide_listen_zusammenfue">Beide Listen zusammenführen</span>
                                 </button>
                             </div>
 
-                            <h4 class="section-label u-mt-20 u-mb-10">Starter Pack erstellen</h4>
+                            <h4 class="section-label u-mt-20 u-mb-10" data-i18n="ui.tab-lists.starter_pack_erstellen">Starter Pack erstellen</h4>
                             <div class="u-stack u-gap-8">
-                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-starterpack-name" placeholder="Name des Starter Packs...">
-                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-starterpack-desc" placeholder="Beschreibung (optional)...">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-starterpack-name" placeholder="Name des Starter Packs..." data-i18n-attr="placeholder:ui.input-starterpack-name.placeholder">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-starterpack-desc" placeholder="Beschreibung (optional)..." data-i18n-attr="placeholder:ui.input-starterpack-desc.placeholder">
                                 <button id="btn-lists-create-starterpack" class="btn btn-small btn-secondary u-w-full">
-                                    <span>Starter Pack aus aktueller Liste erstellen</span>
+                                    <span data-i18n="ui.btn-lists-create-starterpack.starter_pack_aus_aktuell">Starter Pack aus aktueller Liste erstellen</span>
                                 </button>
                             </div>
 
-                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Backup & Wiederherstellung</h4>
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking" data-i18n="ui.tab-lists.backup_wiederherstellung">Backup & Wiederherstellung</h4>
                             <div class="backup-buttons u-flex u-gap-8 u-wrap">
-                                <button id="btn-lists-export-json" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Aktuelle Liste als JSON-Backup herunterladen">
+                                <button id="btn-lists-export-json" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Aktuelle Liste als JSON-Backup herunterladen" data-i18n-attr="title:ui.btn-lists-export-json.title">
                                     <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                     </svg>
-                                    <span>Export JSON</span>
+                                    <span data-i18n="ui.btn-lists-export-json.export_json">Export JSON</span>
                                 </button>
-                                <button id="btn-lists-export-csv" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Aktuelle Liste als CSV-Backup herunterladen">
+                                <button id="btn-lists-export-csv" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Aktuelle Liste als CSV-Backup herunterladen" data-i18n-attr="title:ui.btn-lists-export-csv.title">
                                     <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                     </svg>
-                                    <span>Export CSV</span>
+                                    <span data-i18n="ui.btn-lists-export-csv.export_csv">Export CSV</span>
                                 </button>
-                                <button id="btn-lists-import-backup" class="btn btn-small btn-secondary u-flex-1 u-minw-110" title="Liste aus Backup (JSON, CSV, TXT) auf diesem Account erstellen">
+                                <button id="btn-lists-import-backup" class="btn btn-small btn-secondary u-flex-1 u-minw-110" title="Liste aus Backup (JSON, CSV, TXT) auf diesem Account erstellen" data-i18n-attr="title:ui.btn-lists-import-backup.title">
                                     <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                                     </svg>
-                                    <span>Import Backup</span>
+                                    <span data-i18n="ui.btn-lists-import-backup.import_backup">Import Backup</span>
                                 </button>
                                 <input type="file" id="input-lists-import-file" accept=".json,.csv,.txt" class="hidden">
                             </div>
 
-                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Listen-Vergleich (Diff)</h4>
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking" data-i18n="ui.tab-lists.listen_vergleich_diff">Listen-Vergleich (Diff)</h4>
                             <div class="u-stack u-gap-8">
                                 <div class="form-group u-mb-10">
-                                    <label class="u-fs-80" for="select-user-lists-compare">Vergleiche primäre Liste mit:</label>
+                                    <label class="u-fs-80" for="select-user-lists-compare" data-i18n="ui.tab-lists.vergleiche_primaere_list">Vergleiche primäre Liste mit:</label>
                                     <select class="field u-w-full u-pad-sm u-pointer" id="select-user-lists-compare">
-                                        <option value="" disabled selected>Wähle Vergleichsliste...</option>
+                                        <option value="" disabled selected data-i18n="ui.select-user-lists-compare.waehle_vergleichsliste">Wähle Vergleichsliste...</option>
                                     </select>
                                 </div>
                                 <button id="btn-lists-compare" class="btn btn-small btn-secondary u-w-full">
-                                    <span>Unterschiede anzeigen (Diff)</span>
+                                    <span data-i18n="ui.btn-lists-compare.unterschiede_anzeigen_di">Unterschiede anzeigen (Diff)</span>
                                 </button>
                             </div>
 
-                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Externer URL-Import</h4>
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking" data-i18n="ui.tab-lists.externer_url_import">Externer URL-Import</h4>
                             <div class="u-stack u-gap-8">
-                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-lists-import-url" placeholder="GitHub Gist / Rohdaten-URL...">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-lists-import-url" placeholder="GitHub Gist / Rohdaten-URL..." data-i18n-attr="placeholder:ui.input-lists-import-url.placeholder">
                                 <button id="btn-lists-import-url" class="btn btn-small btn-secondary u-w-full">
-                                    <span>Von URL laden</span>
+                                    <span data-i18n="ui.btn-lists-import-url.von_url_laden">Von URL laden</span>
                                 </button>
                             </div>
 
-                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Abo-Verwaltung (Subscriptions)</h4>
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking" data-i18n="ui.tab-lists.abo_verwaltung_subscript">Abo-Verwaltung (Subscriptions)</h4>
                             <div class="u-stack u-gap-8">
-                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-lists-sub-uri" placeholder="Listen-URI (at://...) oder Web-Link...">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-lists-sub-uri" placeholder="Listen-URI (at://...) oder Web-Link..." data-i18n-attr="placeholder:ui.input-lists-sub-uri.placeholder">
                                 <div class="u-flex" style="gap: 6px;">
-                                    <button id="btn-lists-sub-mute" class="btn btn-small btn-secondary u-flex-1" title="Als Stummschaltungsliste abonnieren">Muten</button>
-                                    <button id="btn-lists-sub-block" class="btn btn-small btn-secondary u-flex-1" title="Als Blockierliste abonnieren">Blocken</button>
-                                    <button id="btn-lists-unsub" class="btn btn-small btn-secondary u-flex-1" title="Abonnement dieser Liste aufheben">Deabonnieren</button>
+                                    <button id="btn-lists-sub-mute" class="btn btn-small btn-secondary u-flex-1" title="Als Stummschaltungsliste abonnieren" data-i18n-attr="title:ui.btn-lists-sub-mute.title" data-i18n="ui.btn-lists-sub-mute">Muten</button>
+                                    <button id="btn-lists-sub-block" class="btn btn-small btn-secondary u-flex-1" title="Als Blockierliste abonnieren" data-i18n-attr="title:ui.btn-lists-sub-block.title" data-i18n="ui.btn-lists-sub-block">Blocken</button>
+                                    <button id="btn-lists-unsub" class="btn btn-small btn-secondary u-flex-1" title="Abonnement dieser Liste aufheben" data-i18n-attr="title:ui.btn-lists-unsub.title" data-i18n="ui.btn-lists-unsub">Deabonnieren</button>
                                 </div>
                             </div>
                         </div>
@@ -1063,30 +1063,30 @@
                     <!-- List Members Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2 id="list-members-title">Mitglieder der Liste</h2>
-                            <span class="badge" id="lists-visible-count-badge">0 geladen</span>
+                            <h2 id="list-members-title" data-i18n="ui.list-members-title">Mitglieder der Liste</h2>
+                            <span class="badge" id="lists-visible-count-badge" data-i18n="ui.lists-visible-count-badge">0 geladen</span>
                         </div>
 
                         <!-- Selection & Batch Operations -->
                         <div id="lists-batch-controls" class="filter-actions hidden u-mt-15 u-mb-15 u-border-b u-pb-15">
                             <div class="u-flex u-justify-between u-items-center u-wrap u-gap-10 u-w-full">
                                 <div class="selection-buttons">
-                                    <button id="btn-lists-select-all" class="btn btn-small btn-secondary" title="Alle angezeigten Mitglieder markieren">Alle</button>
-                                    <button id="btn-lists-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben">Aufheben</button>
+                                    <button id="btn-lists-select-all" class="btn btn-small btn-secondary" title="Alle angezeigten Mitglieder markieren" data-i18n-attr="title:ui.btn-lists-select-all.title" data-i18n="ui.btn-lists-select-all">Alle</button>
+                                    <button id="btn-lists-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben" data-i18n-attr="title:ui.btn-lists-deselect-all.title" data-i18n="ui.btn-lists-deselect-all">Aufheben</button>
                                 </div>
                                 <div id="lists-protection-warning" class="info-text-small hidden u-m-0 u-flex u-items-center u-gap-4" style="color: #a3e635;">
-                                    <span>🔒 Einige Mitglieder sind geschützt (Mutuals/Whitelist)</span>
+                                    <span data-i18n="ui.lists-protection-warning.einige_mitglieder_sind_g">🔒 Einige Mitglieder sind geschützt (Mutuals/Whitelist)</span>
                                 </div>
                             </div>
                             <div class="action-buttons-group u-mt-12 u-flex u-gap-8 u-wrap u-w-full">
                                 <button id="btn-lists-batch-block" class="btn btn-small btn-danger-action u-flex-1 u-minw-150">
-                                    <span>🚫 Markierte blockieren</span>
+                                    <span data-i18n="ui.btn-lists-batch-block.markierte_blockieren">🚫 Markierte blockieren</span>
                                 </button>
                                 <button id="btn-lists-batch-mute" class="btn btn-small btn-warning u-flex-1 u-minw-150" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
-                                    <span>🔇 Markierte stummschalten</span>
+                                    <span data-i18n="ui.btn-lists-batch-mute.markierte_stummschalten">🔇 Markierte stummschalten</span>
                                 </button>
                                 <button id="btn-lists-batch-unfollow" class="btn btn-small btn-secondary u-flex-1 u-minw-150">
-                                    <span>🧹 Markierten entfolgen</span>
+                                    <span data-i18n="ui.btn-lists-batch-unfollow.markierten_entfolgen">🧹 Markierten entfolgen</span>
                                 </button>
                             </div>
                             
@@ -1095,20 +1095,20 @@
                                 <div class="progress-bar-wrapper">
                                     <div class="progress-bar" id="lists-progress-bar" style="width: 0%;"></div>
                                 </div>
-                                <div class="progress-text" id="lists-progress-text">Aktion wird ausgeführt...</div>
+                                <div class="progress-text" id="lists-progress-text" data-i18n="ui.lists-progress-text">Aktion wird ausgeführt...</div>
                                 <div class="execution-controls u-mt-8 u-flex u-gap-8 u-justify-center" id="lists-execution-controls">
-                                    <button id="btn-lists-pause" class="btn btn-small btn-warning">Pause</button>
-                                    <button id="btn-lists-resume" class="btn btn-small btn-primary hidden">Fortsetzen</button>
-                                    <button id="btn-lists-cancel" class="btn btn-small btn-danger">Abbrechen</button>
+                                    <button id="btn-lists-pause" class="btn btn-small btn-warning" data-i18n="ui.btn-lists-pause">Pause</button>
+                                    <button id="btn-lists-resume" class="btn btn-small btn-primary hidden" data-i18n="ui.btn-lists-resume">Fortsetzen</button>
+                                    <button id="btn-lists-cancel" class="btn btn-small btn-danger" data-i18n="ui.btn-lists-cancel">Abbrechen</button>
                                 </div>
                             </div>
                         </div>
                         <div id="loading-lists" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Lade Listenmitglieder... Bitte warten.</p>
+                            <p data-i18n="ui.loading-lists.lade_listenmitglieder_bi">Lade Listenmitglieder... Bitte warten.</p>
                         </div>
                         <div id="empty-lists" class="empty-state">
-                            <p>Wähle eine Liste aus und klicke auf "Mitglieder anzeigen".</p>
+                            <p data-i18n="ui.empty-lists.waehle_eine_liste_aus_un">Wähle eine Liste aus und klicke auf "Mitglieder anzeigen".</p>
                         </div>
                         <div id="lists-list-grid" class="block-grid hidden"></div>
                     </div>
@@ -1119,52 +1119,52 @@
                     <div class="dashboard-grid">
                         <!-- Feed Selection & Analysis Control Card -->
                         <div class="card stats-card fade-in">
-                            <h3>Timeline-Optionen</h3>
-                            <p class="info-text u-fs-90 u-mb-15">
+                            <h3 data-i18n="ui.tab-timeline.timeline_optionen">Timeline-Optionen</h3>
+                            <p class="info-text u-fs-90 u-mb-15" data-i18n="ui.tab-timeline.analysiere_deinen_home_f">
                                 Analysiere deinen Home-Feed oder eigene Beiträge, um Accounts zu finden, die deine Timeline mit Reposts oder Zitaten überfluten.
                             </p>
                             <div class="form-group u-mb-15">
-                                <label for="select-feed-source">Feed-Quelle</label>
+                                <label for="select-feed-source" data-i18n="ui.tab-timeline.feed_quelle">Feed-Quelle</label>
                                 <select class="field u-w-full u-pad-md u-pointer" id="select-feed-source">
-                                    <option value="timeline" selected>Home-Timeline (Neueste Posts)</option>
-                                    <option value="author">Eigene Beiträge (Interaktions-Check)</option>
+                                    <option value="timeline" selected data-i18n="ui.select-feed-source.home_timeline_neueste_po">Home-Timeline (Neueste Posts)</option>
+                                    <option value="author" data-i18n="ui.select-feed-source.eigene_beitraege_interak">Eigene Beiträge (Interaktions-Check)</option>
                                 </select>
                             </div>
                             <button type="button" id="btn-analyze-feed" class="btn btn-primary u-w-full u-mb-20">
-                                <span>Feed analysieren</span>
+                                <span data-i18n="ui.btn-analyze-feed.feed_analysieren">Feed analysieren</span>
                                 <span class="spinner hidden"></span>
                             </button>
 
                             <div class="stats-grid">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-timeline-reposts">0%</span>
-                                    <span class="stat-label">Repost-Anteil</span>
+                                    <span class="stat-label" data-i18n="ui.tab-timeline.repost_anteil">Repost-Anteil</span>
                                 </div>
                                 <div class="stat-item warning">
                                     <span class="stat-value" id="stat-timeline-heavy-reposters">0</span>
-                                    <span class="stat-label">Viel-Reposter</span>
+                                    <span class="stat-label" data-i18n="ui.tab-timeline.viel_reposter">Viel-Reposter</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-timeline-selected">0</span>
-                                    <span class="stat-label">Ausgewählt</span>
+                                    <span class="stat-label" data-i18n="ui.tab-timeline.ausgewaehlt">Ausgewählt</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Actions & Filters Card -->
                         <div class="card action-card fade-in">
-                            <h3>Aktionen & Filter</h3>
+                            <h3 data-i18n="ui.tab-timeline.aktionen_filter">Aktionen & Filter</h3>
                             <div class="filter-actions">
                                 <div class="filter-options-row">
-                                    <select class="field u-w-full u-pad-md u-pointer" id="select-timeline-filter" title="Nach Aktivitäts-Typ filtern">
-                                        <option value="all" selected>Alle Accounts anzeigen</option>
-                                        <option value="heavy-reposts">Mehr als 50% Reposts</option>
-                                        <option value="quotes">Accounts mit Zitaten (Quotes)</option>
+                                    <select class="field u-w-full u-pad-md u-pointer" id="select-timeline-filter" title="Nach Aktivitäts-Typ filtern" data-i18n-attr="title:ui.select-timeline-filter.title">
+                                        <option value="all" selected data-i18n="ui.select-timeline-filter.alle_accounts_anzeigen">Alle Accounts anzeigen</option>
+                                        <option value="heavy-reposts" data-i18n="ui.select-timeline-filter.mehr_als_50_reposts">Mehr als 50% Reposts</option>
+                                        <option value="quotes" data-i18n="ui.select-timeline-filter.accounts_mit_zitaten_quo">Accounts mit Zitaten (Quotes)</option>
                                     </select>
                                 </div>
                                 <div class="selection-buttons u-mt-10">
-                                    <button id="btn-timeline-select-all" class="btn btn-small btn-secondary">Alle</button>
-                                    <button id="btn-timeline-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
+                                    <button id="btn-timeline-select-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-timeline-select-all">Alle</button>
+                                    <button id="btn-timeline-deselect-all" class="btn btn-small btn-secondary" data-i18n="ui.btn-timeline-deselect-all">Aufheben</button>
                                 </div>
                             </div>
                         </div>
@@ -1173,21 +1173,21 @@
                     <!-- Timeline Actors Card -->
                     <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
-                            <h2>Timeline-Aktivität nach Benutzer</h2>
-                            <span class="badge" id="timeline-visible-count-badge">0 geladen</span>
+                            <h2 data-i18n="ui.tab-timeline.timeline_aktivitaet_nach">Timeline-Aktivität nach Benutzer</h2>
+                            <span class="badge" id="timeline-visible-count-badge" data-i18n="ui.timeline-visible-count-badge">0 geladen</span>
                         </div>
                         <div id="loading-timeline" class="loading-state hidden">
                             <span class="spinner-large"></span>
-                            <p>Analysiere Timeline-Beiträge... Bitte warten.</p>
+                            <p data-i18n="ui.loading-timeline.analysiere_timeline_beit">Analysiere Timeline-Beiträge... Bitte warten.</p>
                         </div>
                         <div id="empty-timeline" class="empty-state">
-                            <p>Klicke auf "Feed analysieren", um die Timeline-Aktivität einzulesen.</p>
+                            <p data-i18n="ui.empty-timeline.klicke_auf_feed_analysie">Klicke auf "Feed analysieren", um die Timeline-Aktivität einzulesen.</p>
                         </div>
                         <div id="timeline-list-grid" class="tl-grid hidden"></div>
                         
                         <div class="timeline-action-footer u-flex u-justify-center u-mt-25 u-border-t u-pt-20">
                             <button id="btn-timeline-mute-selected" class="btn btn-primary btn-large u-maxw-400 u-w-full">
-                                <span>Ausgewählte stummschalten (Mute)</span>
+                                <span data-i18n="ui.btn-timeline-mute-selected.ausgewaehlte_stummschalt">Ausgewählte stummschalten (Mute)</span>
                             </button>
                         </div>
                     </div>
@@ -1198,40 +1198,40 @@
                     <div class="history-layout">
                         <!-- Left Column: Smart Whitelist -->
                         <div class="card fade-in u-stack u-gap-15">
-                            <h3>🛡️ Whitelist-Manager</h3>
-                            <p class="info-text u-fs-90">
+                            <h3 data-i18n="ui.tab-history.whitelist_manager">🛡️ Whitelist-Manager</h3>
+                            <p class="info-text u-fs-90" data-i18n="ui.tab-history.die_whitelist_schuetzt_a">
                                 Die Whitelist schützt Accounts davor, durch automatisierte Massen-Aktionen (z.B. Massen-Entblockung, Soft-Blocks) verändert zu werden.
                             </p>
                             
                             <div class="u-stack u-p-15 u-gap-10" style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); border-radius: var(--radius-sm);">
-                                <h4 class="section-label u-mb-0">Smart Whitelist Generator</h4>
-                                <p class="info-text u-fs-80 u-mb-5">
+                                <h4 class="section-label u-mb-0" data-i18n="ui.tab-history.smart_whitelist_generato">Smart Whitelist Generator</h4>
+                                <p class="info-text u-fs-80 u-mb-5" data-i18n="ui.tab-history.analysiert_deine_interak">
                                     Analysiert deine Interaktionen (Erwähnungen, Antworten), um aktive Kontakte automatisch zu schützen.
                                 </p>
                                 <button type="button" id="btn-generate-smart-whitelist" class="btn btn-primary u-w-full">
-                                    <span>Smart Whitelist generieren</span>
+                                    <span data-i18n="ui.btn-generate-smart-whitelist.smart_whitelist_generier">Smart Whitelist generieren</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </div>
 
                             <form class="u-flex u-gap-8" id="add-whitelist-form">
-                                <input class="field u-flex-1 u-fs-90 u-pad-10-14" type="text" id="input-whitelist-actor" required placeholder="Handle oder DID eintragen...">
-                                <button type="submit" class="btn btn-secondary" style="padding: 10px 16px;">Hinzufügen</button>
+                                <input class="field u-flex-1 u-fs-90 u-pad-10-14" type="text" id="input-whitelist-actor" required placeholder="Handle oder DID eintragen..." data-i18n-attr="placeholder:ui.input-whitelist-actor.placeholder">
+                                <button type="submit" class="btn btn-secondary" style="padding: 10px 16px;" data-i18n="ui.add-whitelist-form.hinzufuegen">Hinzufügen</button>
                             </form>
 
                             <div class="u-stack u-p-15 u-gap-10" style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); border-radius: var(--radius-sm);">
-                                <h4 class="section-label u-mb-0">Backup &amp; Export</h4>
+                                <h4 class="section-label u-mb-0" data-i18n="ui.tab-history.backup_export">Backup &amp; Export</h4>
                                 <div class="u-flex u-gap-8">
-                                    <button type="button" id="btn-export-whitelist-json" class="btn btn-small btn-secondary u-flex-1 u-fs-80">Export JSON</button>
-                                    <button type="button" id="btn-export-whitelist-csv" class="btn btn-small btn-secondary u-flex-1 u-fs-80">Export CSV</button>
+                                    <button type="button" id="btn-export-whitelist-json" class="btn btn-small btn-secondary u-flex-1 u-fs-80" data-i18n="ui.btn-export-whitelist-json">Export JSON</button>
+                                    <button type="button" id="btn-export-whitelist-csv" class="btn btn-small btn-secondary u-flex-1 u-fs-80" data-i18n="ui.btn-export-whitelist-csv">Export CSV</button>
                                 </div>
-                                <button type="button" id="btn-import-whitelist" class="btn btn-small btn-secondary u-w-full u-fs-80">Importieren (JSON / CSV)</button>
+                                <button type="button" id="btn-import-whitelist" class="btn btn-small btn-secondary u-w-full u-fs-80" data-i18n="ui.btn-import-whitelist">Importieren (JSON / CSV)</button>
                                 <input type="file" id="input-whitelist-import" class="hidden" accept=".json,.csv">
                             </div>
 
                             <div class="whitelist-list-container u-mt-10">
-                                <h4 class="section-label u-mb-10">Geschützte Profile</h4>
-                                <div id="whitelist-empty-state" class="info-text-small u-muted u-text-center" style="padding: 20px 0;">Keine Profile auf der Whitelist.</div>
+                                <h4 class="section-label u-mb-10" data-i18n="ui.tab-history.geschuetzte_profile">Geschützte Profile</h4>
+                                <div id="whitelist-empty-state" class="info-text-small u-muted u-text-center" style="padding: 20px 0;" data-i18n="ui.whitelist-empty-state">Keine Profile auf der Whitelist.</div>
                                 <div id="whitelist-items-list" class="whitelist-list hidden">
                                     <!-- Dynamic Whitelist entries -->
                                 </div>
@@ -1240,13 +1240,13 @@
 
                         <!-- Right Column: Action History & Undo -->
                         <div class="card fade-in u-stack u-gap-15">
-                            <h3>📜 Massen-Aktions-Verlauf & Rollback</h3>
-                            <p class="info-text u-fs-90">
+                            <h3 data-i18n="ui.tab-history.massen_aktions_verlauf_r">📜 Massen-Aktions-Verlauf & Rollback</h3>
+                            <p class="info-text u-fs-90" data-i18n="ui.tab-history.hier_siehst_du_deine_let">
                                 Hier siehst du deine letzten Massen-Aktionen (z.B. Massen-Entblockungen, Soft-Blocks oder Massen-Folgen). Du kannst Aktionen rückgängig machen (Rollback).
                             </p>
                             
                             <div class="history-list-container u-mt-5">
-                                <div id="history-empty-state" class="info-text-small u-muted u-text-center" style="padding: 40px 0;">Noch keine Aktionen in dieser Sitzung durchgeführt.</div>
+                                <div id="history-empty-state" class="info-text-small u-muted u-text-center" style="padding: 40px 0;" data-i18n="ui.history-empty-state">Noch keine Aktionen in dieser Sitzung durchgeführt.</div>
                                 <div id="undo-history-list" class="undo-history-list hidden">
                                     <!-- Dynamic Action History entries -->
                                 </div>
@@ -1259,43 +1259,43 @@
                 <!-- Console Logs Terminal -->
                 <div class="card terminal-card fade-in">
                     <div class="card-header-flex">
-                        <h3>Aktivitätsprotokoll</h3>
-                        <button id="btn-clear-logs" class="btn btn-small btn-secondary">Protokoll leeren</button>
+                        <h3 data-i18n="ui.workspace-section.aktivitaetsprotokoll">Aktivitätsprotokoll</h3>
+                        <button id="btn-clear-logs" class="btn btn-small btn-secondary" data-i18n="ui.btn-clear-logs">Protokoll leeren</button>
                     </div>
                     <div id="log-terminal" class="log-terminal">
-                        <div class="log-entry system">[System] Bereit. Warte auf Aktionen.</div>
+                        <div class="log-entry system" data-i18n="ui.log-terminal.system_bereit_warte_auf_">[System] Bereit. Warte auf Aktionen.</div>
                     </div>
                 </div>
             </section>
         </main>
 
         <footer class="app-footer">
-            <p>C.T.H.U.L.H.U. &copy; 2026. Dieses Tool läuft vollständig lokal in deinem Browser. Keine Passwörter oder Daten werden an Drittserver übertragen.</p>
+            <p data-i18n="ui.root.c_t_h_u_l_h_u_2026_diese">C.T.H.U.L.H.U. © 2026. Dieses Tool läuft vollständig lokal in deinem Browser. Keine Passwörter oder Daten werden an Drittserver übertragen.</p>
         </footer>
     </div>
     
     <!-- Custom List Import Modal -->
     <div id="list-import-modal" class="modal-overlay hidden">
         <div class="modal-content">
-            <h3 class="modal-title">Liste importieren</h3>
-            <p class="modal-description">Wie möchtest du die importierten Konten hinzufügen?</p>
+            <h3 class="modal-title" data-i18n="ui.list-import-modal.liste_importieren">Liste importieren</h3>
+            <p class="modal-description" data-i18n="ui.list-import-modal.wie_moechtest_du_die_imp">Wie möchtest du die importierten Konten hinzufügen?</p>
             
             <div class="modal-options">
                 <label class="modal-option-label">
                     <input class="u-pointer" type="radio" name="import-mode" id="import-mode-new" value="new" checked>
                     <div class="option-details">
-                        <span class="option-title">Als neue Liste erstellen</span>
-                        <span class="option-desc">Erstellt eine neue Liste mit einem Wunschnamen auf deinem Profil.</span>
+                        <span class="option-title" data-i18n="ui.list-import-modal.als_neue_liste_erstellen">Als neue Liste erstellen</span>
+                        <span class="option-desc" data-i18n="ui.list-import-modal.erstellt_eine_neue_liste">Erstellt eine neue Liste mit einem Wunschnamen auf deinem Profil.</span>
                     </div>
                 </label>
                 <div id="import-new-name-container" class="form-group u-stack u-ml-28 u-mt-5 u-mb-15 u-gap-8">
-                    <input class="field u-w-full u-pad-sm" type="text" id="import-new-list-name" placeholder="Name der neuen Liste...">
+                    <input class="field u-w-full u-pad-sm" type="text" id="import-new-list-name" placeholder="Name der neuen Liste..." data-i18n-attr="placeholder:ui.import-new-list-name.placeholder">
                     
                     <div class="u-stack u-gap-4">
-                        <label class="u-fs-80 u-muted" for="import-new-list-purpose">Listen-Typ (Zweck)</label>
+                        <label class="u-fs-80 u-muted" for="import-new-list-purpose" data-i18n="ui.import-new-name-container.listen_typ_zweck">Listen-Typ (Zweck)</label>
                         <select class="field u-w-full u-pad-sm u-pointer" id="import-new-list-purpose">
-                            <option value="app.bsky.graph.defs#modlist" selected>Moderationsliste (Blockliste / Stummschaltungsliste)</option>
-                            <option value="app.bsky.graph.defs#curatelist">Kurationsliste (Starter Pack / Benutzerliste)</option>
+                            <option value="app.bsky.graph.defs#modlist" selected data-i18n="ui.import-new-list-purpose.moderationsliste_blockli">Moderationsliste (Blockliste / Stummschaltungsliste)</option>
+                            <option value="app.bsky.graph.defs#curatelist" data-i18n="ui.import-new-list-purpose.kurationsliste_starter_p">Kurationsliste (Starter Pack / Benutzerliste)</option>
                         </select>
                     </div>
                 </div>
@@ -1303,8 +1303,8 @@
                 <label class="modal-option-label">
                     <input class="u-pointer" type="radio" name="import-mode" id="import-mode-merge" value="merge">
                     <div class="option-details">
-                        <span class="option-title">In bestehende Liste einfügen (Merge)</span>
-                        <span class="option-desc">Fügt die Konten einer deiner vorhandenen Listen hinzu (Duplikate werden ignoriert).</span>
+                        <span class="option-title" data-i18n="ui.list-import-modal.in_bestehende_liste_einf">In bestehende Liste einfügen (Merge)</span>
+                        <span class="option-desc" data-i18n="ui.list-import-modal.fuegt_die_konten_einer_d">Fügt die Konten einer deiner vorhandenen Listen hinzu (Duplikate werden ignoriert).</span>
                     </div>
                 </label>
                 <div id="import-existing-container" class="form-group hidden u-ml-28 u-mt-5 u-mb-15">
@@ -1315,8 +1315,8 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Abbrechen</button>
-                <button type="button" id="btn-modal-confirm" class="btn btn-primary">Import starten</button>
+                <button type="button" id="btn-modal-cancel" class="btn btn-secondary" data-i18n="ui.btn-modal-cancel">Abbrechen</button>
+                <button type="button" id="btn-modal-confirm" class="btn btn-primary" data-i18n="ui.btn-modal-confirm">Import starten</button>
             </div>
         </div>
     </div>

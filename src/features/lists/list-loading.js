@@ -1,5 +1,5 @@
 // Listen-Manager: eigene Listen und Mitglieder laden.
-import { populateBlockerListsDropdown } from '../blocker/blocker.js';
+import { populateBlockerListsDropdown } from '../blocker/blocker-lists.js';
 import { renderListMembers, updateListsStats } from './list-view.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';

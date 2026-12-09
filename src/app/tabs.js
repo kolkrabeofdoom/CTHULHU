@@ -1,5 +1,5 @@
 // Tab-Navigation und Initialisierung der Tabs.
-import { populateBlockerListsDropdown } from '../features/blocker/blocker.js';
+import { populateBlockerListsDropdown } from '../features/blocker/blocker-lists.js';
 import { initGhostsTab } from '../features/ghosts/ghosts.js';
 import { renderActionHistory } from '../features/history/history.js';
 import { fetchMyRecentPosts, initInteractionsTab } from '../features/interactions/interactions.js';

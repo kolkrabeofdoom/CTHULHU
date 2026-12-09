@@ -396,7 +396,7 @@ Gebaut werden jeweils die Pakete des eigenen Systems. Bei jedem Tag `v*` baut Gi
 
 Die Oberfläche gibt es auf **Deutsch**, **Englisch** und **Plattdüütsk (Ostwestfaolsk)**. Die Sprache lässt sich oben rechts wählen und bleibt im Browser gespeichert; ohne gespeicherte Wahl gilt Deutsch für deutschsprachige Browser, sonst Englisch. Ein Wechsel lädt die Seite neu.
 
-> ℹ️ Übersetzt sind die festen Texte der Oberfläche, die eingeblendeten Bereiche (Schutzcenter, Ansicht, zeitbegrenzte Stummschaltungen, Sicherung, Geister-Auditor, Listenmonitor, Fehlerlabor), Block-Entferner, Listen-Verwalter, Follower-Abgleich und die gemeinsamen Meldungen. Meldungen und Dialoge von Blocker, Interaktionen und Timeline folgen und erscheinen bis dahin auf Deutsch.
+> ℹ️ Übersetzt sind die festen Texte der Oberfläche, die eingeblendeten Bereiche (Schutzcenter, Ansicht, zeitbegrenzte Stummschaltungen, Sicherung, Geister-Auditor, Listenmonitor, Fehlerlabor), Block-Entferner, Blocker, Listen-Verwalter, Follower-Abgleich und die gemeinsamen Meldungen. Meldungen und Dialoge von Interaktionen und Timeline folgen und erscheinen bis dahin auf Deutsch.
 
 So funktioniert es technisch: Übersetzbare Elemente in `index.html` tragen `data-i18n="schlüssel"` beziehungsweise `data-i18n-attr="placeholder:schlüssel"`. Die Wörterbücher liegen in `src/i18n/` (`de.js`, `en.js`, `nds.js`); im Code steht `t('schlüssel', { werte })`. Fehlt ein Text auf Platt, erscheint der hochdeutsche. Tests stellen sicher, dass alle Sprachen dieselben Schlüssel und Platzhalter haben und der deutsche Text mit dem HTML übereinstimmt.
 

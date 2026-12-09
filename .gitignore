@@ -1,15 +1,14 @@
-# Bluesky Block-Entferner - Gitignore
-
-# Test- und Diagnoseskripte (enthalten Zugangsdaten/App-Passwörter)
-test-*.js
-!test-lab.js
-!test-lab-core.js
-
-# Lokale Node.js-Abhängigkeiten (falls vorhanden)
 node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
 
-# Temporäre Medien- und Browserdaten
-.tempmediaStorage/
+# Test- und Diagnoseskripte mit Zugangsdaten
+/test-*.js
+/*.local.js
+.env*
+
+# System
 .DS_Store
 Thumbs.db
 *.log

@@ -1,7 +1,10 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const http = require('node:http');
-const { createServer } = require('../server.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createServer } from '../server.js';
 
 function get(port, rawPath, host = `127.0.0.1:${port}`) {
     return new Promise((resolve, reject) => {
@@ -16,27 +19,39 @@ function get(port, rawPath, host = `127.0.0.1:${port}`) {
     });
 }
 
-test('Server liefert nur eingebundene Dateien aus', async (t) => {
-    const server = createServer();
+// Kleiner Nachbau eines Build-Ordners plus Geheimnis daneben
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'cthulhu-'));
+const dist = path.join(sandbox, 'dist');
+fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+fs.mkdirSync(path.join(dist, '.git'));
+fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html>');
+fs.writeFileSync(path.join(dist, 'assets', 'app.js'), 'console.log(1)');
+fs.writeFileSync(path.join(dist, '.git', 'config'), 'geheim');
+fs.mkdirSync(path.join(sandbox, 'dist-geheim'));
+fs.writeFileSync(path.join(sandbox, 'dist-geheim', 'secret.txt'), 'APP_PASSWORT=abcd');
+fs.writeFileSync(path.join(sandbox, 'package.json'), '{}');
+
+test('Server liefert nur den Build-Ordner aus', async (t) => {
+    const server = createServer({ root: dist });
     await new Promise(r => server.listen(0, '127.0.0.1', r));
     const { port } = server.address();
     t.after(() => server.close());
 
     assert.equal((await get(port, '/')).status, 200);
-    assert.equal((await get(port, '/app.js')).status, 200);
-    assert.equal((await get(port, '/html-safe.js')).headers['x-content-type-options'], 'nosniff');
+    const asset = await get(port, '/assets/app.js');
+    assert.equal(asset.status, 200);
+    assert.equal(asset.headers['x-content-type-options'], 'nosniff');
 
     for (const blocked of [
-        '/server.js', '/package.json', '/.git/config', '/tests/server.test.js', '/README.md',
-        '/test-zugang.js', '/../cthulhu-geheim/secret.txt', '/..%2f..%2fetc/passwd', '/%2e%2e/%2e%2e/etc/passwd',
-        '/app.js%00.png'
+        '/package.json', '/.git/config', '/assets', '/../dist-geheim/secret.txt', '/../package.json',
+        '/..%2fpackage.json', '/%2e%2e/%2e%2e/etc/passwd', '/assets/app.js%00.png'
     ]) {
         assert.equal((await get(port, blocked)).status, 404, blocked);
     }
 });
 
 test('fremde Host-Header werden abgelehnt (DNS-Rebinding)', async (t) => {
-    const server = createServer();
+    const server = createServer({ root: dist });
     await new Promise(r => server.listen(0, '127.0.0.1', r));
     const { port } = server.address();
     t.after(() => server.close());

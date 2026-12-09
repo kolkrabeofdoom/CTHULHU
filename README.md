@@ -13,7 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-2.3.1-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
 [![Tests](https://img.shields.io/badge/tests-51%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
@@ -327,7 +327,7 @@ Die Einstellungen sind bereits vor der Anmeldung erreichbar und bleiben lokal im
 
 ### Voraussetzungen
 
-- [Node.js](https://nodejs.org/) 18 oder neuer
+- [Node.js](https://nodejs.org/) 20 oder neuer
 - Ein [Bluesky](https://bsky.app)-Konto
 - Ein eigenes **App-Passwort** für C.T.H.U.L.H.U.
 
@@ -338,17 +338,19 @@ Die Einstellungen sind bereits vor der Anmeldung erreichbar und bleiben lokal im
 ```bash
 git clone https://github.com/kolkrabeofdoom/CTHULHU.git
 cd CTHULHU
+npm install
 ```
 
-Es gibt keine Laufzeitabhängigkeiten, `npm install` ist nicht nötig.
+`npm install` lädt nur Build-Werkzeuge (Vite, ESLint) und die Schriften. Zur Laufzeit hat C.T.H.U.L.H.U. keine Abhängigkeiten.
 
 ### Server starten
 
 ```bash
+npm run build
 npm start
 ```
 
-Unter Windows kann alternativ `run.bat` gestartet werden. Öffne danach [http://localhost:3000](http://localhost:3000).
+Unter Windows erledigt `run.bat` alle Schritte auf einmal. Öffne danach [http://localhost:3000](http://localhost:3000).
 
 Die Serveradresse im Login kann für eine eigene PDS-Instanz angepasst werden. Profile lassen sich lokal für den schnelleren Kontowechsel vormerken. Gespeichert werden nur Handle, Server, Anzeigename und Avatar, nie das Passwort. Ältere Versionen haben das App-Passwort mitgespeichert; diese Einträge werden beim ersten Start automatisch bereinigt.
 
@@ -411,7 +413,7 @@ Die derzeit **51 Tests** prüfen unter anderem:
 - Token-Erneuerung und Token-Versand nur an den eigenen PDS,
 - den lokalen Server gegen Pfad-Ausbrüche, versteckte Dateien und fremde Host-Header.
 
-Zusätzlich prüft `node check-dom-ids.js`, ob alle von JavaScript referenzierten DOM-IDs im HTML vorhanden sind.
+Zusätzlich prüft `npm run check:dom`, ob alle von JavaScript angesprochenen DOM-IDs existieren, und `npm run lint` meldet unter anderem jede nicht definierte Variable. `npm run check` fasst alles samt Build zusammen.
 
 ---
 
@@ -419,30 +421,46 @@ Zusätzlich prüft `node check-dom-ids.js`, ob alle von JavaScript referenzierte
 
 ```text
 C.T.H.U.L.H.U./
-├── index.html              # Single-Page-App und neun Arbeitsbereiche
-├── app.js                  # Sitzungszustand, XRPC-Aufrufe und bestehende Modul-Logik
-├── style.css               # Zentrales Design-System
-├── safety-core.js          # Wiederaufnehmbare Konto-Warteschlange
-├── safety-ui.js            # Schutzcenter und Aktionsvorschau
-├── ghost-analysis.js       # Reine, testbare Audit-Auswertung
-├── ghost-ui.js             # Erklärbarer Geister-Auditor
-├── list-monitor-core.js    # Snapshot-Vergleich für Listen-Abos
-├── list-monitor-ui.js      # Scan, Verlauf und Export von Listenänderungen
-├── timed-mute-core.js      # Zustandsmodell für Ablaufzeiten
-├── timed-mute-ui.js        # Prüfung und Verwaltung fälliger Mutes
-├── a11y-core.js            # Normalisierte Ansichtseinstellungen und Tab-Navigation
-├── a11y-ui.js              # Barrierearme Bedienoberfläche und ARIA-Ergänzungen
-├── test-lab-core.js        # Deterministische Fehlerszenarien
-├── test-lab.js             # Interaktives Fehlerlabor im Demo-Modus
-├── tests/                  # Node-Test-Suite
-├── server.js               # Minimaler lokaler HTTP-Server
-├── run.bat                 # Windows-Startdatei
-└── screenshots/            # Abbildungen für diese README
+├── index.html                  # Oberfläche mit neun Arbeitsbereichen und Content-Security-Policy
+├── src/
+│   ├── app/
+│   │   ├── main.js             # Einstiegspunkt, Ladereihenfolge
+│   │   ├── tabs.js             # Tab-Navigation
+│   │   └── demo.js             # Demo-Daten für ?test=1
+│   ├── shared/                 # gemeinsame Infrastruktur ohne Abhängigkeit zu Modulen
+│   │   ├── state.js, dom.js    # Zustand und DOM-Referenzen
+│   │   ├── api.js              # apiFetch und Sitzungs-Client
+│   │   ├── session-core.js     # Token-Erneuerung, Token nur an den eigenen PDS
+│   │   ├── html.js             # html`...`-Template mit automatischem Escaping
+│   │   ├── contacts.js, profiles.js, identity.js, whitelist-store.js, log.js
+│   │   └── avatar-fallback.js
+│   ├── features/               # ein Ordner je Modul
+│   │   ├── auth/               # Anmeldung, gespeicherte Profile
+│   │   ├── blocklist/          # Block-Entferner, Diagramm, Listenwerkzeuge
+│   │   ├── blocker/  followers/  overlap/  interactions/  timeline/
+│   │   ├── ghosts/             # Auditor plus reine Auswertung (ghost-analysis.js)
+│   │   ├── lists/              # Listen-Manager plus Abo-Monitor
+│   │   ├── history/  whitelist/
+│   │   ├── safety/             # Schutzcenter, Vorschau, wiederaufnehmbare Warteschlange
+│   │   ├── timed-mute/  a11y/  test-lab/
+│   └── styles/                 # style.css plus components.css (Hilfsklassen)
+├── public/                     # unveränderte statische Dateien (Logo)
+├── tests/                      # Node-Test-Suite
+├── scripts/check-dom-ids.js    # prüft alle getElementById-Aufrufe gegen das HTML
+├── server.js                   # lokaler Server für den Build in dist/
+├── vite.config.js, eslint.config.js
+└── run.bat                     # Windows-Start: installieren, bauen, starten
 ```
 
-Die neuen Kernmodule verwenden kleine UMD-Schnittstellen. Dadurch laufen dieselben zustandsbezogenen Funktionen im Browser und direkt in Node-Tests, ohne ein Frontend-Framework oder einen kosmischen Paketmanager im Paketmanager.
+Jedes Modul ist ein ES-Modul mit expliziten Imports. Die rein logischen Kerne (`*-core.js`, `ghost-analysis.js`, `session-core.js`, `html.js`) kommen ohne DOM aus und werden direkt in Node getestet. Vite bündelt alles samt Schriften in `dist/`. Zur Laufzeit gibt es keine Abhängigkeiten und keine Verbindungen zu Dritten, also auch kein Google-Fonts-Abruf mehr.
 
----
+### Entwicklung
+
+```bash
+npm install        # einmalig: Vite, ESLint, Schriften
+npm run dev        # Entwicklungsserver mit Hot Reload auf http://127.0.0.1:5173
+npm run check      # ESLint, DOM-ID-Prüfung, Tests und Build in einem Rutsch
+```
 
 ## 🤝 Mitwirken
 

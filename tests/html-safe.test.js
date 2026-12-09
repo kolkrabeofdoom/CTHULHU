@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { html, escapeHtml, safeUrl } = require('../html-safe.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { html, escapeHtml, safeUrl } from '../src/shared/html.js';
 
 test('escaped eingesetzte Werte', () => {
     const name = '<img src=x onerror="alert(1)">';

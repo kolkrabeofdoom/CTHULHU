@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { createSessionClient } = require('../session-core.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSessionClient } from '../src/shared/session-core.js';
 
 function jsonResponse(status, body) {
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

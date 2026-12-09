@@ -1,11 +1,15 @@
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.CTHULHU_PORT) || 3000;
 // Bewusst nur lokal erreichbar. Wer CTHULHU im LAN anbieten will, muss das ausdrücklich setzen.
 const HOST = process.env.CTHULHU_HOST || '127.0.0.1';
-const ROOT = __dirname;
+const PROJECT_DIR = path.dirname(fileURLToPath(import.meta.url));
+// Ausgeliefert wird ausschließlich der Vite-Build. Quelltexte, Tests, .git und
+// Konfiguration liegen außerhalb von dist/ und sind damit nie erreichbar.
+const DEFAULT_ROOT = path.join(PROJECT_DIR, 'dist');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -15,7 +19,10 @@ const MIME_TYPES = {
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.svg': 'image/svg+xml',
-    '.ico': 'image/x-icon'
+    '.ico': 'image/x-icon',
+    '.map': 'application/json; charset=utf-8',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2'
 };
 
 const SECURITY_HEADERS = {
@@ -25,21 +32,7 @@ const SECURITY_HEADERS = {
     'Cross-Origin-Opener-Policy': 'same-origin'
 };
 
-// Ausgeliefert wird nur, was index.html selbst einbindet. Tests, Skripte mit
-// Zugangsdaten, .git, package.json usw. sind damit grundsätzlich unerreichbar.
-function collectPublicFiles(root) {
-    const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const files = new Set(['index.html']);
-    for (const match of indexHtml.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
-        const ref = match[1];
-        if (!ref || /^[a-z]+:|^\/\/|^#/i.test(ref)) continue;
-        const clean = ref.split(/[?#]/)[0].replace(/^\.?\//, '');
-        if (clean && !clean.split('/').some(part => part === '..' || part.startsWith('.'))) files.add(clean);
-    }
-    return files;
-}
-
-function resolveRequest(rawUrl, publicFiles) {
+function resolveRequest(rawUrl, root) {
     let pathname;
     try {
         pathname = decodeURIComponent(new URL(rawUrl, 'http://localhost').pathname);
@@ -47,9 +40,11 @@ function resolveRequest(rawUrl, publicFiles) {
         return null;
     }
     const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-    if (relative.includes('\0') || !publicFiles.has(relative)) return null;
-    const absolute = path.resolve(ROOT, relative);
-    const check = path.relative(ROOT, absolute);
+    if (relative.includes('\0')) return null;
+    // keine versteckten Dateien/Ordner und kein Verlassen des Wurzelordners
+    if (relative.split(/[\\/]/).some(part => part === '..' || part.startsWith('.'))) return null;
+    const absolute = path.resolve(root, relative);
+    const check = path.relative(root, absolute);
     if (!check || check.startsWith('..') || path.isAbsolute(check)) return null;
     return absolute;
 }
@@ -61,8 +56,7 @@ function isAllowedHost(hostHeader, port) {
     return allowed.has(hostHeader.toLowerCase());
 }
 
-function createServer() {
-    const publicFiles = collectPublicFiles(ROOT);
+function createServer({ root = DEFAULT_ROOT } = {}) {
 
     return http.createServer((req, res) => {
         const send = (status, body, type = 'text/plain; charset=utf-8') => {
@@ -73,21 +67,26 @@ function createServer() {
         if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, '405 Methode nicht erlaubt.');
         if (!isAllowedHost(req.headers.host, req.socket.localPort)) return send(421, '421 Unbekannter Host.');
 
-        const filePath = resolveRequest(req.url, publicFiles);
+        const filePath = resolveRequest(req.url, root);
         if (!filePath) return send(404, '404 Not Found: Datei nicht gefunden.');
 
-        fs.readFile(filePath, (error, content) => {
-            if (error) {
-                return error.code === 'ENOENT'
-                    ? send(404, '404 Not Found: Datei nicht gefunden.')
-                    : send(500, '500 Internal Server Error.');
-            }
-            send(200, req.method === 'HEAD' ? undefined : content, MIME_TYPES[path.extname(filePath)] || 'application/octet-stream');
+        fs.stat(filePath, (statError, stats) => {
+            if (statError || !stats.isFile()) return send(404, '404 Not Found: Datei nicht gefunden.');
+            fs.readFile(filePath, (error, content) => {
+                if (error) return send(500, '500 Internal Server Error.');
+                send(200, req.method === 'HEAD' ? undefined : content, MIME_TYPES[path.extname(filePath)] || 'application/octet-stream');
+            });
         });
     });
 }
 
-if (require.main === module) {
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
+    if (!fs.existsSync(path.join(DEFAULT_ROOT, 'index.html'))) {
+        console.error('Kein Build gefunden. Bitte zuerst "npm install" und "npm run build" ausführen (oder run.bat starten).');
+        process.exit(1);
+    }
     createServer().listen(PORT, HOST, () => {
         console.log('==================================================');
         console.log(' C.T.H.U.L.H.U. Server läuft!');
@@ -100,4 +99,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { createServer, resolveRequest, collectPublicFiles };
+export { createServer, resolveRequest };

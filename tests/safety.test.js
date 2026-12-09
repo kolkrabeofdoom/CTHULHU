@@ -1,6 +1,6 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const Core = require('../safety-core');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SafetyCore as Core } from '../src/features/safety/safety-core.js';
 const owner = 'did:plc:owner', user = { did: 'did:plc:target', handle: 'target.test' };
 const makeJob = (action = 'block', users = [user]) => Core.createJob(owner, 'https://pds.test', action, users, false);
 function harness(options = {}) {

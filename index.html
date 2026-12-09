@@ -2,18 +2,9 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>C.T.H.U.L.H.U. – Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</title>
-    <link rel="stylesheet" href="style.css">
-    <!-- Eldritch theme (Space Grotesk / IBM Plex Sans / Space Mono) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="safety.css">
-    <link rel="stylesheet" href="list-monitor.css">
-    <link rel="stylesheet" href="a11y.css">
-    <link rel="stylesheet" href="test-lab.css">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Direkt zum Hauptinhalt</a>
@@ -49,7 +40,7 @@
 
                 <!-- Saved Profiles Widget -->
                 <div id="saved-profiles-container" class="saved-profiles-container hidden">
-                    <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.5px;">Gespeicherte Profile</h4>
+                    <h4 class="section-label u-mb-10 u-tracking">Gespeicherte Profile</h4>
                     <div id="saved-profiles-list" class="saved-profiles-list">
                         <!-- Dynamic profile list cards -->
                     </div>
@@ -77,10 +68,10 @@
                         </div>
                     </div>
 
-                    <div class="form-group checkbox-form-group" style="margin-top: 15px; margin-bottom: 20px;">
-                        <label class="filter-checkbox-container" style="background: none; border: none; padding: 0; font-size: 0.9rem; justify-content: flex-start; height: auto;">
+                    <div class="form-group checkbox-form-group u-mt-15 u-mb-20">
+                        <label class="filter-checkbox-container u-fs-90" style="background: none; border: none; padding: 0; justify-content: flex-start; height: auto;">
                             <input type="checkbox" id="chk-save-profile" checked>
-                            <span class="filter-checkbox-label" style="color: var(--text-secondary);">Profil lokal für Schnellwechsel speichern (ohne Passwort)</span>
+                            <span class="filter-checkbox-label u-secondary">Profil lokal für Schnellwechsel speichern (ohne Passwort)</span>
                         </label>
                     </div>
                     
@@ -151,18 +142,18 @@
                                     <input type="checkbox" id="chk-dry-run">
                                     <span class="switch-slider"></span>
                                 </label>
-                                <span class="switch-slider-label-text" style="color: var(--text-secondary); font-size: 0.9rem; margin-left: 8px; user-select: none;" title="Aktionen nur simulieren, ohne PDS-Einträge wirklich zu ändern">Simulationsmodus (Dry-Run)</span>
+                                <span class="switch-slider-label-text u-secondary u-fs-90" style="margin-left: 8px; user-select: none;" title="Aktionen nur simulieren, ohne PDS-Einträge wirklich zu ändern">Simulationsmodus (Dry-Run)</span>
                             </div>
 
                             <!-- Block-Analyse Collapsible Panel -->
-                            <div class="analysis-panel-wrapper" style="margin-top: 15px; border-top: 1px solid var(--card-border); padding-top: 15px; margin-bottom: 15px;">
-                                <button type="button" id="btn-toggle-analysis" class="btn btn-small btn-secondary" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;" title="Block-Statistiken über die Zeit anzeigen">
+                            <div class="analysis-panel-wrapper u-mt-15 u-border-t u-pt-15 u-mb-15">
+                                <button type="button" id="btn-toggle-analysis" class="btn btn-small btn-secondary u-w-full u-flex u-justify-between u-items-center u-pad-10-14" title="Block-Statistiken über die Zeit anzeigen">
                                     <span>📊 Block-Analyse (Verlauf)</span>
                                     <span id="analysis-arrow" style="transition: transform 0.3s; display: inline-block;">▼</span>
                                 </button>
-                                <div id="analysis-content" class="analysis-content hidden" style="margin-top: 15px;">
-                                    <div id="chart-container" style="width: 100%; height: 180px; background: rgba(15, 23, 42, 0.4); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative;">
-                                        <div class="info-text-small" style="color: var(--text-muted);">Keine Daten zum Analysieren geladen.</div>
+                                <div id="analysis-content" class="analysis-content hidden u-mt-15">
+                                    <div class="u-w-full u-p-10 u-flex u-items-center u-justify-center" id="chart-container" style="height: 180px; background: rgba(15, 23, 42, 0.4); border: 1px solid var(--card-border); border-radius: var(--radius-sm); box-sizing: border-box; position: relative;">
+                                        <div class="info-text-small u-muted">Keine Daten zum Analysieren geladen.</div>
                                     </div>
                                 </div>
                             </div>
@@ -183,16 +174,16 @@
                             </div>
 
                             <!-- Finished State Controls -->
-                            <div class="finished-controls hidden" id="finished-controls" style="margin-top: 15px; text-align: center;">
-                                <div class="success-box" style="margin-bottom: 12px; font-size: 0.9rem; justify-content: center;">
-                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
+                            <div class="finished-controls hidden u-mt-15 u-text-center" id="finished-controls">
+                                <div class="success-box u-mb-12 u-fs-90 u-justify-center">
+                                    <svg class="u-shrink-0" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                         <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                     </svg>
                                     <span>Vorgang abgeschlossen & verifiziert!</span>
                                 </div>
-                                <button id="btn-rescan-finished" class="btn btn-primary" style="width: 100%;" title="Blockliste neu laden und verifizieren">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="rescan-icon" style="margin-right: 6px; vertical-align: middle;">
+                                <button id="btn-rescan-finished" class="btn btn-primary u-w-full" title="Blockliste neu laden und verifizieren">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="rescan-icon u-va-middle" style="margin-right: 6px;">
                                         <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
                                     </svg>
                                     <span>Blockliste neu scannen</span>
@@ -254,23 +245,23 @@
                             </div>
                             
                             <!-- Backup & Restore -->
-                            <div class="backup-restore-section" style="margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 15px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.5px;">Backup & Wiederherstellung</h4>
-                                <div class="backup-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                    <button id="btn-export-json" class="btn btn-small btn-secondary" style="flex: 1; min-width: 90px;" title="Blockliste als JSON-Backup herunterladen">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                            <div class="backup-restore-section u-mt-20 u-border-t u-pt-15">
+                                <h4 class="section-label u-mb-10 u-tracking">Backup & Wiederherstellung</h4>
+                                <div class="backup-buttons u-flex u-gap-8 u-wrap">
+                                    <button id="btn-export-json" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Blockliste als JSON-Backup herunterladen">
+                                        <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                         </svg>
                                         <span>Export JSON</span>
                                     </button>
-                                    <button id="btn-export-csv" class="btn btn-small btn-secondary" style="flex: 1; min-width: 90px;" title="Blockliste als CSV-Backup herunterladen">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                                    <button id="btn-export-csv" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Blockliste als CSV-Backup herunterladen">
+                                        <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                         </svg>
                                         <span>Export CSV</span>
                                     </button>
-                                    <button id="btn-import-json" class="btn btn-small btn-secondary" style="flex: 1; min-width: 110px;" title="Blockliste aus Backup (JSON, CSV, TXT) wiederherstellen">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                                    <button id="btn-import-json" class="btn btn-small btn-secondary u-flex-1 u-minw-110" title="Blockliste aus Backup (JSON, CSV, TXT) wiederherstellen">
+                                        <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                                         </svg>
                                         <span>Import Backup</span>
@@ -280,25 +271,25 @@
                             </div>
 
                             <!-- Mute-Listen Werkzeuge -->
-                            <div class="list-tools-section" style="margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 15px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.5px;">Mute-Listen Werkzeuge</h4>
-                                <div class="list-buttons" style="display: flex; gap: 8px;">
-                                    <button id="btn-export-list" class="btn btn-small btn-secondary" style="flex: 1;" title="Markierte Konten als abonnierbare Mute-Liste auf Bluesky veröffentlichen">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                            <div class="list-tools-section u-mt-20 u-border-t u-pt-15">
+                                <h4 class="section-label u-mb-10 u-tracking">Mute-Listen Werkzeuge</h4>
+                                <div class="list-buttons u-flex u-gap-8">
+                                    <button id="btn-export-list" class="btn btn-small btn-secondary u-flex-1" title="Markierte Konten als abonnierbare Mute-Liste auf Bluesky veröffentlichen">
+                                        <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                                         </svg>
                                         <span>Mute-Liste erstellen</span>
                                     </button>
-                                    <button id="btn-import-list" class="btn btn-small btn-secondary" style="flex: 1;" title="Profile aus einer Bluesky Liste laden und markieren">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                                    <button id="btn-import-list" class="btn btn-small btn-secondary u-flex-1" title="Profile aus einer Bluesky Liste laden und markieren">
+                                        <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/>
                                         </svg>
                                         <span>Aus Liste importieren</span>
                                     </button>
                                 </div>
                             </div>
-                            <div class="warning-box" style="margin-top: 15px; text-align: left;">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; color: var(--warning); margin-top: 2px;">
+                            <div class="warning-box u-mt-15 u-text-left">
+                                <svg class="u-shrink-0" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--warning); margin-top: 2px;">
                                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                                     <line x1="12" y1="9" x2="12" y2="13"></line>
                                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -317,7 +308,7 @@
                             <div class="header-actions-group">
                                 <span class="badge" id="visible-count-badge">0 geladen</span>
                                 <button id="btn-rescan" class="btn btn-small btn-secondary" title="Blockliste neu laden und verifizieren">
-                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="rescan-icon" style="margin-right: 4px; vertical-align: middle;">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="rescan-icon icon-inline">
                                         <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
                                     </svg>
                                     <span>Erneut scannen</span>
@@ -351,26 +342,26 @@
                             <h3>1. Block-Quellen</h3>
                             
                             <!-- Form 1: Single User Block -->
-                            <div class="block-section-form" style="margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 20px;">
-                                <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Einzelnen User blockieren</h4>
-                                <div class="form-group" style="margin-bottom: 10px;">
+                            <div class="block-section-form u-mb-20 u-border-b u-pb-20">
+                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8">Einzelnen User blockieren</h4>
+                                <div class="form-group u-mb-10">
                                     <label for="blocker-single-identifier">Bluesky Handle / DID</label>
                                     <input type="text" id="blocker-single-identifier" placeholder="z.B. user.bsky.social">
                                 </div>
-                                <button type="button" id="btn-blocker-single-block" class="btn btn-danger-action" style="width: 100%;">
+                                <button type="button" id="btn-blocker-single-block" class="btn btn-danger-action u-w-full">
                                     <span>User sofort blockieren</span>
                                 </button>
-                                <div id="blocker-single-error" class="error-box hidden" style="margin-top: 10px;"></div>
+                                <div id="blocker-single-error" class="error-box hidden u-mt-10"></div>
                             </div>
 
                             <!-- Form 2: Load User Followers -->
-                            <div class="block-section-form" style="margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 20px;">
-                                <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Follower eines Users blockieren</h4>
-                                <div class="form-group" style="margin-bottom: 10px;">
+                            <div class="block-section-form u-mb-20 u-border-b u-pb-20">
+                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8">Follower eines Users blockieren</h4>
+                                <div class="form-group u-mb-10">
                                     <label for="blocker-followers-identifier">Ziel-User Handle / DID</label>
                                     <input type="text" id="blocker-followers-identifier" placeholder="z.B. zielname.bsky.social">
                                 </div>
-                                <button type="button" id="btn-blocker-followers-load" class="btn btn-primary" style="width: 100%;">
+                                <button type="button" id="btn-blocker-followers-load" class="btn btn-primary u-w-full">
                                     <span>Follower als Kandidaten laden</span>
                                     <span class="spinner hidden"></span>
                                 </button>
@@ -378,12 +369,12 @@
 
                             <!-- Form 3: Load Post Likers -->
                             <div class="block-section-form">
-                                <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Liker eines Posts blockieren</h4>
-                                <div class="form-group" style="margin-bottom: 10px;">
+                                <h4 class="u-fs-95 u-fw-600 u-primary u-mb-8">Liker eines Posts blockieren</h4>
+                                <div class="form-group u-mb-10">
                                     <label for="blocker-post-url">Bluesky Post-URL</label>
                                     <input type="text" id="blocker-post-url" placeholder="https://bsky.app/profile/name/post/3kx...">
                                 </div>
-                                <button type="button" id="btn-blocker-post-load" class="btn btn-primary" style="width: 100%;">
+                                <button type="button" id="btn-blocker-post-load" class="btn btn-primary u-w-full">
                                     <span>Liker als Kandidaten laden</span>
                                     <span class="spinner hidden"></span>
                                 </button>
@@ -395,7 +386,7 @@
                             <h3>2. Status & Aktionen</h3>
                             
                             <!-- Stats Grid -->
-                            <div class="stats-grid" style="margin-bottom: 20px;">
+                            <div class="stats-grid u-mb-20">
                                 <div class="stat-item">
                                     <span class="stat-value" id="stat-blocker-loaded">0</span>
                                     <span class="stat-label">Geladen</span>
@@ -415,7 +406,7 @@
                             </div>
 
                             <div class="filter-actions">
-                                <div class="selection-buttons" style="margin-bottom: 15px;">
+                                <div class="selection-buttons u-mb-15">
                                     <button id="btn-blocker-select-all" class="btn btn-small btn-secondary">Alle markieren</button>
                                     <button id="btn-blocker-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
                                 </div>
@@ -425,13 +416,13 @@
                                 <button id="btn-blocker-block-selected" class="btn btn-danger-action btn-large">
                                     <span>Markierte Kandidaten blockieren</span>
                                 </button>
-                                <button id="btn-blocker-block-all" class="btn btn-danger-action btn-large" style="margin-top: 8px;">
+                                <button id="btn-blocker-block-all" class="btn btn-danger-action btn-large u-mt-8">
                                     <span>ALLE geladenen Kandidaten blockieren</span>
                                 </button>
                             </div>
 
                             <!-- Blocker Progress Bar -->
-                            <div class="progress-container hidden" id="blocker-progress-container" style="margin-top: 20px;">
+                            <div class="progress-container hidden u-mt-20" id="blocker-progress-container">
                                 <div class="progress-bar-wrapper">
                                     <div class="progress-bar" id="blocker-progress-bar" style="width: 0%;"></div>
                                 </div>
@@ -439,31 +430,31 @@
                             </div>
 
                             <!-- Blocker Execution Controls -->
-                            <div class="execution-controls hidden" id="blocker-execution-controls" style="margin-top: 15px;">
+                            <div class="execution-controls hidden u-mt-15" id="blocker-execution-controls">
                                 <button id="btn-blocker-pause" class="btn btn-warning">Pause</button>
                                 <button id="btn-blocker-resume" class="btn btn-primary hidden">Fortsetzen</button>
                                 <button id="btn-blocker-cancel" class="btn btn-danger">Abbrechen</button>
                             </div>
 
                             <!-- Liste erstellen/ergänzen -->
-                            <div class="list-tools-section" style="margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 15px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.5px;">In Liste packen</h4>
+                            <div class="list-tools-section u-mt-20 u-border-t u-pt-15">
+                                <h4 class="section-label u-mb-10 u-tracking">In Liste packen</h4>
                                 
-                                <div class="form-group" style="margin-bottom: 10px;">
+                                <div class="form-group u-mb-10">
                                     <label for="blocker-list-select">Bestehende Liste auswählen</label>
-                                    <select id="blocker-list-select" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                    <select class="field u-w-full u-pad-md u-pointer" id="blocker-list-select">
                                         <option value="" disabled selected>Lade Listen...</option>
                                     </select>
                                 </div>
-                                <button type="button" id="btn-blocker-add-existing-list" class="btn btn-secondary" style="width: 100%; margin-bottom: 15px;">
+                                <button type="button" id="btn-blocker-add-existing-list" class="btn btn-secondary u-w-full u-mb-15">
                                     <span>Zu ausgewählter Liste hinzufügen</span>
                                 </button>
                                 
-                                <div class="form-group" style="margin-bottom: 10px;">
+                                <div class="form-group u-mb-10">
                                     <label for="blocker-list-new-name">Neue Liste erstellen & befüllen</label>
                                     <input type="text" id="blocker-list-new-name" placeholder="z.B. Block-Kandidaten">
                                 </div>
-                                <button type="button" id="btn-blocker-create-new-list" class="btn btn-secondary" style="width: 100%;">
+                                <button type="button" id="btn-blocker-create-new-list" class="btn btn-secondary u-w-full">
                                     <span>Neue Liste erstellen & befüllen</span>
                                 </button>
                             </div>
@@ -471,7 +462,7 @@
                     </div>
 
                     <!-- Blocker Candidates List Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2>Kandidaten zum Blockieren</h2>
                             <span class="badge" id="blocker-visible-count-badge">0 geladen</span>
@@ -490,7 +481,7 @@
                         <div id="blocker-list-grid" class="block-grid hidden"></div>
                         
                         <!-- Pagination controls -->
-                        <div class="pagination-controls" style="margin-top: 20px; display: flex; justify-content: center; gap: 10px;">
+                        <div class="pagination-controls u-mt-20 u-flex u-justify-center u-gap-10">
                             <button id="btn-blocker-load-more" class="btn btn-secondary hidden">Mehr laden</button>
                             <button id="btn-blocker-load-all" class="btn btn-secondary hidden">Alle laden</button>
                         </div>
@@ -500,9 +491,9 @@
                 <!-- TAB 2: FOLLOWER COMPARISON -->
                 <div id="tab-followers" class="tab-content hidden fade-in">
                     <!-- Workspace Mode Selector -->
-                    <div class="workspace-mode-selector" style="margin-bottom: 20px; display: flex; gap: 10px; max-width: 100%;">
-                        <button type="button" class="btn btn-secondary active" id="btn-mode-copy" style="flex: 1; padding: 10px; font-size: 0.95rem;">👥 Modus: Follower kopieren</button>
-                        <button type="button" class="btn btn-secondary" id="btn-mode-clean" style="flex: 1; padding: 10px; font-size: 0.95rem;">🧹 Modus: Unfollow-Cleaner</button>
+                    <div class="workspace-mode-selector u-mb-20 u-flex u-gap-10" style="max-width: 100%;">
+                        <button type="button" class="btn btn-secondary active u-flex-1 u-p-10 u-fs-95" id="btn-mode-copy">👥 Modus: Follower kopieren</button>
+                        <button type="button" class="btn btn-secondary u-flex-1 u-p-10 u-fs-95" id="btn-mode-clean">🧹 Modus: Unfollow-Cleaner</button>
                     </div>
 
                     <div class="dashboard-grid">
@@ -512,15 +503,15 @@
                             
                             <!-- Copy Mode Wrapper -->
                             <div id="followers-target-form-wrapper">
-                                <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                                <p class="info-text u-fs-90 u-mb-15">
                                     Gib den Handle eines Accounts ein, um dessen Follower mit deinen abzugleichen.
                                 </p>
-                                <form id="followers-target-form" style="margin-bottom: 20px;">
-                                    <div class="form-group" style="margin-bottom: 15px;">
+                                <form class="u-mb-20" id="followers-target-form">
+                                    <div class="form-group u-mb-15">
                                         <label for="target-identifier">Bluesky Handle / DID des Ziel-Accounts</label>
                                         <input type="text" id="target-identifier" required placeholder="z.B. zielname.bsky.social">
                                     </div>
-                                    <button type="submit" id="btn-load-target" class="btn btn-primary" style="width: 100%;">
+                                    <button type="submit" id="btn-load-target" class="btn btn-primary u-w-full">
                                         <span>Follower laden</span>
                                         <span class="spinner hidden"></span>
                                     </button>
@@ -529,18 +520,18 @@
 
                             <!-- Clean Mode Wrapper (Unfollow Cleaner) -->
                             <div id="unfollow-cleaner-wrapper" class="hidden">
-                                <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                                <p class="info-text u-fs-90 u-mb-15">
                                     Analysiere Personen, denen du folgst, um Inaktive oder Nicht-Mutuals (die dir nicht zurückfolgen) zu finden.
                                 </p>
-                                <button type="button" id="btn-analyze-unfollow" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                                <button type="button" id="btn-analyze-unfollow" class="btn btn-primary u-w-full u-mb-20">
                                     <span>Eigene Follows analysieren</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </div>
 
                             <!-- Own Cached Data Status -->
-                            <div class="info-box-wrapper" style="border-top: 1px solid var(--card-border); padding-top: 15px; margin-bottom: 15px;">
-                                <div id="own-data-status" class="info-text-small" style="text-align: left; color: var(--text-secondary); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0;">
+                            <div class="info-box-wrapper u-border-t u-pt-15 u-mb-15">
+                                <div id="own-data-status" class="info-text-small u-text-left u-secondary u-flex u-items-center u-justify-between u-gap-10" style="margin-top: 0;">
                                     <span>Eigene Daten: <strong id="own-data-status-text">Nicht geladen</strong></span>
                                     <button type="button" id="btn-reload-own-data" class="btn btn-small btn-secondary" title="Eigene Follower/Follows-Daten neu laden" style="padding: 4px 8px;">🔄 Aktualisieren</button>
                                 </div>
@@ -590,14 +581,14 @@
                                     <input type="text" id="follower-search-input" placeholder="Nach Name oder Handle filtern...">
                                 </div>
                                 <div class="filter-options-row">
-                                    <select id="select-relationship-filter" title="Nach Beziehung filtern" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                    <select class="field u-w-full u-pad-md u-pointer" id="select-relationship-filter" title="Nach Beziehung filtern">
                                         <option value="all" selected>Alle Beziehungen</option>
                                         <option value="not-following">Folge ich noch nicht</option>
                                         <option value="following">Folge ich bereits</option>
                                         <option value="mutual">Mutual Followers</option>
                                         <option value="blocked">Blockierte Accounts</option>
                                     </select>
-                                    <select id="select-quality-filter" title="Nach Profil-Qualität filtern" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer; margin-top: 8px;">
+                                    <select class="field u-w-full u-pad-md u-pointer u-mt-8" id="select-quality-filter" title="Nach Profil-Qualität filtern">
                                         <option value="all" selected>Alle Profile</option>
                                         <option value="active">Aktiv (min. 1 Post)</option>
                                         <option value="inactive">Inaktiv (0 Posts)</option>
@@ -619,21 +610,21 @@
                                 </button>
                             </div>
                             
-                            <div id="follow-action-info" class="info-text-small" style="margin-top: 15px;">
+                            <div id="follow-action-info" class="info-text-small u-mt-15">
                                 Markiere die Accounts in der Liste, denen du folgen möchtest, und klicke auf "Markierten Accounts folgen".
                             </div>
 
                             <!-- Export & Import -->
-                            <div class="backup-restore-section" style="margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 15px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.5px;">Export & Import</h4>
-                                <div class="backup-buttons" style="display: flex; gap: 8px;">
-                                    <button id="btn-follower-export-csv" class="btn btn-small btn-secondary" style="flex: 1;" title="Aktuelle Liste als CSV-Datei herunterladen">
+                            <div class="backup-restore-section u-mt-20 u-border-t u-pt-15">
+                                <h4 class="section-label u-mb-10 u-tracking">Export & Import</h4>
+                                <div class="backup-buttons u-flex u-gap-8">
+                                    <button id="btn-follower-export-csv" class="btn btn-small btn-secondary u-flex-1" title="Aktuelle Liste als CSV-Datei herunterladen">
                                         <span>Export CSV</span>
                                     </button>
-                                    <button id="btn-follower-export-json" class="btn btn-small btn-secondary" style="flex: 1;" title="Aktuelle Liste als JSON-Datei herunterladen">
+                                    <button id="btn-follower-export-json" class="btn btn-small btn-secondary u-flex-1" title="Aktuelle Liste als JSON-Datei herunterladen">
                                         <span>Export JSON</span>
                                     </button>
-                                    <button id="btn-follower-import-custom" class="btn btn-small btn-secondary" style="flex: 1;" title="Profile aus eigener Text- oder JSON-Datei importieren">
+                                    <button id="btn-follower-import-custom" class="btn btn-small btn-secondary u-flex-1" title="Profile aus eigener Text- oder JSON-Datei importieren">
                                         <span>Import Liste</span>
                                     </button>
                                     <input type="file" id="input-follower-import-file" accept=".txt,.json,.csv" class="hidden">
@@ -641,11 +632,11 @@
                             </div>
 
                             <!-- List Management -->
-                            <div class="list-tools-section" style="margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 15px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.5px;">Listen-Management</h4>
-                                <div style="display: flex; gap: 8px; flex-direction: column;">
-                                    <input type="text" id="input-new-list-name" placeholder="Name für neue Bluesky-Liste..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.9rem; padding: 8px 12px; transition: var(--transition);">
-                                    <button id="btn-follower-add-to-list" class="btn btn-small btn-secondary" style="width: 100%; font-size: 0.85rem;" title="Markierte Profile in eine neue Bluesky-Benutzerliste eintragen">
+                            <div class="list-tools-section u-mt-20 u-border-t u-pt-15">
+                                <h4 class="section-label u-mb-10 u-tracking">Listen-Management</h4>
+                                <div class="u-stack u-gap-8">
+                                    <input class="field u-fs-90 u-pad-sm" type="text" id="input-new-list-name" placeholder="Name für neue Bluesky-Liste..." style="font-family: var(--font-sans); transition: var(--transition);">
+                                    <button id="btn-follower-add-to-list" class="btn btn-small btn-secondary u-w-full u-fs-85" title="Markierte Profile in eine neue Bluesky-Benutzerliste eintragen">
                                         <span>In neue Bluesky-Liste eintragen</span>
                                     </button>
                                 </div>
@@ -654,7 +645,7 @@
                     </div>
 
                     <!-- Target Follower List Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2 id="follower-list-title">Follower des Ziel-Accounts</h2>
                             <div class="header-actions-group">
@@ -692,23 +683,23 @@
                         <!-- Targets Input Control Card -->
                         <div class="card stats-card fade-in">
                             <h3>Ziel-Accounts & Status</h3>
-                            <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                            <p class="info-text u-fs-90 u-mb-15">
                                 Gib bis zu 3 Handles ein, um deren gemeinsame Follower (Schnittmenge) zu finden.
                             </p>
-                            <form id="overlap-form" style="margin-bottom: 20px;">
-                                <div class="form-group" style="margin-bottom: 12px;">
+                            <form class="u-mb-20" id="overlap-form">
+                                <div class="form-group u-mb-12">
                                     <label for="overlap-target-1">Account 1</label>
                                     <input type="text" id="overlap-target-1" required placeholder="z.B. user1.bsky.social">
                                 </div>
-                                <div class="form-group" style="margin-bottom: 12px;">
+                                <div class="form-group u-mb-12">
                                     <label for="overlap-target-2">Account 2</label>
                                     <input type="text" id="overlap-target-2" required placeholder="z.B. user2.bsky.social">
                                 </div>
-                                <div class="form-group" style="margin-bottom: 15px;">
+                                <div class="form-group u-mb-15">
                                     <label for="overlap-target-3">Account 3 (Optional)</label>
                                     <input type="text" id="overlap-target-3" placeholder="z.B. user3.bsky.social">
                                 </div>
-                                <button type="submit" id="btn-load-overlap" class="btn btn-primary" style="width: 100%;">
+                                <button type="submit" id="btn-load-overlap" class="btn btn-primary u-w-full">
                                     <span>Schnittmenge laden</span>
                                     <span class="spinner hidden"></span>
                                 </button>
@@ -746,8 +737,8 @@
                                     <button id="btn-overlap-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
                                 </div>
                             </div>
-                            <div class="action-buttons-group" style="margin-top: 20px;">
-                                <button id="btn-overlap-follow-selected" class="btn btn-primary btn-large" style="width: 100%;">
+                            <div class="action-buttons-group u-mt-20">
+                                <button id="btn-overlap-follow-selected" class="btn btn-primary btn-large u-w-full">
                                     <span>Ausgewählten Accounts folgen</span>
                                 </button>
                             </div>
@@ -755,7 +746,7 @@
                     </div>
 
                     <!-- Overlapping Followers List Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2>Gemeinsame Follower</h2>
                             <span class="badge" id="overlap-visible-count-badge">0 geladen</span>
@@ -776,16 +767,16 @@
                     <div class="dashboard-grid">
                         <div class="card stats-card fade-in">
                             <h3>Follower-Audit & Status</h3>
-                            <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                            <p class="info-text u-fs-90 u-mb-15">
                                 Prüfe nachvollziehbare Profil- und Aktivitätshinweise. Diese Kriterien beweisen weder Automatisierung noch unerwünschtes Verhalten.
                             </p>
-                            <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                                <input type="checkbox" id="checkbox-ghosts-inactivity" style="width: auto; margin: 0;">
-                                <label for="checkbox-ghosts-inactivity" style="font-size: 0.85rem; cursor: pointer; color: var(--text-secondary);">
+                            <div class="u-mb-12 u-flex u-items-center u-gap-8">
+                                <input class="u-m-0" type="checkbox" id="checkbox-ghosts-inactivity" style="width: auto;">
+                                <label class="u-fs-85 u-pointer u-secondary" for="checkbox-ghosts-inactivity">
                                     Zeitbasierte Inaktivitäts-Prüfung aktivieren (lädt letzten Beitrag)
                                 </label>
                             </div>
-                            <button type="button" id="btn-analyze-ghosts" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                            <button type="button" id="btn-analyze-ghosts" class="btn btn-primary u-w-full u-mb-20">
                                 <span>Follower-Audit starten</span>
                                 <span class="spinner hidden"></span>
                             </button>
@@ -821,7 +812,7 @@
                         <!-- Actions & Help -->
                         <div class="card action-card fade-in">
                             <h3>Soft-Block Aktionen</h3>
-                            <p class="info-text" style="font-size: 0.85rem; margin-bottom: 15px; line-height: 1.4;">
+                            <p class="info-text u-fs-85 u-mb-15" style="line-height: 1.4;">
                                 💡 **Was ist ein Soft-Block?** <br>
                                 Der Account wird blockiert und sofort wieder entblockt. Dadurch werden Folgebeziehungen gelöst. Entfernte Abonnements anderer Konten können nicht wiederhergestellt werden. Prüfe die Konten und die Aktionsvorschau vor der Ausführung.
                             </p>
@@ -835,11 +826,11 @@
                     </div>
 
                     <!-- Ghost Followers List Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2>Auditiertes Follower-Verzeichnis</h2>
-                            <div style="display: flex; gap: 10px; align-items: center;">
-                                <input type="text" id="ghosts-search-input" placeholder="Name, Handle oder Bio filtern..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 6px 12px; margin: 0; width: 220px;">
+                            <div class="u-flex u-gap-10 u-items-center">
+                                <input class="field u-fs-90 u-m-0" type="text" id="ghosts-search-input" placeholder="Name, Handle oder Bio filtern..." style="padding: 6px 12px; width: 220px;">
                                 <span class="badge" id="ghosts-visible-count-badge">0 geladen</span>
                             </div>
                         </div>
@@ -852,8 +843,8 @@
                         </div>
                         <div id="ghosts-list-grid" class="ghost-grid hidden"></div>
                         
-                        <div class="ghosts-action-footer" style="display: flex; justify-content: center; margin-top: 25px; border-top: 1px solid var(--card-border); padding-top: 20px;">
-                            <button id="btn-ghosts-softblock-selected" class="btn btn-danger-action btn-large" style="max-width: 400px; width: 100%;">
+                        <div class="ghosts-action-footer u-flex u-justify-center u-mt-25 u-border-t u-pt-20">
+                            <button id="btn-ghosts-softblock-selected" class="btn btn-danger-action btn-large u-maxw-400 u-w-full">
                                 <span>Ausgewählte per Soft-Block entfernen</span>
                             </button>
                         </div>
@@ -865,18 +856,18 @@
                     <div class="dashboard-grid">
                         <div class="card stats-card fade-in">
                             <h3>Beiträge & Antworten</h3>
-                            <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                            <p class="info-text u-fs-90 u-mb-15">
                                 Wähle einen deiner letzten Beiträge, um Antworten nach Spam-Bots zu analysieren oder neue Kontakte zu knüpfen.
                             </p>
                             
-                            <div class="form-group" style="margin-bottom: 15px;">
+                            <div class="form-group u-mb-15">
                                 <label for="select-user-posts">Deine letzten Beiträge</label>
-                                <select id="select-user-posts" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                <select class="field u-w-full u-pad-md u-pointer" id="select-user-posts">
                                     <option value="" disabled selected>Beiträge werden geladen...</option>
                                 </select>
                             </div>
                             
-                            <button type="button" id="btn-load-replies" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                            <button type="button" id="btn-load-replies" class="btn btn-primary u-w-full u-mb-20">
                                 <span>Antworten analysieren</span>
                                 <span class="spinner hidden"></span>
                             </button>
@@ -902,18 +893,18 @@
                             <h3>Massen-Aktionen</h3>
                             <div class="filter-actions">
                                 <div class="filter-row">
-                                    <select id="select-interaction-filter" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                    <select class="field u-w-full u-pad-md u-pointer" id="select-interaction-filter">
                                         <option value="all" selected>Alle Antworten</option>
                                         <option value="spam">Nur Spam-Verdacht</option>
                                         <option value="non-follow">Nur Accounts, denen ich nicht folge</option>
                                     </select>
                                 </div>
-                                <div class="selection-buttons" style="margin-top: 10px;">
+                                <div class="selection-buttons u-mt-10">
                                     <button id="btn-interact-select-all" class="btn btn-small btn-secondary">Alle</button>
                                     <button id="btn-interact-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
                                 </div>
                             </div>
-                            <div class="action-buttons-group" style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                            <div class="action-buttons-group u-stack u-mt-15 u-gap-8">
                                 <button id="btn-interact-block-selected" class="btn btn-danger-action btn-large">
                                     <span>Ausgewählte blockieren</span>
                                 </button>
@@ -925,7 +916,7 @@
                     </div>
 
                     <!-- Interactions List Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2>Antworten & Interaktionen</h2>
                             <span class="badge" id="interact-visible-count-badge">0 geladen</span>
@@ -946,18 +937,18 @@
                     <div class="dashboard-grid">
                         <div class="card stats-card fade-in">
                             <h3>Listen & Feeds verwalten</h3>
-                            <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                            <p class="info-text u-fs-90 u-mb-15">
                                 Verwalte deine Bluesky-Listen. Du kannst sie klonen oder zwei Listen zusammenführen.
                             </p>
                             
-                            <div class="form-group" style="margin-bottom: 15px;">
+                            <div class="form-group u-mb-15">
                                 <label for="select-user-lists-primary">Primäre Liste (Quelle / Basis)</label>
-                                <select id="select-user-lists-primary" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                <select class="field u-w-full u-pad-md u-pointer" id="select-user-lists-primary">
                                     <option value="" disabled selected>Listen werden geladen...</option>
                                 </select>
                             </div>
 
-                            <button type="button" id="btn-load-list-members" class="btn btn-primary" style="width: 100%; margin-bottom: 15px;">
+                            <button type="button" id="btn-load-list-members" class="btn btn-primary u-w-full u-mb-15">
                                 <span>Mitglieder anzeigen</span>
                             </button>
                             
@@ -977,53 +968,53 @@
                         <div class="card action-card fade-in">
                             <h3>Aktionen & Operationen</h3>
                             
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">Klonen</h4>
-                            <div style="display: flex; gap: 8px; flex-direction: column; margin-bottom: 20px;">
-                                <input type="text" id="input-clone-list-name" placeholder="Name für die geklonte Liste..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 8px 12px;">
-                                <button id="btn-lists-clone" class="btn btn-small btn-secondary" style="width: 100%;">
+                            <h4 class="section-label u-mb-10">Klonen</h4>
+                            <div class="u-stack u-gap-8 u-mb-20">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-clone-list-name" placeholder="Name für die geklonte Liste...">
+                                <button id="btn-lists-clone" class="btn btn-small btn-secondary u-w-full">
                                     <span>Aktuelle Liste klonen</span>
                                 </button>
                             </div>
 
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">Zusammenführen (Merge)</h4>
-                            <div style="display: flex; gap: 8px; flex-direction: column;">
-                                <div class="form-group" style="margin-bottom: 10px;">
-                                    <label for="select-user-lists-secondary" style="font-size: 0.8rem;">Mit dieser Liste zusammenführen</label>
-                                    <select id="select-user-lists-secondary" style="width: 100%; padding: 8px 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                            <h4 class="section-label u-mb-10">Zusammenführen (Merge)</h4>
+                            <div class="u-stack u-gap-8">
+                                <div class="form-group u-mb-10">
+                                    <label class="u-fs-80" for="select-user-lists-secondary">Mit dieser Liste zusammenführen</label>
+                                    <select class="field u-w-full u-pad-sm u-pointer" id="select-user-lists-secondary">
                                         <option value="" disabled selected>Wähle zweite Liste...</option>
                                     </select>
                                 </div>
-                                <input type="text" id="input-merge-list-name" placeholder="Name für neue merged Liste..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 8px 12px;">
-                                <button id="btn-lists-merge" class="btn btn-small btn-secondary" style="width: 100%;">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-merge-list-name" placeholder="Name für neue merged Liste...">
+                                <button id="btn-lists-merge" class="btn btn-small btn-secondary u-w-full">
                                     <span>Beide Listen zusammenführen</span>
                                 </button>
                             </div>
 
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-top: 20px; margin-bottom: 10px;">Starter Pack erstellen</h4>
-                            <div style="display: flex; gap: 8px; flex-direction: column;">
-                                <input type="text" id="input-starterpack-name" placeholder="Name des Starter Packs..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 8px 12px;">
-                                <input type="text" id="input-starterpack-desc" placeholder="Beschreibung (optional)..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 8px 12px;">
-                                <button id="btn-lists-create-starterpack" class="btn btn-small btn-secondary" style="width: 100%;">
+                            <h4 class="section-label u-mt-20 u-mb-10">Starter Pack erstellen</h4>
+                            <div class="u-stack u-gap-8">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-starterpack-name" placeholder="Name des Starter Packs...">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-starterpack-desc" placeholder="Beschreibung (optional)...">
+                                <button id="btn-lists-create-starterpack" class="btn btn-small btn-secondary u-w-full">
                                     <span>Starter Pack aus aktueller Liste erstellen</span>
                                 </button>
                             </div>
 
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-top: 20px; margin-bottom: 10px; letter-spacing: 0.5px;">Backup & Wiederherstellung</h4>
-                            <div class="backup-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <button id="btn-lists-export-json" class="btn btn-small btn-secondary" style="flex: 1; min-width: 90px;" title="Aktuelle Liste als JSON-Backup herunterladen">
-                                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Backup & Wiederherstellung</h4>
+                            <div class="backup-buttons u-flex u-gap-8 u-wrap">
+                                <button id="btn-lists-export-json" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Aktuelle Liste als JSON-Backup herunterladen">
+                                    <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                     </svg>
                                     <span>Export JSON</span>
                                 </button>
-                                <button id="btn-lists-export-csv" class="btn btn-small btn-secondary" style="flex: 1; min-width: 90px;" title="Aktuelle Liste als CSV-Backup herunterladen">
-                                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                                <button id="btn-lists-export-csv" class="btn btn-small btn-secondary u-flex-1 u-minw-90" title="Aktuelle Liste als CSV-Backup herunterladen">
+                                    <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                     </svg>
                                     <span>Export CSV</span>
                                 </button>
-                                <button id="btn-lists-import-backup" class="btn btn-small btn-secondary" style="flex: 1; min-width: 110px;" title="Liste aus Backup (JSON, CSV, TXT) auf diesem Account erstellen">
-                                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: middle;">
+                                <button id="btn-lists-import-backup" class="btn btn-small btn-secondary u-flex-1 u-minw-110" title="Liste aus Backup (JSON, CSV, TXT) auf diesem Account erstellen">
+                                    <svg class="icon-inline" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                                     </svg>
                                     <span>Import Backup</span>
@@ -1031,76 +1022,76 @@
                                 <input type="file" id="input-lists-import-file" accept=".json,.csv,.txt" class="hidden">
                             </div>
 
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-top: 20px; margin-bottom: 10px; letter-spacing: 0.5px;">Listen-Vergleich (Diff)</h4>
-                            <div style="display: flex; gap: 8px; flex-direction: column;">
-                                <div class="form-group" style="margin-bottom: 10px;">
-                                    <label for="select-user-lists-compare" style="font-size: 0.8rem;">Vergleiche primäre Liste mit:</label>
-                                    <select id="select-user-lists-compare" style="width: 100%; padding: 8px 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Listen-Vergleich (Diff)</h4>
+                            <div class="u-stack u-gap-8">
+                                <div class="form-group u-mb-10">
+                                    <label class="u-fs-80" for="select-user-lists-compare">Vergleiche primäre Liste mit:</label>
+                                    <select class="field u-w-full u-pad-sm u-pointer" id="select-user-lists-compare">
                                         <option value="" disabled selected>Wähle Vergleichsliste...</option>
                                     </select>
                                 </div>
-                                <button id="btn-lists-compare" class="btn btn-small btn-secondary" style="width: 100%;">
+                                <button id="btn-lists-compare" class="btn btn-small btn-secondary u-w-full">
                                     <span>Unterschiede anzeigen (Diff)</span>
                                 </button>
                             </div>
 
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-top: 20px; margin-bottom: 10px; letter-spacing: 0.5px;">Externer URL-Import</h4>
-                            <div style="display: flex; gap: 8px; flex-direction: column;">
-                                <input type="text" id="input-lists-import-url" placeholder="GitHub Gist / Rohdaten-URL..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 8px 12px;">
-                                <button id="btn-lists-import-url" class="btn btn-small btn-secondary" style="width: 100%;">
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Externer URL-Import</h4>
+                            <div class="u-stack u-gap-8">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-lists-import-url" placeholder="GitHub Gist / Rohdaten-URL...">
+                                <button id="btn-lists-import-url" class="btn btn-small btn-secondary u-w-full">
                                     <span>Von URL laden</span>
                                 </button>
                             </div>
 
-                            <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-top: 20px; margin-bottom: 10px; letter-spacing: 0.5px;">Abo-Verwaltung (Subscriptions)</h4>
-                            <div style="display: flex; gap: 8px; flex-direction: column;">
-                                <input type="text" id="input-lists-sub-uri" placeholder="Listen-URI (at://...) oder Web-Link..." style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 8px 12px;">
-                                <div style="display: flex; gap: 6px;">
-                                    <button id="btn-lists-sub-mute" class="btn btn-small btn-secondary" style="flex: 1;" title="Als Stummschaltungsliste abonnieren">Muten</button>
-                                    <button id="btn-lists-sub-block" class="btn btn-small btn-secondary" style="flex: 1;" title="Als Blockierliste abonnieren">Blocken</button>
-                                    <button id="btn-lists-unsub" class="btn btn-small btn-secondary" style="flex: 1;" title="Abonnement dieser Liste aufheben">Deabonnieren</button>
+                            <h4 class="section-label u-mt-20 u-mb-10 u-tracking">Abo-Verwaltung (Subscriptions)</h4>
+                            <div class="u-stack u-gap-8">
+                                <input class="field u-fs-90 u-pad-sm" type="text" id="input-lists-sub-uri" placeholder="Listen-URI (at://...) oder Web-Link...">
+                                <div class="u-flex" style="gap: 6px;">
+                                    <button id="btn-lists-sub-mute" class="btn btn-small btn-secondary u-flex-1" title="Als Stummschaltungsliste abonnieren">Muten</button>
+                                    <button id="btn-lists-sub-block" class="btn btn-small btn-secondary u-flex-1" title="Als Blockierliste abonnieren">Blocken</button>
+                                    <button id="btn-lists-unsub" class="btn btn-small btn-secondary u-flex-1" title="Abonnement dieser Liste aufheben">Deabonnieren</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- List Members Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2 id="list-members-title">Mitglieder der Liste</h2>
                             <span class="badge" id="lists-visible-count-badge">0 geladen</span>
                         </div>
 
                         <!-- Selection & Batch Operations -->
-                        <div id="lists-batch-controls" class="filter-actions hidden" style="margin-top: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--card-border); padding-bottom: 15px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%;">
+                        <div id="lists-batch-controls" class="filter-actions hidden u-mt-15 u-mb-15 u-border-b u-pb-15">
+                            <div class="u-flex u-justify-between u-items-center u-wrap u-gap-10 u-w-full">
                                 <div class="selection-buttons">
                                     <button id="btn-lists-select-all" class="btn btn-small btn-secondary" title="Alle angezeigten Mitglieder markieren">Alle</button>
                                     <button id="btn-lists-deselect-all" class="btn btn-small btn-secondary" title="Auswahl aufheben">Aufheben</button>
                                 </div>
-                                <div id="lists-protection-warning" class="info-text-small hidden" style="color: #a3e635; margin: 0; display: flex; align-items: center; gap: 4px;">
+                                <div id="lists-protection-warning" class="info-text-small hidden u-m-0 u-flex u-items-center u-gap-4" style="color: #a3e635;">
                                     <span>🔒 Einige Mitglieder sind geschützt (Mutuals/Whitelist)</span>
                                 </div>
                             </div>
-                            <div class="action-buttons-group" style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; width: 100%;">
-                                <button id="btn-lists-batch-block" class="btn btn-small btn-danger-action" style="flex: 1; min-width: 150px;">
+                            <div class="action-buttons-group u-mt-12 u-flex u-gap-8 u-wrap u-w-full">
+                                <button id="btn-lists-batch-block" class="btn btn-small btn-danger-action u-flex-1 u-minw-150">
                                     <span>🚫 Markierte blockieren</span>
                                 </button>
-                                <button id="btn-lists-batch-mute" class="btn btn-small btn-warning" style="flex: 1; min-width: 150px; background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
+                                <button id="btn-lists-batch-mute" class="btn btn-small btn-warning u-flex-1 u-minw-150" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
                                     <span>🔇 Markierte stummschalten</span>
                                 </button>
-                                <button id="btn-lists-batch-unfollow" class="btn btn-small btn-secondary" style="flex: 1; min-width: 150px;">
+                                <button id="btn-lists-batch-unfollow" class="btn btn-small btn-secondary u-flex-1 u-minw-150">
                                     <span>🧹 Markierten entfolgen</span>
                                 </button>
                             </div>
                             
                             <!-- Mass Action Progress Bar -->
-                            <div class="progress-container hidden" id="lists-progress-container" style="margin-top: 15px; width: 100%;">
+                            <div class="progress-container hidden u-mt-15 u-w-full" id="lists-progress-container">
                                 <div class="progress-bar-wrapper">
                                     <div class="progress-bar" id="lists-progress-bar" style="width: 0%;"></div>
                                 </div>
                                 <div class="progress-text" id="lists-progress-text">Aktion wird ausgeführt...</div>
-                                <div class="execution-controls" id="lists-execution-controls" style="margin-top: 8px; display: flex; gap: 8px; justify-content: center;">
+                                <div class="execution-controls u-mt-8 u-flex u-gap-8 u-justify-center" id="lists-execution-controls">
                                     <button id="btn-lists-pause" class="btn btn-small btn-warning">Pause</button>
                                     <button id="btn-lists-resume" class="btn btn-small btn-primary hidden">Fortsetzen</button>
                                     <button id="btn-lists-cancel" class="btn btn-small btn-danger">Abbrechen</button>
@@ -1124,17 +1115,17 @@
                         <!-- Feed Selection & Analysis Control Card -->
                         <div class="card stats-card fade-in">
                             <h3>Timeline-Optionen</h3>
-                            <p class="info-text" style="font-size: 0.9rem; margin-bottom: 15px;">
+                            <p class="info-text u-fs-90 u-mb-15">
                                 Analysiere deinen Home-Feed oder eigene Beiträge, um Accounts zu finden, die deine Timeline mit Reposts oder Zitaten überfluten.
                             </p>
-                            <div class="form-group" style="margin-bottom: 15px;">
+                            <div class="form-group u-mb-15">
                                 <label for="select-feed-source">Feed-Quelle</label>
-                                <select id="select-feed-source" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                <select class="field u-w-full u-pad-md u-pointer" id="select-feed-source">
                                     <option value="timeline" selected>Home-Timeline (Neueste Posts)</option>
                                     <option value="author">Eigene Beiträge (Interaktions-Check)</option>
                                 </select>
                             </div>
-                            <button type="button" id="btn-analyze-feed" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                            <button type="button" id="btn-analyze-feed" class="btn btn-primary u-w-full u-mb-20">
                                 <span>Feed analysieren</span>
                                 <span class="spinner hidden"></span>
                             </button>
@@ -1160,13 +1151,13 @@
                             <h3>Aktionen & Filter</h3>
                             <div class="filter-actions">
                                 <div class="filter-options-row">
-                                    <select id="select-timeline-filter" title="Nach Aktivitäts-Typ filtern" style="width: 100%; padding: 12px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                                    <select class="field u-w-full u-pad-md u-pointer" id="select-timeline-filter" title="Nach Aktivitäts-Typ filtern">
                                         <option value="all" selected>Alle Accounts anzeigen</option>
                                         <option value="heavy-reposts">Mehr als 50% Reposts</option>
                                         <option value="quotes">Accounts mit Zitaten (Quotes)</option>
                                     </select>
                                 </div>
-                                <div class="selection-buttons" style="margin-top: 10px;">
+                                <div class="selection-buttons u-mt-10">
                                     <button id="btn-timeline-select-all" class="btn btn-small btn-secondary">Alle</button>
                                     <button id="btn-timeline-deselect-all" class="btn btn-small btn-secondary">Aufheben</button>
                                 </div>
@@ -1175,7 +1166,7 @@
                     </div>
 
                     <!-- Timeline Actors Card -->
-                    <div class="card list-card fade-in" style="margin-top: 25px;">
+                    <div class="card list-card fade-in u-mt-25">
                         <div class="card-header-flex">
                             <h2>Timeline-Aktivität nach Benutzer</h2>
                             <span class="badge" id="timeline-visible-count-badge">0 geladen</span>
@@ -1189,8 +1180,8 @@
                         </div>
                         <div id="timeline-list-grid" class="tl-grid hidden"></div>
                         
-                        <div class="timeline-action-footer" style="display: flex; justify-content: center; margin-top: 25px; border-top: 1px solid var(--card-border); padding-top: 20px;">
-                            <button id="btn-timeline-mute-selected" class="btn btn-primary btn-large" style="max-width: 400px; width: 100%;">
+                        <div class="timeline-action-footer u-flex u-justify-center u-mt-25 u-border-t u-pt-20">
+                            <button id="btn-timeline-mute-selected" class="btn btn-primary btn-large u-maxw-400 u-w-full">
                                 <span>Ausgewählte stummschalten (Mute)</span>
                             </button>
                         </div>
@@ -1201,41 +1192,41 @@
                 <div id="tab-history" class="tab-content hidden fade-in">
                     <div class="history-layout">
                         <!-- Left Column: Smart Whitelist -->
-                        <div class="card fade-in" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="card fade-in u-stack u-gap-15">
                             <h3>🛡️ Whitelist-Manager</h3>
-                            <p class="info-text" style="font-size: 0.9rem;">
+                            <p class="info-text u-fs-90">
                                 Die Whitelist schützt Accounts davor, durch automatisierte Massen-Aktionen (z.B. Massen-Entblockung, Soft-Blocks) verändert zu werden.
                             </p>
                             
-                            <div style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); padding: 15px; border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 10px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0;">Smart Whitelist Generator</h4>
-                                <p class="info-text" style="font-size: 0.8rem; margin-bottom: 5px;">
+                            <div class="u-stack u-p-15 u-gap-10" style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); border-radius: var(--radius-sm);">
+                                <h4 class="section-label u-mb-0">Smart Whitelist Generator</h4>
+                                <p class="info-text u-fs-80 u-mb-5">
                                     Analysiert deine Interaktionen (Erwähnungen, Antworten), um aktive Kontakte automatisch zu schützen.
                                 </p>
-                                <button type="button" id="btn-generate-smart-whitelist" class="btn btn-primary" style="width: 100%;">
+                                <button type="button" id="btn-generate-smart-whitelist" class="btn btn-primary u-w-full">
                                     <span>Smart Whitelist generieren</span>
                                     <span class="spinner hidden"></span>
                                 </button>
                             </div>
 
-                            <form id="add-whitelist-form" style="display: flex; gap: 8px;">
-                                <input type="text" id="input-whitelist-actor" required placeholder="Handle oder DID eintragen..." style="flex: 1; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; padding: 10px 14px;">
+                            <form class="u-flex u-gap-8" id="add-whitelist-form">
+                                <input class="field u-flex-1 u-fs-90 u-pad-10-14" type="text" id="input-whitelist-actor" required placeholder="Handle oder DID eintragen...">
                                 <button type="submit" class="btn btn-secondary" style="padding: 10px 16px;">Hinzufügen</button>
                             </form>
 
-                            <div style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); padding: 15px; border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 10px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0;">Backup &amp; Export</h4>
-                                <div style="display: flex; gap: 8px;">
-                                    <button type="button" id="btn-export-whitelist-json" class="btn btn-small btn-secondary" style="flex: 1; font-size: 0.8rem;">Export JSON</button>
-                                    <button type="button" id="btn-export-whitelist-csv" class="btn btn-small btn-secondary" style="flex: 1; font-size: 0.8rem;">Export CSV</button>
+                            <div class="u-stack u-p-15 u-gap-10" style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--card-border); border-radius: var(--radius-sm);">
+                                <h4 class="section-label u-mb-0">Backup &amp; Export</h4>
+                                <div class="u-flex u-gap-8">
+                                    <button type="button" id="btn-export-whitelist-json" class="btn btn-small btn-secondary u-flex-1 u-fs-80">Export JSON</button>
+                                    <button type="button" id="btn-export-whitelist-csv" class="btn btn-small btn-secondary u-flex-1 u-fs-80">Export CSV</button>
                                 </div>
-                                <button type="button" id="btn-import-whitelist" class="btn btn-small btn-secondary" style="width: 100%; font-size: 0.8rem;">Importieren (JSON / CSV)</button>
+                                <button type="button" id="btn-import-whitelist" class="btn btn-small btn-secondary u-w-full u-fs-80">Importieren (JSON / CSV)</button>
                                 <input type="file" id="input-whitelist-import" class="hidden" accept=".json,.csv">
                             </div>
 
-                            <div class="whitelist-list-container" style="margin-top: 10px;">
-                                <h4 style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;">Geschützte Profile</h4>
-                                <div id="whitelist-empty-state" class="info-text-small" style="color: var(--text-muted); text-align: center; padding: 20px 0;">Keine Profile auf der Whitelist.</div>
+                            <div class="whitelist-list-container u-mt-10">
+                                <h4 class="section-label u-mb-10">Geschützte Profile</h4>
+                                <div id="whitelist-empty-state" class="info-text-small u-muted u-text-center" style="padding: 20px 0;">Keine Profile auf der Whitelist.</div>
                                 <div id="whitelist-items-list" class="whitelist-list hidden">
                                     <!-- Dynamic Whitelist entries -->
                                 </div>
@@ -1243,14 +1234,14 @@
                         </div>
 
                         <!-- Right Column: Action History & Undo -->
-                        <div class="card fade-in" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="card fade-in u-stack u-gap-15">
                             <h3>📜 Massen-Aktions-Verlauf & Rollback</h3>
-                            <p class="info-text" style="font-size: 0.9rem;">
+                            <p class="info-text u-fs-90">
                                 Hier siehst du deine letzten Massen-Aktionen (z.B. Massen-Entblockungen, Soft-Blocks oder Massen-Folgen). Du kannst Aktionen rückgängig machen (Rollback).
                             </p>
                             
-                            <div class="history-list-container" style="margin-top: 5px;">
-                                <div id="history-empty-state" class="info-text-small" style="color: var(--text-muted); text-align: center; padding: 40px 0;">Noch keine Aktionen in dieser Sitzung durchgeführt.</div>
+                            <div class="history-list-container u-mt-5">
+                                <div id="history-empty-state" class="info-text-small u-muted u-text-center" style="padding: 40px 0;">Noch keine Aktionen in dieser Sitzung durchgeführt.</div>
                                 <div id="undo-history-list" class="undo-history-list hidden">
                                     <!-- Dynamic Action History entries -->
                                 </div>
@@ -1286,18 +1277,18 @@
             
             <div class="modal-options">
                 <label class="modal-option-label">
-                    <input type="radio" name="import-mode" id="import-mode-new" value="new" checked style="cursor: pointer;">
+                    <input class="u-pointer" type="radio" name="import-mode" id="import-mode-new" value="new" checked>
                     <div class="option-details">
                         <span class="option-title">Als neue Liste erstellen</span>
                         <span class="option-desc">Erstellt eine neue Liste mit einem Wunschnamen auf deinem Profil.</span>
                     </div>
                 </label>
-                <div id="import-new-name-container" class="form-group" style="margin-left: 28px; margin-top: 5px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px;">
-                    <input type="text" id="import-new-list-name" placeholder="Name der neuen Liste..." style="width: 100%; padding: 8px 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary);">
+                <div id="import-new-name-container" class="form-group u-stack u-ml-28 u-mt-5 u-mb-15 u-gap-8">
+                    <input class="field u-w-full u-pad-sm" type="text" id="import-new-list-name" placeholder="Name der neuen Liste...">
                     
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <label for="import-new-list-purpose" style="font-size: 0.8rem; color: var(--text-muted);">Listen-Typ (Zweck)</label>
-                        <select id="import-new-list-purpose" style="width: 100%; padding: 8px 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                    <div class="u-stack u-gap-4">
+                        <label class="u-fs-80 u-muted" for="import-new-list-purpose">Listen-Typ (Zweck)</label>
+                        <select class="field u-w-full u-pad-sm u-pointer" id="import-new-list-purpose">
                             <option value="app.bsky.graph.defs#modlist" selected>Moderationsliste (Blockliste / Stummschaltungsliste)</option>
                             <option value="app.bsky.graph.defs#curatelist">Kurationsliste (Starter Pack / Benutzerliste)</option>
                         </select>
@@ -1305,14 +1296,14 @@
                 </div>
 
                 <label class="modal-option-label">
-                    <input type="radio" name="import-mode" id="import-mode-merge" value="merge" style="cursor: pointer;">
+                    <input class="u-pointer" type="radio" name="import-mode" id="import-mode-merge" value="merge">
                     <div class="option-details">
                         <span class="option-title">In bestehende Liste einfügen (Merge)</span>
                         <span class="option-desc">Fügt die Konten einer deiner vorhandenen Listen hinzu (Duplikate werden ignoriert).</span>
                     </div>
                 </label>
-                <div id="import-existing-container" class="form-group hidden" style="margin-left: 28px; margin-top: 5px; margin-bottom: 15px;">
-                    <select id="import-existing-list-select" style="width: 100%; padding: 8px 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer;">
+                <div id="import-existing-container" class="form-group hidden u-ml-28 u-mt-5 u-mb-15">
+                    <select class="field u-w-full u-pad-sm u-pointer" id="import-existing-list-select">
                         <!-- Populated dynamically -->
                     </select>
                 </div>
@@ -1325,20 +1316,6 @@
         </div>
     </div>
 
-    <script src="html-safe.js"></script>
-    <script src="session-core.js"></script>
-    <script src="safety-core.js"></script>
-    <script src="ghost-analysis.js"></script>
-    <script src="list-monitor-core.js"></script>
-    <script src="timed-mute-core.js"></script>
-    <script src="a11y-core.js"></script>
-    <script src="test-lab-core.js"></script>
-    <script src="app.js"></script>
-    <script src="ghost-ui.js"></script>
-    <script src="safety-ui.js"></script>
-    <script src="timed-mute-ui.js"></script>
-    <script src="list-monitor-ui.js"></script>
-    <script src="a11y-ui.js"></script>
-    <script src="test-lab.js"></script>
+    <script type="module" src="/src/app/main.js"></script>
 </body>
 </html>

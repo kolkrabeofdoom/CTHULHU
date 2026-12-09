@@ -16,7 +16,9 @@ function storedLanguage() {
     try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; }
 }
 
-export const language = pickLanguage(storedLanguage(), typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : []);
+// Außerhalb des Browsers (Tests in Node) gilt immer Deutsch.
+const inBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefined';
+export const language = inBrowser ? pickLanguage(storedLanguage(), navigator.languages || [navigator.language]) : 'de';
 export const t = createTranslator({ de, en, nds }, language);
 export { LANGUAGES };
 

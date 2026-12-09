@@ -1,4 +1,5 @@
 import { A11yCore } from './a11y-core.js';
+import { t } from '../../shared/i18n.js';
 
 export const accessibilityUI = (() => {
     const STORAGE_KEY = 'cthulhu_accessibility_v1';
@@ -31,11 +32,11 @@ export const accessibilityUI = (() => {
     }
 
     const section = make('section', null, 'a11y-settings');
-    section.setAttribute('aria-label', 'Ansicht und Barrierefreiheit');
+    section.setAttribute('aria-label', t('a11y.ansicht_und_barrierefreiheit'));
     const details = make('details');
     details.id = 'a11y-settings-panel';
-    details.append(make('summary', 'Ansicht & Barrierefreiheit'));
-    const intro = make('p', 'Passe Bewegung, Kontrast, Textgröße und die Dichte langer Kontolisten an. Die Auswahl bleibt nur in diesem Browser gespeichert.');
+    details.append(make('summary', t('a11y.ansicht_barrierefreiheit')));
+    const intro = make('p', t('a11y.passe_bewegung_kontrast_textgroesse_und'));
     const controls = make('div', null, 'a11y-controls');
     const status = make('p', '', 'a11y-status');
     status.setAttribute('role', 'status');
@@ -50,9 +51,9 @@ export const accessibilityUI = (() => {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
             hasSavedPreferences = true;
             apply();
-            status.textContent = 'Ansicht gespeichert.';
+            status.textContent = t('a11y.ansicht_gespeichert');
         } catch (error) {
-            status.textContent = 'Ansicht konnte nicht gespeichert werden: ' + error.message;
+            status.textContent = t('a11y.ansicht_konnte_nicht_gespeichert_werden', { error: error.message });
         }
     }
 
@@ -68,15 +69,15 @@ export const accessibilityUI = (() => {
         controls.append(row);
     }
 
-    checkbox('calm', 'Ruhige Ansicht', 'Reduziert Dekoration, Leuchteffekte und visuelle Unruhe.');
-    checkbox('highContrast', 'Hoher Kontrast', 'Verstärkt Text, Flächen, Rahmen und Fokusmarkierungen.');
-    checkbox('reduceMotion', 'Bewegung reduzieren', 'Schaltet Animationen und weiche Übergänge ab.');
-    checkbox('compact', 'Kompakte Kontolisten', 'Zeigt große Kartenverzeichnisse platzsparend als Zeilen.');
+    checkbox('calm', t('a11y.ruhige_ansicht'), t('a11y.reduziert_dekoration_leuchteffekte_und_v'));
+    checkbox('highContrast', t('a11y.hoher_kontrast'), t('a11y.verstaerkt_text_flaechen_rahmen_und'));
+    checkbox('reduceMotion', t('a11y.bewegung_reduzieren'), t('a11y.schaltet_animationen_und_weiche_uebergae'));
+    checkbox('compact', t('a11y.kompakte_kontolisten'), t('a11y.zeigt_grosse_kartenverzeichnisse_platzsp'));
 
     const scaleLabel = make('label', null, 'a11y-scale');
-    scaleLabel.append(make('span', 'Textgröße'));
+    scaleLabel.append(make('span', t('a11y.textgroesse')));
     const scale = make('select');
-    scale.setAttribute('aria-label', 'Textgröße');
+    scale.setAttribute('aria-label', t('a11y.textgroesse'));
     for (const value of A11yCore.TEXT_SCALES) {
         const option = make('option', value + ' %');
         option.value = String(value);
@@ -91,7 +92,7 @@ export const accessibilityUI = (() => {
         const tablist = document.querySelector('.workspace-tabs');
         if (!tablist) return;
         tablist.setAttribute('role', 'tablist');
-        tablist.setAttribute('aria-label', 'Arbeitsbereiche');
+        tablist.setAttribute('aria-label', t('a11y.arbeitsbereiche'));
         const tabs = [...tablist.querySelectorAll('.tab-btn[data-tab]')];
         for (const tab of tabs) {
             const active = tab.classList.contains('active');
@@ -125,7 +126,7 @@ export const accessibilityUI = (() => {
     function enhanceDynamicContent(root = document) {
         for (const grid of root.querySelectorAll?.('.block-grid, .ghost-grid') || []) {
             grid.setAttribute('role', 'list');
-            if (!grid.getAttribute('aria-label')) grid.setAttribute('aria-label', 'Konten');
+            if (!grid.getAttribute('aria-label')) grid.setAttribute('aria-label', t('a11y.konten'));
             for (const child of grid.children) child.setAttribute('role', 'listitem');
         }
         for (const node of root.querySelectorAll?.('.progress-text, [id$="-progress-text"]') || []) {

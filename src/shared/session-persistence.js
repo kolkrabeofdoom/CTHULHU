@@ -2,6 +2,7 @@
 import { log } from './log.js';
 import { secureSession } from './platform.js';
 import { state } from './state.js';
+import { t } from './i18n.js';
 
 export async function persistRememberedSession() {
     const session = state.session;
@@ -9,7 +10,7 @@ export async function persistRememberedSession() {
     try {
         await secureSession.save(session);
     } catch (error) {
-        log(`Sitzung konnte nicht im Tresor des Betriebssystems gespeichert werden: ${error}`, 'warning');
+        log(t('session.sitzung_konnte_nicht_im_tresor', { error }), 'warning');
     }
 }
 
@@ -18,6 +19,6 @@ export async function forgetRememberedSession() {
     try {
         await secureSession.clear();
     } catch (error) {
-        log(`Gespeicherte Sitzung konnte nicht entfernt werden: ${error}`, 'warning');
+        log(t('session.gespeicherte_sitzung_konnte_nicht_entfer', { error }), 'warning');
     }
 }

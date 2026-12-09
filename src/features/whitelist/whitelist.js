@@ -1,5 +1,5 @@
 // Whitelist und Smart-Whitelist.
-import { renderBlocklist, updateStats } from '../blocklist/blocklist.js';
+import { renderBlocklist, updateStats } from '../blocklist/blocklist-view.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
@@ -7,6 +7,7 @@ import { resolveHandleOrDid } from '../../shared/identity.js';
 import { log } from '../../shared/log.js';
 import { state } from '../../shared/state.js';
 import { saveWhitelist } from '../../shared/whitelist-store.js';
+import { t } from '../../shared/i18n.js';
 
 // --- 2. WHITELIST LOGIC ---
 export function initWhitelistTab() {
@@ -28,7 +29,7 @@ export function initWhitelistTab() {
 }
 function exportWhitelistJson() {
     if (state.whitelist.size === 0) {
-        alert('Deine Whitelist ist aktuell leer.');
+        alert(t('whitelist.deine_whitelist_ist_aktuell_leer'));
         return;
     }
     const dataToExport = Array.from(state.whitelist);
@@ -42,11 +43,11 @@ function exportWhitelistJson() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    log(`Whitelist mit ${dataToExport.length} Konten erfolgreich als JSON exportiert.`, 'success');
+    log(t('whitelist.whitelist_mit_konten_erfolgreich_als', { count: dataToExport.length }), 'success');
 }
 function exportWhitelistCsv() {
     if (state.whitelist.size === 0) {
-        alert('Deine Whitelist ist aktuell leer.');
+        alert(t('whitelist.deine_whitelist_ist_aktuell_leer'));
         return;
     }
     const csvContent = 'did\n' + Array.from(state.whitelist).join('\n');
@@ -60,7 +61,7 @@ function exportWhitelistCsv() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    log(`Whitelist mit ${state.whitelist.size} Konten erfolgreich als CSV exportiert.`, 'success');
+    log(t('whitelist.whitelist_mit_konten_erfolgreich_als_2', { size: state.whitelist.size }), 'success');
 }
 function importWhitelistFile(e) {
     const file = e.target.files[0];
@@ -77,7 +78,7 @@ function importWhitelistFile(e) {
                 if (Array.isArray(parsed)) {
                     importedDids = parsed.filter(item => typeof item === 'string' && item.startsWith('did:'));
                 } else {
-                    throw new Error('Ungültiges Format: Das JSON muss ein Array von DIDs sein.');
+                    throw new Error(t('whitelist.ungueltiges_format_das_json_muss'));
                 }
             } else if (file.name.endsWith('.csv')) {
                 const lines = content.split('\n');
@@ -87,7 +88,7 @@ function importWhitelistFile(e) {
             }
             
             if (importedDids.length === 0) {
-                alert('Keine gültigen DIDs im importierten Backup gefunden.');
+                alert(t('whitelist.keine_gueltigen_dids_im_importierten'));
                 return;
             }
             
@@ -103,14 +104,14 @@ function importWhitelistFile(e) {
                 saveWhitelist();
                 renderWhitelist();
                 renderBlocklist();
-                log(`${addedCount} neue Konten erfolgreich in die Whitelist importiert. Whitelist enthält nun ${state.whitelist.size} Konten.`, 'success');
-                alert(`${addedCount} Konten erfolgreich importiert.`);
+                log(t('whitelist.neue_konten_erfolgreich_in_die', { addedCount, size: state.whitelist.size }), 'success');
+                alert(t('whitelist.konten_erfolgreich_importiert', { addedCount }));
             } else {
-                alert('Alle DIDs aus der Datei befinden sich bereits auf der Whitelist.');
+                alert(t('whitelist.alle_dids_aus_der_datei'));
             }
         } catch (err) {
-            log(`Fehler beim Importieren der Whitelist: ${err.message}`, 'error');
-            alert(`Importfehler: ${err.message}`);
+            log(t('whitelist.fehler_beim_importieren_der_whitelist', { error: err.message }), 'error');
+            alert(t('whitelist.importfehler', { error: err.message }));
         }
         DOM.inputWhitelistImport.value = '';
     };
@@ -137,14 +138,14 @@ async function addToWhitelist(actor) {
         state.whitelist.add(did);
         saveWhitelist();
         
-        log(`Account @${handle} zur Whitelist hinzugefügt.`, 'success');
+        log(t('whitelist.account_zur_whitelist_hinzugefuegt', { handle }), 'success');
         DOM.inputWhitelistActor.value = '';
         renderWhitelist();
         renderBlocklist();
         
     } catch (err) {
-        log(`Fehler beim Hinzufügen zur Whitelist: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('whitelist.fehler_beim_hinzufuegen_zur_whitelist', { error: getErrorMessage(err) }), 'error');
+        alert(t('whitelist.fehler', { error: getErrorMessage(err) }));
     }
 }
 function removeFromWhitelist(did) {
@@ -152,7 +153,7 @@ function removeFromWhitelist(did) {
     
     state.whitelist.delete(did);
     saveWhitelist();
-    log(`Account von Whitelist entfernt.`, 'info');
+    log(t('whitelist.account_von_whitelist_entfernt'), 'info');
     renderWhitelist();
     renderBlocklist();
 }
@@ -186,7 +187,7 @@ export function renderWhitelist() {
                 <span class="whitelist-item-handle">@${handle}</span>
                 <span class="whitelist-item-did">${did}</span>
             </div>
-            <button type="button" class="btn btn-small btn-danger-action btn-remove-whitelist" data-did="${did}">Schutz aufheben</button>
+            <button type="button" class="btn btn-small btn-danger-action btn-remove-whitelist" data-did="${did}">${t('whitelist.schutz_aufheben')}</button>
         `;
         
         item.querySelector('.btn-remove-whitelist').addEventListener('click', () => {
@@ -205,7 +206,7 @@ export function toggleWhitelist(did, handle) {
         // Geschützte Konten dürfen nicht ausgewählt bleiben
         const user = state.blockedUsers.find(u => u.did === did);
         if (user) user.selected = false;
-        log(`Account @${handle} geschützt (Whitelist).`, 'success');
+        log(t('whitelist.account_geschuetzt_whitelist', { handle }), 'success');
         renderWhitelist();
         updateStats();
         renderBlocklist();
@@ -214,7 +215,7 @@ export function toggleWhitelist(did, handle) {
 async function generateSmartWhitelist() {
     DOM.btnGenerateSmartWhitelist.disabled = true;
     DOM.btnGenerateSmartWhitelist.querySelector('.spinner').classList.remove('hidden');
-    log('Analysiere deine Interaktionen & "Beste Freunde" für die Smart Whitelist...', 'system');
+    log(t('whitelist.analysiere_deine_interaktionen_beste_fre'), 'system');
     
     try {
         const isMock = state.session.did === 'did:plc:testuser123';
@@ -229,7 +230,7 @@ async function generateSmartWhitelist() {
             const interactionScores = new Map();
             
             try {
-                log('Rufe deine letzten Benachrichtigungen ab...', 'info');
+                log(t('whitelist.rufe_deine_letzten_benachrichtigungen_ab'), 'info');
                 const notifUrl = `${state.session.serverUrl}/xrpc/app.bsky.notification.listNotifications?limit=80`;
                 const notifData = await apiFetch(notifUrl);
                 const notifications = notifData.notifications || [];
@@ -244,11 +245,11 @@ async function generateSmartWhitelist() {
                     }
                 });
             } catch (notifErr) {
-                log(`Warnung: Benachrichtigungen konnten nicht analysiert werden (${getErrorMessage(notifErr)})`, 'warning');
+                log(t('whitelist.warnung_benachrichtigungen_konnten_nicht', { error: getErrorMessage(notifErr) }), 'warning');
             }
             
             try {
-                log('Scanne deine eigenen Beiträge auf Gesprächspartner...', 'info');
+                log(t('whitelist.scanne_deine_eigenen_beitraege_auf'), 'info');
                 const feedRes = await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.feed.getAuthorFeed?actor=${state.session.did}&limit=30`);
                 const feed = feedRes.feed || [];
                 
@@ -269,7 +270,7 @@ async function generateSmartWhitelist() {
                     }
                 });
             } catch (feedErr) {
-                log(`Warnung: Eigener Feed konnte nicht analysiert werden (${getErrorMessage(feedErr)})`, 'warning');
+                log(t('whitelist.warnung_eigener_feed_konnte_nicht', { error: getErrorMessage(feedErr) }), 'warning');
             }
             
             interactionScores.forEach((score, did) => {
@@ -279,7 +280,7 @@ async function generateSmartWhitelist() {
             });
         }
         
-        log(`Smart Whitelist: ${suggestedDids.size} aktive Gesprächspartner identifiziert.`, 'info');
+        log(t('whitelist.smart_whitelist_aktive_gespraechspartner', { size: suggestedDids.size }), 'info');
         
         let addedCount = 0;
         suggestedDids.forEach(did => {
@@ -291,18 +292,18 @@ async function generateSmartWhitelist() {
         
         if (addedCount > 0) {
             saveWhitelist();
-            log(`${addedCount} neue aktive Kontakte („Beste Freunde“) erfolgreich geschützt!`, 'success');
+            log(t('whitelist.neue_aktive_kontakte_beste_freunde', { addedCount }), 'success');
             renderWhitelist();
             renderBlocklist();
-            alert(`Smart Whitelist: ${addedCount} neue aktive Gesprächspartner wurden erfolgreich geschützt!`);
+            alert(t('whitelist.smart_whitelist_neue_aktive_gespraechspa', { addedCount }));
         } else {
-            log('Keine neuen Gesprächspartner gefunden, die nicht bereits auf der Whitelist sind.', 'info');
-            alert('Smart Whitelist: Deine aktiven Kontakte sind bereits alle geschützt.');
+            log(t('whitelist.keine_neuen_gespraechspartner_gefunden_d'), 'info');
+            alert(t('whitelist.smart_whitelist_deine_aktiven_kontakte'));
         }
         
     } catch (err) {
-        log(`Fehler bei Smart Whitelist Erstellung: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('whitelist.fehler_bei_smart_whitelist_erstellung', { error: getErrorMessage(err) }), 'error');
+        alert(t('whitelist.fehler', { error: getErrorMessage(err) }));
     } finally {
         DOM.btnGenerateSmartWhitelist.disabled = false;
         DOM.btnGenerateSmartWhitelist.querySelector('.spinner').classList.add('hidden');

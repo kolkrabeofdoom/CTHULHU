@@ -1,24 +1,26 @@
 // Block-Entferner: Auswahl als Liste exportieren/importieren.
-import { renderBlocklist, startRestoringFlow, updateStats } from './blocklist.js';
+import { startRestoringFlow } from './blocklist-actions.js';
+import { renderBlocklist, updateStats } from './blocklist-view.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // Mute-List Export & Import logic
 DOM.btnExportList.addEventListener('click', async () => {
     const listToExport = state.blockedUsers.filter(u => u.selected && u.status !== 'unblocked');
     if (listToExport.length === 0) {
-        alert('Bitte wähle mindestens ein Konto aus der Liste aus!');
+        alert(t('bl_mutelist.bitte_waehle_mindestens_ein_konto'));
         return;
     }
     
-    const listName = prompt('Gib einen Namen für die Mute-Liste ein:', 'Blockliste Export');
+    const listName = prompt(t('bl_mutelist.gib_einen_namen_fuer_die'), t('bl_mutelist.blockliste_export'));
     if (!listName) return;
     
-    const listDesc = prompt('Gib eine Beschreibung für die Mute-Liste ein (optional):', 'Exportierte Liste aus C.T.H.U.L.H.U.');
+    const listDesc = prompt(t('bl_mutelist.gib_eine_beschreibung_fuer_die'), t('bl_mutelist.exportierte_liste_aus_c_t'));
     
-    log(`Erstelle Mute-Liste "${listName}" auf Bluesky...`, 'system');
+    log(t('bl_mutelist.erstelle_mute_liste_auf_bluesky', { listName }), 'system');
     
     try {
         if (state.isDryRun) {
@@ -44,21 +46,21 @@ DOM.btnExportList.addEventListener('click', async () => {
         });
         
         const listUri = createListRes.uri;
-        log(`Mute-Liste auf Bluesky angelegt: ${listUri}`, 'success');
+        log(t('bl_mutelist.mute_liste_auf_bluesky_angelegt', { listUri }), 'success');
         
-        log(`Füge ${listToExport.length} Konten der Mute-Liste hinzu...`, 'info');
+        log(t('bl_mutelist.fuege_konten_der_mute_liste', { count: listToExport.length }), 'info');
         
         await addListItems(listUri, listToExport, { continueOnError: true });
-        log(`Mute-Liste erfolgreich fertiggestellt!`, 'success');
-        alert(`Mute-Liste "${listName}" wurde erfolgreich mit ${listToExport.length} Konten auf Bluesky erstellt!`);
+        log(t('bl_mutelist.mute_liste_erfolgreich_fertiggestellt'), 'success');
+        alert(t('bl_mutelist.mute_liste_wurde_erfolgreich_mit', { listName, count: listToExport.length }));
         
     } catch (err) {
-        log(`Fehler beim Erstellen der Liste: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler beim Erstellen der Mute-Liste: ${getErrorMessage(err)}`);
+        log(t('bl_mutelist.fehler_beim_erstellen_der_liste', { error: getErrorMessage(err) }), 'error');
+        alert(t('bl_mutelist.fehler_beim_erstellen_der_mute', { error: getErrorMessage(err) }));
     }
 });
 DOM.btnImportList.addEventListener('click', async () => {
-    let listInput = prompt('Gib den Link oder die AT-URI einer Bluesky-Liste ein:\n(z.B. at://did:plc:xxx/app.bsky.graph.list/rkey oder die URL aus der App)');
+    let listInput = prompt(t('bl_mutelist.gib_den_link_oder_die'));
     if (!listInput) return;
     
     let listUri = '';
@@ -67,22 +69,22 @@ DOM.btnImportList.addEventListener('click', async () => {
     if (urlMatch) {
         const profileHandleOrDid = urlMatch[1];
         const rkey = urlMatch[2];
-        log(`Löse Profil ${profileHandleOrDid} für Listenauflösung auf...`, 'info');
+        log(t('bl_mutelist.loese_profil_fuer_listenaufloesung_auf', { profileHandleOrDid }), 'info');
         try {
             const actorProfile = await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.actor.getProfile?actor=${profileHandleOrDid}`);
             listUri = `at://${actorProfile.did}/app.bsky.graph.list/${rkey}`;
         } catch (err) {
-            alert(`Fehler beim Auflösen des Listen-Profils: ${getErrorMessage(err)}`);
+            alert(t('bl_mutelist.fehler_beim_aufloesen_des_listen', { error: getErrorMessage(err) }));
             return;
         }
     } else if (listInput.startsWith('at://')) {
         listUri = listInput;
     } else {
-        alert('Ungültiges Format! Bitte gib eine gültige AT-URI oder Bluesky-Listen-URL ein.');
+        alert(t('bl_mutelist.ungueltiges_format_bitte_gib_eine'));
         return;
     }
     
-    log(`Lade Konten aus Liste: ${listUri}...`, 'system');
+    log(t('bl_mutelist.lade_konten_aus_liste', { listUri }), 'system');
     
     try {
         let cursor = '';
@@ -102,12 +104,12 @@ DOM.btnImportList.addEventListener('click', async () => {
         } while (cursor);
         
         if (listItems.length === 0) {
-            log('Keine Einträge in der geladenen Liste gefunden.', 'warning');
-            alert('Die geladene Liste ist leer.');
+            log(t('bl_mutelist.keine_eintraege_in_der_geladenen'), 'warning');
+            alert(t('bl_mutelist.die_geladene_liste_ist_leer'));
             return;
         }
         
-        log(`Liste geladen: "${listData.list.name}" mit ${listItems.length} Konten.`, 'success');
+        log(t('bl_mutelist.liste_geladen_mit_konten', { name: listData.list.name, count: listItems.length }), 'success');
         
         const listDids = new Set(listItems.map(item => item.subject.did));
         let matchedCount = 0;
@@ -130,11 +132,11 @@ DOM.btnImportList.addEventListener('click', async () => {
             displayName: item.subject.displayName || item.subject.handle
         }));
         
-        let alertMsg = `Liste "${listData.list.name}" importiert.\n- ${matchedCount} Konten wurden in deiner Blockliste markiert.`;
+        let alertMsg = t('bl_mutelist.liste_importiert_konten_wurden_in', { name: listData.list.name, matchedCount });
         
         if (missingDids.length > 0) {
-            alertMsg += `\n- Es gibt ${missingDids.length} Konten in dieser Liste, die du aktuell NICHT blockierst.`;
-            if (confirm(`${alertMsg}\n\nMöchtest du diese ${missingDids.length} Konten jetzt blockieren?`)) {
+            alertMsg += '\n' + t('bl_mutelist.es_gibt_konten_in_dieser', { count: missingDids.length });
+            if (confirm(t('bl_mutelist.moechtest_du_diese_konten_jetzt', { alertMsg, count: missingDids.length }))) {
                 await startRestoringFlow(missingDids);
             }
         } else {
@@ -142,7 +144,7 @@ DOM.btnImportList.addEventListener('click', async () => {
         }
         
     } catch (err) {
-        log(`Fehler beim Laden der Liste: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler beim Importieren der Liste: ${getErrorMessage(err)}`);
+        log(t('bl_mutelist.fehler_beim_laden_der_liste', { error: getErrorMessage(err) }), 'error');
+        alert(t('bl_mutelist.fehler_beim_importieren_der_liste', { error: getErrorMessage(err) }));
     }
 });

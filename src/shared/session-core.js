@@ -12,6 +12,7 @@
  */
 
 import { anySignal } from './rate-limit-core.js';
+import { t } from './i18n.js';
 
 function originOf(url) {
     try { return new URL(url).origin; } catch (_) { return null; }
@@ -54,16 +55,16 @@ export function createSessionClient({ fetchImpl, getSession, onTokens, rateGate 
         if (pendingRefresh) return pendingRefresh;
         const session = getSession();
         if (!session || !session.refreshJwt) {
-            return Promise.reject(new Error('Sitzung abgelaufen. Bitte neu anmelden.'));
+            return Promise.reject(new Error(t('session.sitzung_abgelaufen_bitte_neu_anmelden')));
         }
         pendingRefresh = (async () => {
             const response = await fetchImpl(session.serverUrl + '/xrpc/com.atproto.server.refreshSession', {
                 method: 'POST',
                 headers: { Authorization: 'Bearer ' + session.refreshJwt }
             });
-            if (!response.ok) throw new Error('Sitzung abgelaufen. Bitte neu anmelden.');
+            if (!response.ok) throw new Error(t('session.sitzung_abgelaufen_bitte_neu_anmelden'));
             const data = await response.json();
-            if (!data || !data.accessJwt) throw new Error('Sitzungserneuerung lieferte keinen Token.');
+            if (!data || !data.accessJwt) throw new Error(t('session.sitzungserneuerung_lieferte_keinen_token'));
             onTokens({ accessJwt: data.accessJwt, refreshJwt: data.refreshJwt || session.refreshJwt });
         })();
         pendingRefresh.then(() => { pendingRefresh = null; }, () => { pendingRefresh = null; });

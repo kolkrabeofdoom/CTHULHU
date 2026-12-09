@@ -5,6 +5,7 @@ import { log } from './log.js';
 import { chunk, createWrite, writeCost } from './batch-writes-core.js';
 import { state } from './state.js';
 import { persistRememberedSession } from './session-persistence.js';
+import { t } from './i18n.js';
 
 // Format error messages nicely
 export function getErrorMessage(error) {
@@ -20,7 +21,7 @@ const rateGate = createRateGate({
     onWait(info) {
         if (info) {
             const minutes = Math.max(1, Math.round(info.ms / 60000));
-            log(`Ratenlimit von ${new URL(info.server).host} erreicht (${info.reason}). Es geht automatisch um ${formatClock(info.until)} weiter (in ca. ${minutes} Min.).`, 'warning');
+            log(t('api.ratenlimit_von_erreicht_es_geht', { host: new URL(info.server).host, reason: info.reason, clock: formatClock(info.until), minutes }), 'warning');
         }
         if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('cthulhu:ratelimit', { detail: info }));
     }
@@ -74,9 +75,9 @@ export async function apiFetch(url, options = {}, customHeaders = {}) {
         try {
             errData = await response.json();
         } catch (_) {
-            throw new Error(`HTTP-Fehler! Status: ${response.status}`);
+            throw new Error(t('api.http_fehler_status', { status: response.status }));
         }
-        throw new Error(errData.message || errData.error || `Fehler ${response.status}`);
+        throw new Error(errData.message || errData.error || t('api.fehler', { status: response.status }));
     }
     
     // Some endpoints return empty body on success (like deleteRecord)
@@ -115,10 +116,10 @@ export async function addListItems(listUri, members, { continueOnError = false }
                 rateCost: writeCost(part)
             });
             added += part.length;
-            log(`Listeneinträge hinzugefügt: ${added}/${writes.length}`, 'success');
+            log(t('api.listeneintraege_hinzugefuegt', { added, count: writes.length }), 'success');
         } catch (error) {
             if (!continueOnError) throw error;
-            log(`Bündel mit ${part.length} Konten konnte nicht hinzugefügt werden: ${getErrorMessage(error)}`, 'error');
+            log(t('api.buendel_mit_konten_konnte_nicht', { count: part.length, error: getErrorMessage(error) }), 'error');
         }
     }
     return added;

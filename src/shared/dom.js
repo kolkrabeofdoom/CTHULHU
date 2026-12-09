@@ -135,6 +135,7 @@ export const DOM = {
     followersControlTitle: document.getElementById('followers-control-title'),
     followerListTitle: document.getElementById('follower-list-title'),
     emptyFollowersText: document.getElementById('empty-followers-text'),
+    followActionInfo: document.getElementById('follow-action-info'),
 
     // Tab Buttons
     tabBtnOverlap: document.getElementById('tab-btn-overlap'),

@@ -1,6 +1,7 @@
 // Sicherung und Übernahme der lokalen Daten (Whitelist, Verlauf, Bewertungen,
 // Warteschlangen, Listen-Snapshots, Ablaufzeiten, Ansicht, gespeicherte Profile).
 // Reine Logik ohne DOM; `storage` ist ein Objekt mit der Web-Storage-Schnittstelle.
+import { t } from '../../shared/i18n.js';
 
 export const BACKUP_FORMAT = 'cthulhu-backup';
 export const BACKUP_VERSION = 1;
@@ -37,16 +38,16 @@ export function collect(storage, now = new Date()) {
 }
 
 export function parse(text) {
-    if (typeof text !== 'string' || text.length > MAX_BYTES) throw new Error('Die Datei ist leer oder zu groß.');
+    if (typeof text !== 'string' || text.length > MAX_BYTES) throw new Error(t('backup.die_datei_ist_leer_oder'));
     let data;
     try {
         data = JSON.parse(text);
     } catch (_) {
-        throw new Error('Die Datei ist kein gültiges JSON.');
+        throw new Error(t('backup.die_datei_ist_kein_gueltiges'));
     }
-    if (!data || data.format !== BACKUP_FORMAT) throw new Error('Das ist keine C.T.H.U.L.H.U.-Sicherung.');
-    if (data.version > BACKUP_VERSION) throw new Error('Die Sicherung stammt aus einer neueren Version.');
-    if (!data.entries || typeof data.entries !== 'object' || Array.isArray(data.entries)) throw new Error('Die Sicherung enthält keine Daten.');
+    if (!data || data.format !== BACKUP_FORMAT) throw new Error(t('backup.das_ist_keine_c_t'));
+    if (data.version > BACKUP_VERSION) throw new Error(t('backup.die_sicherung_stammt_aus_einer'));
+    if (!data.entries || typeof data.entries !== 'object' || Array.isArray(data.entries)) throw new Error(t('backup.die_sicherung_enthaelt_keine_daten'));
     const entries = {};
     const skipped = [];
     for (const [key, value] of Object.entries(data.entries)) {
@@ -83,7 +84,7 @@ export function restore(storage, entries) {
                 else storage.setItem(key, value);
             } catch (_) { /* best effort */ }
         }
-        throw new Error('Übernahme abgebrochen, vorheriger Stand wiederhergestellt: ' + error.message);
+        throw new Error(t('backup.uebernahme_abgebrochen_vorheriger_stand_', { error: error.message }));
     }
     return previous.size;
 }

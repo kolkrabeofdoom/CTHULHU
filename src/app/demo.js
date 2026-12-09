@@ -1,9 +1,10 @@
 // Demo-Daten für den Testmodus (?test=1).
 import { renderSavedProfilesWidget } from '../features/auth/saved-profiles.js';
-import { renderBlocklist, updateStats } from '../features/blocklist/blocklist.js';
+import { renderBlocklist, updateStats } from '../features/blocklist/blocklist-view.js';
 import { renderActionHistory } from '../features/history/history.js';
 import { DOM } from '../shared/dom.js';
 import { state } from '../shared/state.js';
+import { t } from '../shared/i18n.js';
 
 export function startDemoMode() {
     state.session = {
@@ -76,7 +77,7 @@ export function startDemoMode() {
     DOM.userHandle.textContent = `@${state.session.handle}`;
     
     // Set status text for owns in test mode
-    DOM.ownDataStatusText.textContent = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
+    DOM.ownDataStatusText.textContent = t('demo.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
     
     // Load saved profiles mock
     state.savedProfiles = [
@@ -89,7 +90,7 @@ export function startDemoMode() {
         {
             id: 'action_mock1',
             type: 'unfollow',
-            description: 'Massen-Entfolgen: 2 inaktive Accounts bereinigt',
+            description: t('demo.massen_entfolgen_2_inaktive_accounts'),
             timestamp: new Date(Date.now() - 3600000).toISOString(),
             targets: [
                 { did: 'did:plc:regular3', handle: 'regular-troll.bsky.social' },
@@ -99,7 +100,7 @@ export function startDemoMode() {
         {
             id: 'action_mock2',
             type: 'block',
-            description: 'Massen-Block: 1 Kommentar-Spammer blockiert',
+            description: t('demo.massen_block_1_kommentar_spammer'),
             timestamp: new Date(Date.now() - 7200000).toISOString(),
             targets: [
                 { did: 'did:plc:phantom2', handle: 'phantom-spammer.bsky.social' }

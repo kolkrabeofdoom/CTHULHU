@@ -6,6 +6,7 @@ import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // --- TAB 4: GHOST AUDITOR LOGIC ---
 
@@ -90,7 +91,7 @@ async function runGhostsAudit() {
     
     if (DOM.ghostsSearchInput) DOM.ghostsSearchInput.value = '';
     const checkInactivity = DOM.checkboxGhostsInactivity?.checked || false;
-    log('Starte Follower-Audit...', 'system');
+    log(t('ghosts_ui.starte_follower_audit'), 'system');
     
     try {
         state.ghostFollowers = [];
@@ -156,7 +157,7 @@ async function runGhostsAudit() {
             });
             
         } else {
-            log('Rufe deine Follower-Liste ab...', 'info');
+            log(t('ghosts_ui.rufe_deine_follower_liste_ab'), 'info');
             const followerDids = [];
             const followerProfiles = new Map();
             let cursor = '';
@@ -185,7 +186,7 @@ async function runGhostsAudit() {
                 if (page > 30) { state.ghostAuditPartial = !!cursor; break; } // Report the existing 3000-account limit.
             } while (cursor);
             
-            log(`${followerDids.length} Follower gefunden. Lade Profildetails...`, 'info');
+            log(t('ghosts_ui.follower_gefunden_lade_profildetails', { count: followerDids.length }), 'info');
             
             const profiles = await fetchDetailedProfiles(followerDids); // Alle Profiles laden
             
@@ -202,12 +203,12 @@ async function runGhostsAudit() {
             if (checkInactivity) {
                 const activeDidsToCheck = profiles.filter(p => p.postsCount > 0).map(p => p.did);
                 if (activeDidsToCheck.length > 0) {
-                    log(`Prüfe Aktivitätsdatum für ${activeDidsToCheck.length} aktive Profile...`, 'info');
+                    log(t('ghosts_ui.pruefe_aktivitaetsdatum_fuer_aktive_prof', { count: activeDidsToCheck.length }), 'info');
                     DOM.ghostsProgressContainer.classList.remove('hidden');
                     const lastPostDates = await fetchLastPostDatesInParallel(activeDidsToCheck, (current, total) => {
                         const pct = Math.round((current / total) * 100);
                         DOM.ghostsProgressBar.style.width = `${pct}%`;
-                        DOM.ghostsProgressText.textContent = `Prüfe Aktivitätsdaten: ${current} / ${total} (${pct}%)`;
+                        DOM.ghostsProgressText.textContent = t('ghosts_ui.pruefe_aktivitaetsdaten', { current, total, pct });
                     });
                     
                     lastPostDates.forEach((date, did) => {
@@ -244,11 +245,11 @@ async function runGhostsAudit() {
         
         updateGhostsStats();
         renderGhostFollowers();
-        log('Follower-Audit abgeschlossen.', 'success');
+        log(t('ghosts_ui.follower_audit_abgeschlossen'), 'success');
         
     } catch (err) {
-        log(`Fehler bei Follower-Audit: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('ghosts_ui.fehler_bei_follower_audit', { error: getErrorMessage(err) }), 'error');
+        alert(t('ghosts_ui.fehler', { error: getErrorMessage(err) }));
     } finally {
         DOM.btnAnalyzeGhosts.disabled = false;
         DOM.btnAnalyzeGhosts.querySelector('.spinner').classList.add('hidden');

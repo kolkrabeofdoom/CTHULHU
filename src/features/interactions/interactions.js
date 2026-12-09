@@ -6,6 +6,7 @@ import { html, safeUrl } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // --- TAB 5: INTERACTION AUDITOR LOGIC ---
 
@@ -36,7 +37,7 @@ export function initInteractionsTab() {
 export async function fetchMyRecentPosts() {
     if (!state.session) return;
     
-    DOM.selectUserPosts.innerHTML = html`<option value="" disabled selected>Beiträge werden geladen...</option>`;
+    DOM.selectUserPosts.innerHTML = html`<option value="" disabled selected>${t('interactions.beitraege_werden_geladen')}</option>`;
     
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -60,28 +61,28 @@ export async function fetchMyRecentPosts() {
         
         DOM.selectUserPosts.innerHTML = '';
         if (state.authorPosts.length === 0) {
-            DOM.selectUserPosts.innerHTML = html`<option value="" disabled>Keine eigenen Beiträge gefunden</option>`;
+            DOM.selectUserPosts.innerHTML = html`<option value="" disabled>${t('interactions.keine_eigenen_beitraege')}</option>`;
             return;
         }
         
         state.authorPosts.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p.uri;
-            const date = new Date(p.createdAt).toLocaleDateString();
+            const date = new Date(p.createdAt).toLocaleDateString(t.locale);
             const textPreview = p.text.length > 50 ? p.text.substring(0, 50) + '...' : p.text;
             opt.textContent = `[${date}] ${textPreview}`;
             DOM.selectUserPosts.appendChild(opt);
         });
         
     } catch (err) {
-        log(`Fehler beim Laden deiner Beiträge: ${getErrorMessage(err)}`, 'warning');
-        DOM.selectUserPosts.innerHTML = html`<option value="" disabled>Fehler beim Laden</option>`;
+        log(t('interactions.fehler_beim_laden_deiner_beitraege', { error: getErrorMessage(err) }), 'warning');
+        DOM.selectUserPosts.innerHTML = html`<option value="" disabled>${t('interactions.fehler_beim_laden_kurz')}</option>`;
     }
 }
 async function fetchPostReplies() {
     const postUri = DOM.selectUserPosts.value;
     if (!postUri) {
-        alert('Bitte wähle zuerst einen Beitrag aus!');
+        alert(t('interactions.bitte_waehle_zuerst_einen_beitrag'));
         return;
     }
     
@@ -91,7 +92,7 @@ async function fetchPostReplies() {
     DOM.emptyInteractions.classList.add('hidden');
     DOM.interactionsListGrid.classList.add('hidden');
     
-    log('Lade Kommentare des Beitrags...', 'system');
+    log(t('interactions.lade_kommentare_des_beitrags'), 'system');
     
     try {
         state.selectedPostReplies = [];
@@ -166,7 +167,7 @@ async function fetchPostReplies() {
             
             extractReplies(replies);
             
-            log(`${replyActors.length} Kommentare extrahiert. Lade Details...`, 'info');
+            log(t('interactions.kommentare_extrahiert_lade_details', { count: replyActors.length }), 'info');
             
             const uniqueDids = [...new Set(replyActors.map(r => r.did))];
             const profiles = await fetchDetailedProfiles(uniqueDids.slice(0, 100));
@@ -209,11 +210,11 @@ async function fetchPostReplies() {
         
         updateInteractStats();
         renderInteractionReplies();
-        log('Kommentare erfolgreich geladen und analysiert.', 'success');
+        log(t('interactions.kommentare_erfolgreich_geladen_und_analy'), 'success');
         
     } catch (err) {
-        log(`Fehler bei Kommentar-Abruf: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('interactions.fehler_bei_kommentar_abruf', { error: getErrorMessage(err) }), 'error');
+        alert(t('interactions.fehler', { error: getErrorMessage(err) }));
     } finally {
         DOM.btnLoadReplies.disabled = false;
         DOM.btnLoadReplies.querySelector('.spinner').classList.add('hidden');
@@ -264,28 +265,28 @@ export function renderInteractionReplies() {
         if (user.status === 'followed') statusClass = 'success';
         card.className = `block-item fade-in ${statusClass}`;
         
-        let relationLabel = 'Keine';
+        let relationLabel = t('interactions.keine');
         let badgeClass = 'block-status-badge none';
         if (user.relation === 'blocked') {
-            relationLabel = 'Blockiert';
+            relationLabel = t('interactions.blockiert');
             badgeClass = 'block-status-badge blocked';
         } else if (user.relation === 'mutual') {
-            relationLabel = 'Mutual';
+            relationLabel = t('interactions.mutual');
             badgeClass = 'block-status-badge mutual';
         } else if (user.relation === 'following') {
-            relationLabel = 'Folge ich';
+            relationLabel = t('interactions.folge_ich');
             badgeClass = 'block-status-badge following';
         } else if (user.relation === 'follower') {
-            relationLabel = 'Folgt mir';
+            relationLabel = t('interactions.folgt_mir');
             badgeClass = 'block-status-badge follower';
         }
         
         if (user.status === 'processing') {
-            relationLabel = 'Aktion...';
+            relationLabel = t('interactions.aktion_laeuft');
             badgeClass = 'block-status-badge processing';
         }
         
-        let spamBadge = user.isSpam ? html`<span class="block-status-badge spambot" style="margin-top: 3px;">👻 Spam-Verdacht</span>` : '';
+        let spamBadge = user.isSpam ? html`<span class="block-status-badge spambot" style="margin-top: 3px;">${t('interactions.spam_verdacht')}</span>` : '';
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 

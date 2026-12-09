@@ -2,6 +2,7 @@
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // SVG Chart Generation
 export function generateBlocklistChart() {
@@ -23,7 +24,7 @@ export function generateBlocklistChart() {
     });
     
     if (!hasDates) {
-        container.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">Keine zeitlichen Daten in den Blocks gefunden (Relay liefert keine Indizierungsdaten).</div>`;
+        container.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">${t('bl_chart.keine_zeitlichen_daten')}</div>`;
         return;
     }
     
@@ -38,7 +39,7 @@ export function generateBlocklistChart() {
     
     const maxVal = Math.max(...data.map(d => d.value), 0);
     if (maxVal === 0) {
-        container.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">Keine ausreichenden Blockdaten für eine Analyse vorhanden.</div>`;
+        container.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">${t('bl_chart.zu_wenig_daten')}</div>`;
         return;
     }
     
@@ -114,7 +115,7 @@ export function generateBlocklistChart() {
             const dateLabel = group.getAttribute('data-label');
             const rect = group.querySelector('rect');
             
-            tooltip.innerHTML = html`<strong>${val} Blocks</strong><br>${dateLabel}`;
+            tooltip.innerHTML = html`<strong>${t('bl_chart.blocks', { count: val })}</strong><br>${dateLabel}`;
             tooltip.classList.remove('hidden');
             
             const containerRect = container.getBoundingClientRect();

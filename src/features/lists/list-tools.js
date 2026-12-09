@@ -1,11 +1,14 @@
 // Listen-Manager: Massenaktionen, Vergleich, URL-Import, Abonnements.
-import { executeImportFlow, fetchMyLists, parseListContent, renderListMembers, updateListsStats } from './lists.js';
+import { executeImportFlow, parseListContent } from './list-backup.js';
+import { fetchMyLists } from './list-loading.js';
+import { renderListMembers, updateListsStats } from './list-view.js';
 import { batchSafety } from '../safety/safety-ui.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // --- NEW FUNCTIONS FOR C.T.H.U.L.H.U. LISTEN-MANAGER EXTENSIONS ---
 
@@ -26,14 +29,14 @@ export function pauseListBatch() {
     state.isListsPaused = true;
     if (DOM.btnListsPause) DOM.btnListsPause.classList.add('hidden');
     if (DOM.btnListsResume) DOM.btnListsResume.classList.remove('hidden');
-    log('Massenaktion pausiert.', 'warning');
+    log(t('lists_tools.massenaktion_pausiert'), 'warning');
 }
 export function resumeListBatch() {
     if (!state.isListsProcessing || !state.isListsPaused) return;
     state.isListsPaused = false;
     if (DOM.btnListsPause) DOM.btnListsPause.classList.remove('hidden');
     if (DOM.btnListsResume) DOM.btnListsResume.classList.add('hidden');
-    log('Massenaktion fortgesetzt.', 'system');
+    log(t('lists_tools.massenaktion_fortgesetzt'), 'system');
     processListsQueue();
 }
 export function cancelListBatch() {
@@ -42,7 +45,7 @@ export function cancelListBatch() {
     state.isListsPaused = false;
     state.listsQueue = [];
     if (DOM.listsProgressContainer) DOM.listsProgressContainer.classList.add('hidden');
-    log('Massenaktion abgebrochen.', 'error');
+    log(t('lists_tools.massenaktion_abgebrochen'), 'error');
     
     updateListsStats();
     renderListMembers();
@@ -66,7 +69,7 @@ async function processListsQueue() {
             }
 
             const doneCount = state.listsRunTotal - state.listsQueue.length;
-            updateListsProgressUI(doneCount, state.listsRunTotal, `Verarbeite ${doneCount} von ${state.listsRunTotal}...`);
+            updateListsProgressUI(doneCount, state.listsRunTotal, t('lists_tools.verarbeite_von', { doneCount, listsRunTotal: state.listsRunTotal }));
 
             try {
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
@@ -97,13 +100,13 @@ async function processListsQueue() {
                                 }
                             })
                         });
-                        log(`Blockiert: @${currentItem.handle}`, 'success');
+                        log(t('lists_tools.blockiert', { handle: currentItem.handle }), 'success');
                     } else if (state.listsOperationType === 'mute') {
                         await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.muteActor`, {
                             method: 'POST',
                             body: JSON.stringify({ actor: currentItem.did })
                         });
-                        log(`Stummgeschaltet: @${currentItem.handle}`, 'success');
+                        log(t('lists_tools.stummgeschaltet', { handle: currentItem.handle }), 'success');
                     } else if (state.listsOperationType === 'unfollow') {
                         let rkey = state.myFollowsRkeys.get(currentItem.did);
                         if (!rkey) {
@@ -121,9 +124,9 @@ async function processListsQueue() {
                                 })
                             });
                             state.myFollows.delete(currentItem.did);
-                            log(`Entfolgt: @${currentItem.handle}`, 'success');
+                            log(t('lists_tools.entfolgt', { handle: currentItem.handle }), 'success');
                         } else {
-                            log(`Konnte Follow-Eintrag für @${currentItem.handle} nicht finden.`, 'warning');
+                            log(t('lists_tools.konnte_follow_eintrag_fuer_nicht', { handle: currentItem.handle }), 'warning');
                         }
                     }
                 }
@@ -140,7 +143,7 @@ async function processListsQueue() {
                 }
 
             } catch (err) {
-                log(`Fehler bei @${currentItem.handle}: ${getErrorMessage(err)}`, 'error');
+                log(t('lists_tools.fehler_bei', { handle: currentItem.handle, error: getErrorMessage(err) }), 'error');
                 if (member) {
                     member.status = 'error';
                 }
@@ -159,8 +162,8 @@ async function processListsQueue() {
     if (state.listsQueue.length === 0 && state.isListsProcessing && !state.isListsPaused) {
         state.isListsProcessing = false;
         if (DOM.listsProgressContainer) DOM.listsProgressContainer.classList.add('hidden');
-        log(`Massenaktion erfolgreich beendet!`, 'success');
-        alert(`Massenaktion erfolgreich für alle ausgewählten Konten ausgeführt.`);
+        log(t('lists_tools.massenaktion_erfolgreich_beendet'), 'success');
+        alert(t('lists_tools.massenaktion_erfolgreich_fuer_alle_ausge'));
         
         if (state.listsOperationType === 'unfollow') {
             fetchMyFollowsAndFollowers();
@@ -175,16 +178,16 @@ export async function compareSelectedLists() {
     const listUri2 = DOM.selectUserListsCompare.value;
 
     if (!listUri1 || !listUri2) {
-        alert('Bitte wähle eine primäre Liste und eine Vergleichsliste aus!');
+        alert(t('lists_tools.bitte_waehle_eine_primaere_liste'));
         return;
     }
     if (listUri1 === listUri2) {
-        alert('Bitte wähle zwei unterschiedliche Listen für den Vergleich aus!');
+        alert(t('lists_tools.bitte_waehle_zwei_unterschiedliche_liste'));
         return;
     }
 
     DOM.btnListsCompare.disabled = true;
-    log('Lade Vergleichsliste für den Diff-Abgleich...', 'system');
+    log(t('lists_tools.lade_vergleichsliste_fuer_den_diff'), 'system');
 
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -260,14 +263,14 @@ export async function compareSelectedLists() {
             }
         });
 
-        log(`Vergleich abgeschlossen! Gefunden: ${state.selectedListMembers.filter(m => m.diffStatus === 'added').length} hinzugefügt, ${state.selectedListMembers.filter(m => m.diffStatus === 'removed').length} entfernt.`, 'success');
+        log(t('lists_tools.vergleich_abgeschlossen_gefunden_hinzuge', { count: state.selectedListMembers.filter(m => m.diffStatus === 'added').length, count2: state.selectedListMembers.filter(m => m.diffStatus === 'removed').length }), 'success');
         
         renderListMembers();
         updateListsStats();
 
     } catch (err) {
-        log(`Fehler beim Vergleichen der Listen: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('lists_tools.fehler_beim_vergleichen_der_listen', { error: getErrorMessage(err) }), 'error');
+        alert(t('lists_tools.fehler', { error: getErrorMessage(err) }));
     } finally {
         DOM.btnListsCompare.disabled = false;
     }
@@ -275,12 +278,12 @@ export async function compareSelectedLists() {
 export async function importListFromUrl() {
     const url = DOM.inputListsImportUrl.value.trim();
     if (!url) {
-        alert('Bitte gib eine gültige URL ein!');
+        alert(t('lists_tools.bitte_gib_eine_gueltige_url'));
         return;
     }
 
     DOM.btnListsImportUrl.disabled = true;
-    log(`Lade Liste von URL: ${url}...`, 'system');
+    log(t('lists_tools.lade_liste_von_url', { url }), 'system');
 
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -292,7 +295,7 @@ export async function importListFromUrl() {
         } else {
             const res = await fetch(url);
             if (!res.ok) {
-                throw new Error(`HTTP-Fehler ${res.status}: ${res.statusText}`);
+                throw new Error(t('lists_tools.http_fehler', { status: res.status, statusText: res.statusText }));
             }
             textContent = await res.text();
         }
@@ -303,13 +306,13 @@ export async function importListFromUrl() {
         else if (textContent.trim().startsWith('[') || textContent.trim().startsWith('{')) format = 'json';
 
         const validEntries = parseListContent(textContent, format);
-        log(`URL-Import geladen: ${validEntries.length} Einträge gefunden.`, 'info');
+        log(t('lists_tools.url_import_geladen_eintraege_gefunden', { count: validEntries.length }), 'info');
 
         await executeImportFlow(validEntries, 'URL-Import');
 
     } catch (err) {
-        log(`Fehler beim URL-Import: ${err.message}`, 'error');
-        alert(`Fehler: ${err.message}`);
+        log(t('lists_tools.fehler_beim_url_import', { error: err.message }), 'error');
+        alert(t('lists_tools.fehler', { error: err.message }));
     } finally {
         DOM.btnListsImportUrl.disabled = false;
     }
@@ -317,7 +320,7 @@ export async function importListFromUrl() {
 export async function handleSubscription(purpose) {
     const rawUri = DOM.inputListsSubUri.value.trim();
     if (!rawUri) {
-        alert('Bitte gib eine Listen-URI oder einen Link ein!');
+        alert(t('lists_tools.bitte_gib_eine_listen_uri'));
         return;
     }
 
@@ -329,7 +332,7 @@ export async function handleSubscription(purpose) {
             if (subParts.length > 1) {
                 const handle = subParts[0];
                 const rkey = subParts[1].split('?')[0];
-                log(`Auflösen der Listen-URL für handle: @${handle}, rkey: ${rkey}...`, 'system');
+                log(t('lists_tools.aufloesen_der_listen_url_fuer', { handle, rkey }), 'system');
                 try {
                     const isMock = state.session && state.session.did === 'did:plc:testuser123';
                     let did = 'did:plc:mock_user';
@@ -339,15 +342,15 @@ export async function handleSubscription(purpose) {
                     }
                     listUri = `at://${did}/app.bsky.graph.list/${rkey}`;
                 } catch (resErr) {
-                    alert(`Konnte die URL nicht auflösen: ${getErrorMessage(resErr)}`);
+                    alert(t('lists_tools.konnte_die_url_nicht_aufloesen', { error: getErrorMessage(resErr) }));
                     return;
                 }
             }
         }
     }
 
-    const typeText = purpose === 'block' ? 'Blockier-Abonnement' : 'Stummschaltungs-Abonnement';
-    log(`Erstelle ${typeText} für Liste: ${listUri}...`, 'system');
+    const typeText = purpose === 'block' ? t('lists_tools.blockier_abonnement') : t('lists_tools.stummschaltungs_abonnement');
+    log(t('lists_tools.erstelle_fuer_liste', { typeText, listUri }), 'system');
 
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -375,19 +378,19 @@ export async function handleSubscription(purpose) {
                     body: JSON.stringify({ list: listUri })
                 });
             }
-            log(`Abonnement für Liste erfolgreich eingerichtet: ${listUri}`, 'success');
-            alert(`Liste erfolgreich als ${purpose === 'block' ? 'Blockierliste' : 'Stummschaltungsliste'} abonniert!`);
+            log(t('lists_tools.abonnement_fuer_liste_erfolgreich_einger', { listUri }), 'success');
+            alert(t('lists_tools.liste_erfolgreich_als_abonniert', { kind: purpose === 'block' ? t('lists_tools.blockierliste') : t('lists_tools.stummschaltungsliste') }));
         }
         fetchMyLists();
     } catch (err) {
-        log(`Fehler beim Abonnieren der Liste: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('lists_tools.fehler_beim_abonnieren_der_liste', { error: getErrorMessage(err) }), 'error');
+        alert(t('lists_tools.fehler', { error: getErrorMessage(err) }));
     }
 }
 export async function handleUnsubscribe() {
     const rawUri = DOM.inputListsSubUri.value.trim();
     if (!rawUri) {
-        alert('Bitte gib eine Listen-URI oder einen Link zum Deabonnieren ein!');
+        alert(t('lists_tools.bitte_gib_eine_listen_uri_2'));
         return;
     }
 
@@ -408,14 +411,14 @@ export async function handleUnsubscribe() {
                     }
                     listUri = `at://${did}/app.bsky.graph.list/${rkey}`;
                 } catch (resErr) {
-                    alert(`Konnte URL nicht auflösen: ${getErrorMessage(resErr)}`);
+                    alert(t('lists_tools.konnte_url_nicht_aufloesen', { error: getErrorMessage(resErr) }));
                     return;
                 }
             }
         }
     }
 
-    log(`Lösche Abonnement (Unmute / Unblock) für Liste: ${listUri}...`, 'system');
+    log(t('lists_tools.loesche_abonnement_unmute_unblock_fuer', { listUri }), 'system');
 
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -429,7 +432,7 @@ export async function handleUnsubscribe() {
                     method: 'POST',
                     body: JSON.stringify({ list: listUri })
                 });
-                log(`Mute-Abonnement aufgehoben.`, 'success');
+                log(t('lists_tools.mute_abonnement_aufgehoben'), 'success');
             } catch (muteErr) {
             }
 
@@ -446,17 +449,17 @@ export async function handleUnsubscribe() {
                             rkey: rkey
                         })
                     });
-                    log(`Block-Abonnement aufgehoben.`, 'success');
+                    log(t('lists_tools.block_abonnement_aufgehoben'), 'success');
                 }
             } catch (blockErr) {
             }
             
-            log(`Abonnements für Liste gelöscht: ${listUri}`, 'success');
-            alert(`Abonnements für diese Liste wurden erfolgreich aufgehoben.`);
+            log(t('lists_tools.abonnements_fuer_liste_geloescht', { listUri }), 'success');
+            alert(t('lists_tools.abonnements_fuer_diese_liste_wurden'));
         }
         fetchMyLists();
     } catch (err) {
-        log(`Fehler beim Deabonnieren: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('lists_tools.fehler_beim_deabonnieren', { error: getErrorMessage(err) }), 'error');
+        alert(t('lists_tools.fehler', { error: getErrorMessage(err) }));
     }
 }

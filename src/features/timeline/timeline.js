@@ -6,6 +6,7 @@ import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // --- 3. TIMELINE SIFTER LOGIC ---
 export function initTimelineTab() {
@@ -40,7 +41,7 @@ export async function fetchTimelineFeed() {
     DOM.emptyTimeline.classList.add('hidden');
     DOM.timelineListGrid.classList.add('hidden');
     
-    log('Lade Timeline-Beiträge zur Analyse...', 'system');
+    log(t('timeline.lade_timeline_beitraege_zur_analyse'), 'system');
     
     try {
         state.timelineActors = [];
@@ -85,7 +86,7 @@ export async function fetchTimelineFeed() {
                 feedItems = res.feed || [];
             }
             
-            log(`${feedItems.length} Beiträge geladen. Analysiere Verteilung...`, 'info');
+            log(t('timeline.beitraege_geladen_analysiere_verteilung', { count: feedItems.length }), 'info');
             
             const actorMap = new Map();
             
@@ -121,7 +122,7 @@ export async function fetchTimelineFeed() {
                 state.timelineActors = [];
             } else {
                 const uniqueDids = actors.map(a => a.did);
-                log(`Lade Profile für ${actors.length} Timeline-Benutzer...`, 'info');
+                log(t('timeline.lade_profile_fuer_timeline_benutzer', { count: actors.length }), 'info');
                 const profiles = await fetchDetailedProfiles(uniqueDids.slice(0, 100));
                 
                 const blockedDids = new Set(state.blockedUsers.filter(u => u.status !== 'unblocked').map(u => u.did));
@@ -163,11 +164,11 @@ export async function fetchTimelineFeed() {
         
         updateTimelineStats();
         renderTimelineActors();
-        log('Timeline-Analyse abgeschlossen.', 'success');
+        log(t('timeline.timeline_analyse_abgeschlossen'), 'success');
         
     } catch (err) {
-        log(`Fehler bei Timeline-Analyse: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('timeline.fehler_bei_timeline_analyse', { error: getErrorMessage(err) }), 'error');
+        alert(t('timeline.fehler', { error: getErrorMessage(err) }));
     } finally {
         DOM.btnAnalyzeFeed.disabled = false;
         DOM.btnAnalyzeFeed.querySelector('.spinner').classList.add('hidden');
@@ -220,21 +221,21 @@ export function renderTimelineActors() {
         if (user.status === 'muted') statusClass = 'inactive';
         card.className = `tl-card fade-in ${statusClass}`;
         
-        let relationLabel = 'Keine';
+        let relationLabel = t('timeline.keine');
         if (user.relation === 'blocked') {
-            relationLabel = 'Blockiert';
+            relationLabel = t('timeline.blockiert');
         } else if (user.relation === 'mutual') {
-            relationLabel = 'Mutual';
+            relationLabel = t('timeline.mutual');
         } else if (user.relation === 'following') {
-            relationLabel = 'Folge ich';
+            relationLabel = t('timeline.folge_ich');
         } else if (user.relation === 'follower') {
-            relationLabel = 'Folgt mir';
+            relationLabel = t('timeline.folgt_mir');
         }
         
         if (user.status === 'processing') {
             relationLabel = 'Mute...';
         } else if (user.status === 'muted') {
-            relationLabel = 'Stumm ✓';
+            relationLabel = t('timeline.stumm');
         }
         
         
@@ -245,8 +246,8 @@ export function renderTimelineActors() {
         const isInteractive = user.status !== 'muted' && user.relation !== 'blocked';
         
         const quoteInfo = user.quoteCount > 0 
-            ? html`<div class="tl-post-count">${user.quoteCount}/${user.postsCount} Quote-Posts</div>` 
-            : html`<div class="tl-post-count">${user.repostCount}/${user.postsCount} Posts sind Reposts
+            ? html`<div class="tl-post-count">${t('timeline.quote_posts', { quotes: user.quoteCount, posts: user.postsCount })}</div>` 
+            : html`<div class="tl-post-count">${t('timeline.reposts_von_posts', { reposts: user.repostCount, posts: user.postsCount })}
                <span class="tl-repost-pct" style="color:${repostBarColor}">${repostPct}%</span></div>
                <div class="tl-progress-bar-wrap"><div class="tl-progress-bar" style="width:${repostBarWidth}%; background:${repostBarColor}"></div></div>`;
         
@@ -263,7 +264,7 @@ export function renderTimelineActors() {
             ${quoteInfo}
             <div class="tl-relation-row">
                 <span class="tl-relation-badge tl-relation-${user.relation}">${relationLabel}</span>
-                ${user.status === 'muted' ? html`<span class="tl-relation-badge tl-relation-muted">Stumm ✓</span>` : ''}
+                ${user.status === 'muted' ? html`<span class="tl-relation-badge tl-relation-muted">${t('timeline.stumm')}</span>` : ''}
             </div>
         `;
         

@@ -1,11 +1,12 @@
 import { MAX_BATCH, createWrite, deleteWrite, writeCost } from '../../shared/batch-writes-core.js';
+import { t } from '../../shared/i18n.js';
 
 /* Shared, durable execution for account batch actions. No credentials are persisted. */
 export const SafetyCore = (() => {
     // Record-based actions go out in bundles via applyWrites; mutes and soft-blocks stay per account.
     const BATCHED = { block: 'app.bsky.graph.block', unblock: 'app.bsky.graph.block', follow: 'app.bsky.graph.follow', unfollow: 'app.bsky.graph.follow' };
     const rkeyOf = record => record.uri.split('/').pop();
-    const labels = { block: 'Blockieren', unblock: 'Entblocken', mute: 'Stummschalten', unmute: 'Stummschaltung aufheben', follow: 'Folgen', unfollow: 'Entfolgen', softblock: 'Soft-Block', convert: 'Block in Stummschaltung umwandeln' };
+    const labels = { block: t('safety.blockieren'), unblock: t('safety.entblocken'), mute: t('safety.stummschalten'), unmute: t('safety.stummschaltung_aufheben'), follow: t('safety.folgen'), unfollow: t('safety.entfolgen'), softblock: t('safety.soft_block'), convert: t('safety.block_in_stummschaltung_umwandeln') };
     const defaults = () => Object.fromEntries(Object.keys(labels).map(action => [action, {
         whitelist: action !== 'follow', mutual: ['block', 'unfollow', 'softblock'].includes(action),
         following: action === 'block', follower: action === 'block'
@@ -15,15 +16,15 @@ export const SafetyCore = (() => {
         const found = new Set();
         for (const name of actions) {
             const rule = rules[name];
-            if (rule.whitelist && contacts.whitelist.has(did)) found.add('Whitelist');
-            if (rule.mutual && contacts.following.has(did) && contacts.followers.has(did)) found.add('Gegenseitiger Kontakt');
-            if (rule.following && contacts.following.has(did)) found.add('Gefolgtes Konto');
-            if (rule.follower && contacts.followers.has(did)) found.add('Folgt dir');
+            if (rule.whitelist && contacts.whitelist.has(did)) found.add(t('safety.reason_whitelist'));
+            if (rule.mutual && contacts.following.has(did) && contacts.followers.has(did)) found.add(t('safety.reason_mutual'));
+            if (rule.following && contacts.following.has(did)) found.add(t('safety.reason_following'));
+            if (rule.follower && contacts.followers.has(did)) found.add(t('safety.reason_follower'));
         }
         return [...found];
     }
     function createJob(owner, server, action, users, simulation) {
-        if (!labels[action]) throw new Error('Unbekannte Aktion');
+        if (!labels[action]) throw new Error(t('safety.unbekannte_aktion'));
         return { version: 1, id: crypto.randomUUID(), owner, server, action, simulation, status: 'paused', createdAt: new Date().toISOString(),
             items: [...new Map(users.map(u => [u.did, u])).values()].map(u => ({ did: u.did, handle: u.handle || u.did,
                 status: 'pending', key: 'cth-' + crypto.randomUUID(), phase: 'initial' })) };
@@ -42,7 +43,7 @@ export const SafetyCore = (() => {
                 const data = await this.request('com.atproto.repo.listRecords', { repo: this.job.owner, collection, limit: 100, ...(cursor ? { cursor } : {}) });
                 records.push(...(data.records || []));
                 cursor = data.cursor;
-                if (cursor && cursors.has(cursor)) throw new Error('Wiederholter Cursor beim Kontoabgleich');
+                if (cursor && cursors.has(cursor)) throw new Error(t('safety.wiederholter_cursor_beim_kontoabgleich'));
                 cursors.add(cursor);
             } while (cursor);
             return records;
@@ -90,7 +91,7 @@ export const SafetyCore = (() => {
             if (action === 'softblock') {
                 // A pre-existing block belongs to the user; never remove it as a temporary block.
                 const existing = this.blocks.filter(r => r.value.subject === item.did);
-                if (existing.some(r => r.uri.split('/').pop() !== item.key)) throw new Error('Bereits blockiert: bestehenden Block unverändert gelassen.');
+                if (existing.some(r => r.uri.split('/').pop() !== item.key)) throw new Error(t('safety.bereits_blockiert_bestehenden_block_unve'));
                 if (item.phase === 'initial') { item.phase = 'creating'; this.persist(this.job); }
                 if (item.phase === 'creating') {
                     await this.create(block, item, this.blocks);

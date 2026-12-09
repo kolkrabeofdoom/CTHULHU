@@ -2,6 +2,7 @@
 import { apiFetch, getErrorMessage } from './api.js';
 import { log } from './log.js';
 import { state } from './state.js';
+import { t } from './i18n.js';
 
 export async function fetchDetailedProfiles(dids) {
     if (dids.length === 0) return [];
@@ -22,7 +23,7 @@ export async function fetchDetailedProfiles(dids) {
             }
             await new Promise(resolve => setTimeout(resolve, 100)); // minor throttle
         } catch (err) {
-            log(`Warnung bei Batch-Profilabruf: ${getErrorMessage(err)}`, 'warning');
+            log(t('profiles.warnung_bei_batch_profilabruf', { error: getErrorMessage(err) }), 'warning');
         }
     }
     return allProfiles;

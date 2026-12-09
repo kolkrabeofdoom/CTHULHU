@@ -1,5 +1,6 @@
 import { TestLabCore } from './test-lab-core.js';
 import { safetyPanelSlots } from '../safety/safety-panel.js';
+import { t } from '../../shared/i18n.js';
 
 export const cthulhuTestLab = (() => {
     const STORAGE_KEY = 'cthulhu_test_lab_v1';
@@ -22,24 +23,24 @@ export const cthulhuTestLab = (() => {
     }
     function describe(value) {
         const scenario = TestLabCore.normalize(value);
-        if (!scenario.kind) return 'Kein Szenario aktiv.';
-        const suffix = scenario.remaining ? ` Noch ${scenario.remaining} Konto wird vorher erfolgreich simuliert.` : ' Der nächste ausführbare Eintrag löst den Fehler aus.';
-        return `Aktiv: ${TestLabCore.scenarios[scenario.kind].label}.${suffix}`;
+        if (!scenario.kind) return t('testlab_ui.kein_szenario_aktiv');
+        const suffix = scenario.remaining ? ' ' + t('testlab_ui.noch_konto_wird_vorher_erfolgreich', { remaining: scenario.remaining }) : ' ' + t('testlab_ui.der_naechste_ausfuehrbare_eintrag_loest');
+        return t('testlab_ui.aktiv', { label: TestLabCore.scenarios[scenario.kind].label, suffix });
     }
     function render(value = load()) { if (status) status.textContent = describe(value); }
 
     if (enabled) {
         const panel = make('details', null, 'test-lab-panel');
-        panel.append(make('summary', 'Fehlerlabor · nur Testmodus'));
-        panel.append(make('p', 'Das gewählte Szenario beeinflusst genau die nächste simulierte Massenaktion. Nach der kontrollierten Pause ist es verbraucht; „Abgleichen & fortsetzen“ führt den Auftrag anschließend normal zu Ende. Keine Bluesky-Aktion wird gesendet.'));
+        panel.append(make('summary', t('testlab_ui.fehlerlabor_nur_testmodus')));
+        panel.append(make('p', t('testlab_ui.das_gewaehlte_szenario_beeinflusst_genau')));
         const controls = make('div', null, 'test-lab-controls');
         const select = make('select');
-        select.setAttribute('aria-label', 'Fehlerszenario wählen');
+        select.setAttribute('aria-label', t('testlab_ui.fehlerszenario_waehlen'));
         for (const [value, scenario] of Object.entries(TestLabCore.scenarios)) {
             const option = make('option', scenario.label); option.value = value; select.append(option);
         }
-        const arm = make('button', 'Für nächste Aktion aktivieren', 'btn btn-small btn-secondary'); arm.type = 'button';
-        const disarm = make('button', 'Szenario deaktivieren', 'btn btn-small btn-secondary'); disarm.type = 'button';
+        const arm = make('button', t('testlab_ui.fuer_naechste_aktion_aktivieren'), 'btn btn-small btn-secondary'); arm.type = 'button';
+        const disarm = make('button', t('testlab_ui.szenario_deaktivieren'), 'btn btn-small btn-secondary'); disarm.type = 'button';
         status = make('p', '', 'test-lab-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
         arm.addEventListener('click', () => {
             try { const next = TestLabCore.arm(select.value); save(next); render(next); }
@@ -47,7 +48,7 @@ export const cthulhuTestLab = (() => {
         });
         disarm.addEventListener('click', () => {
             try { const next = TestLabCore.idle(); save(next); render(next); }
-            catch (error) { status.textContent = 'Szenario konnte nicht deaktiviert werden: ' + error.message; }
+            catch (error) { status.textContent = t('testlab_ui.szenario_konnte_nicht_deaktiviert_werden', { error: error.message }); }
         });
         controls.append(select, arm, disarm); panel.append(controls, status);
         safetyPanelSlots.testLab.append(panel);
@@ -57,7 +58,7 @@ export const cthulhuTestLab = (() => {
     async function beforeItem(job) {
         if (!enabled || !job?.simulation) return;
         const result = TestLabCore.advance(load());
-        try { save(result.next); } catch (error) { throw new Error('Fehlerlabor konnte seinen Zustand nicht speichern: ' + error.message); }
+        try { save(result.next); } catch (error) { throw new Error(t('testlab_ui.fehlerlabor_konnte_seinen_zustand_nicht', { error: error.message })); }
         render(result.next);
         if (result.error) throw new Error('[Fehlerlabor] ' + result.error);
     }

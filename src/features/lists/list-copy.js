@@ -3,6 +3,7 @@ import { fetchMyLists } from './list-loading.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
+import { fetchAllPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
@@ -189,25 +190,9 @@ export async function mergeSelectedLists() {
             DOM.inputMergeListName.value = '';
             
         } else {
-            const items1 = [];
-            let cursor = '';
-            do {
-                let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri1)}&limit=100`;
-                if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                const res = await apiFetch(url);
-                if (res.items) items1.push(...res.items);
-                cursor = res.cursor;
-            } while (cursor);
-            
-            const items2 = [];
-            cursor = '';
-            do {
-                let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri2)}&limit=100`;
-                if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                const res = await apiFetch(url);
-                if (res.items) items2.push(...res.items);
-                cursor = res.cursor;
-            } while (cursor);
+            const listUrl = uri => `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(uri)}&limit=100`;
+            const { items: items1 } = await fetchAllPages(listUrl(listUri1), 'items');
+            const { items: items2 } = await fetchAllPages(listUrl(listUri2), 'items');
             
             const unionMap = new Map();
             items1.forEach(it => unionMap.set(it.subject.did, it.subject));

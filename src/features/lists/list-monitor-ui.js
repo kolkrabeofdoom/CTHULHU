@@ -1,6 +1,6 @@
 import { ListMonitorCore } from './list-monitor-core.js';
-import { apiFetch } from '../../shared/api.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
+import { fetchPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { readStoredWhitelist } from '../../shared/whitelist-store.js';
 import { t } from '../../shared/i18n.js';
@@ -85,18 +85,16 @@ export const listMonitorUI = (() => {
     }
     async function fetchMembers(list, hasBaseline, scope) {
         if (state.session.did === 'did:plc:testuser123') { await new Promise(resolve => setTimeout(resolve, 200)); return mockMembers(list, hasBaseline); }
-        const members = [], cursors = new Set(); let cursor = '', pages = 0;
-        do {
-            let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(list.uri)}&limit=100`;
-            if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-            const data = await apiFetch(url);
-            assertScope(scope);
-            for (const item of data.items || []) members.push({ did: item.subject.did, handle: item.subject.handle, displayName: item.subject.displayName || '' });
-            cursor = data.cursor || ''; pages++;
-            if (cursor && cursors.has(cursor)) throw new Error(t('listmonitor_ui.die_liste_lieferte_wiederholt_dieselbe'));
-            cursors.add(cursor);
-            if (pages > 500) throw new Error(t('listmonitor_ui.die_liste_ueberschreitet_die_sichere'));
-        } while (cursor);
+        const members = [];
+        const { truncated } = await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(list.uri)}&limit=100`, {
+            maxPages: 500,
+            repeatedCursorError: () => new Error(t('listmonitor_ui.die_liste_lieferte_wiederholt_dieselbe')),
+            onPage: data => {
+                assertScope(scope);
+                for (const item of data.items || []) members.push({ did: item.subject.did, handle: item.subject.handle, displayName: item.subject.displayName || '' });
+            }
+        });
+        if (truncated) throw new Error(t('listmonitor_ui.die_liste_ueberschreitet_die_sichere'));
         return members;
     }
     async function withLock(scope, action) {

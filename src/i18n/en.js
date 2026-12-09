@@ -1231,5 +1231,8 @@ export default {
 
     "overlap.folgt_zielen": "👥 Follows {targets}",
 
-    "whitelist.schutz_aufheben": "Remove protection"
+    "whitelist.schutz_aufheben": "Remove protection",
+
+    // Paging
+    "paginate.wiederholte_seite": "The server returned the same page again. The list is incomplete, please try again."
 };

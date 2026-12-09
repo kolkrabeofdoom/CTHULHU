@@ -1232,5 +1232,8 @@ export default {
 
     "overlap.folgt_zielen": "👥 Folgt {targets}",
 
-    "whitelist.schutz_aufheben": "Schutz wegdoon"
+    "whitelist.schutz_aufheben": "Schutz wegdoon",
+
+    // Sietenwiese Laaden
+    "paginate.wiederholte_seite": "De Server häff wedder dieselbe Siete schickt. De Liste is nich vullständig, versöök dat bitte nochmaol."
 };

@@ -1235,5 +1235,8 @@ export default {
 
     "overlap.folgt_zielen": "👥 Folgt {targets}",
 
-    "whitelist.schutz_aufheben": "Schutz aufheben"
+    "whitelist.schutz_aufheben": "Schutz aufheben",
+
+    // Seitenweises Laden
+    "paginate.wiederholte_seite": "Der Server lieferte wiederholt dieselbe Seite. Die Liste ist unvollständig, bitte erneut versuchen."
 };

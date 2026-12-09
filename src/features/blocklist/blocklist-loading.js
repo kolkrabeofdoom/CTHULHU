@@ -1,38 +1,24 @@
 // Block-Entferner: Blockliste vom Server laden.
 import { renderBlocklist, setActionButtonsDisabled, updateStats } from './blocklist-view.js';
 import { generateBlocklistChart } from './chart.js';
-import { apiFetch, getErrorMessage, parseRkey } from '../../shared/api.js';
+import { getErrorMessage, parseRkey } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
+import { fetchPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
 export async function fetchRepoBlockRkeys() {
     state.repoRkeys = new Set();
-    let cursor = '';
-    let pageCount = 1;
     
     try {
-        do {
-            let url = `${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.block&limit=100`;
-            if (cursor) {
-                url += `&cursor=${encodeURIComponent(cursor)}`;
+        const url = `${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.block&limit=100`;
+        await fetchPages(url, {
+            maxPages: 150,
+            onPage: data => {
+                (data.records || []).forEach(r => state.repoRkeys.add(r.uri.split('/').pop()));
             }
-            
-            const data = await apiFetch(url);
-            const records = data.records || [];
-            
-            records.forEach(r => {
-                const rkey = r.uri.split('/').pop();
-                state.repoRkeys.add(rkey);
-            });
-            
-            cursor = data.cursor;
-            pageCount++;
-            
-            if (pageCount > 150) break; // safety break
-            
-        } while (cursor);
+        });
         
         log(t('bl_loading.repository_abgleich_abgeschlossen_aktive', { size: state.repoRkeys.size }), 'info');
     } catch (err) {
@@ -51,20 +37,11 @@ export async function fetchAllBlocks() {
     
     log(t('bl_loading.rufe_blockierte_konten_ab'), 'system');
     
-    let cursor = '';
-    let pageCount = 1;
-    
     try {
         state.abortController = new AbortController();
+        DOM.loadingCursorText.textContent = t('bl_loading.hole_seite', { pageCount: 1 });
         
-        do {
-            DOM.loadingCursorText.textContent = t('bl_loading.hole_seite', { pageCount });
-            let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getBlocks?limit=100`;
-            if (cursor) {
-                url += `&cursor=${encodeURIComponent(cursor)}`;
-            }
-            
-            const data = await apiFetch(url);
+        const { truncated } = await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getBlocks?limit=100`, { maxPages: 100, onPage: (data, pageCount) => {
             const blocks = data.blocks || [];
             
             log(t('bl_loading.seite_block_s_geladen', { pageCount, count: blocks.length }), 'info');
@@ -83,16 +60,9 @@ export async function fetchAllBlocks() {
                 });
             });
             
-            cursor = data.cursor;
-            pageCount++;
-            
-            // Safety break just in case
-            if (pageCount > 100) {
-                log(t('bl_loading.warnung_zu_viele_block_seiten'), 'warning');
-                break;
-            }
-            
-        } while (cursor);
+            if (data.cursor) DOM.loadingCursorText.textContent = t('bl_loading.hole_seite', { pageCount: pageCount + 1 });
+        } });
+        if (truncated) log(t('bl_loading.warnung_zu_viele_block_seiten'), 'warning');
         
         log(t('bl_loading.blockliste_vollstaendig_geladen_gesamt_b', { count: state.blockedUsers.length }), 'success');
         

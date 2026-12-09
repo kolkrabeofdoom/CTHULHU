@@ -1,10 +1,11 @@
 // Listen-Manager: eigene Listen und Mitglieder laden.
 import { populateBlockerListsDropdown } from '../blocker/blocker-lists.js';
 import { renderListMembers, updateListsStats } from './list-view.js';
-import { apiFetch, getErrorMessage } from '../../shared/api.js';
+import { getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
+import { fetchAllPages } from '../../shared/paginate.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
@@ -25,19 +26,10 @@ export async function fetchMyLists() {
             ];
         } else {
             const fetchListPages = async (method, params = '') => {
-                const result = [];
-                const seenCursors = new Set();
-                let cursor = '';
-                do {
-                    let url = `${state.session.serverUrl}/xrpc/${method}?limit=100${params}`;
-                    if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                    const page = await apiFetch(url);
-                    result.push(...(page.lists || []));
-                    cursor = page.cursor || '';
-                    if (cursor && seenCursors.has(cursor)) throw new Error(t('lists_loading.lieferte_wiederholt_dieselbe_seite', { method }));
-                    seenCursors.add(cursor);
-                } while (cursor);
-                return result;
+                const { items } = await fetchAllPages(`${state.session.serverUrl}/xrpc/${method}?limit=100${params}`, 'lists', {
+                    repeatedCursorError: () => new Error(t('lists_loading.lieferte_wiederholt_dieselbe_seite', { method }))
+                });
+                return items;
             };
             const ownLists = await fetchListPages('app.bsky.graph.getLists', `&actor=${encodeURIComponent(state.session.did)}`);
             const lists = ownLists.map(list => ({ ...list, subscriptionKinds: [] }));
@@ -197,17 +189,7 @@ export async function fetchListMembers() {
             });
             
         } else {
-            let cursor = '';
-            const items = [];
-            do {
-                let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri)}&limit=100`;
-                if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                const res = await apiFetch(url);
-                if (res.items) {
-                    items.push(...res.items);
-                }
-                cursor = res.cursor;
-            } while (cursor);
+            const { items } = await fetchAllPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri)}&limit=100`, 'items');
             
             const uniqueDids = items.map(it => it.subject.did);
             const profiles = await fetchDetailedProfiles(uniqueDids);

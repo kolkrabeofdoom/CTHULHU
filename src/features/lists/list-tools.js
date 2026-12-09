@@ -7,6 +7,7 @@ import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
+import { fetchAllPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
@@ -206,23 +207,15 @@ export async function compareSelectedLists() {
                 ];
             }
         } else {
-            let cursor = '';
-            do {
-                let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri2)}&limit=100`;
-                if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                const res = await apiFetch(url);
-                if (res.items) {
-                    res.items.forEach(it => {
-                        compareItems.push({
-                            did: it.subject.did,
-                            handle: it.subject.handle,
-                            displayName: it.subject.displayName || it.subject.handle,
-                            avatar: it.subject.avatar || ''
-                        });
-                    });
-                }
-                cursor = res.cursor;
-            } while (cursor);
+            const { items } = await fetchAllPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri2)}&limit=100`, 'items');
+            items.forEach(it => {
+                compareItems.push({
+                    did: it.subject.did,
+                    handle: it.subject.handle,
+                    displayName: it.subject.displayName || it.subject.handle,
+                    avatar: it.subject.avatar || ''
+                });
+            });
         }
 
         const primaryMap = new Map(state.selectedListMembers.map(m => [m.did, m]));

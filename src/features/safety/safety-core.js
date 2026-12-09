@@ -1,4 +1,5 @@
 import { MAX_BATCH, createWrite, deleteWrite, writeCost } from '../../shared/batch-writes-core.js';
+import { collectPages } from '../../shared/paginate-core.js';
 import { t } from '../../shared/i18n.js';
 
 /* Shared, durable execution for account batch actions. No credentials are persisted. */
@@ -36,17 +37,11 @@ export const SafetyCore = (() => {
         }
         persist(job) { this.save(job); this.onChange(job); }
         async records(collection) {
-            const records = [];
-            const cursors = new Set();
-            let cursor = '';
-            do {
-                const data = await this.request('com.atproto.repo.listRecords', { repo: this.job.owner, collection, limit: 100, ...(cursor ? { cursor } : {}) });
-                records.push(...(data.records || []));
-                cursor = data.cursor;
-                if (cursor && cursors.has(cursor)) throw new Error(t('safety.wiederholter_cursor_beim_kontoabgleich'));
-                cursors.add(cursor);
-            } while (cursor);
-            return records;
+            const { items } = await collectPages(
+                cursor => this.request('com.atproto.repo.listRecords', { repo: this.job.owner, collection, limit: 100, ...(cursor ? { cursor } : {}) }),
+                'records',
+                { repeatedCursorError: () => new Error(t('safety.wiederholter_cursor_beim_kontoabgleich')) });
+            return items;
         }
         async refresh() {
             this.blocks = await this.records('app.bsky.graph.block');

@@ -1,5 +1,6 @@
 // Eigene Follows und Follower laden (Grundlage für Schutzregeln).
 import { recalculateRelationships, renderTargetFollowers } from '../features/followers/follower-view.js';
+import { followersState } from '../features/followers/followers-state.js';
 import { getErrorMessage, parseRkey } from './api.js';
 import { DOM } from './dom.js';
 import { log } from './log.js';
@@ -28,7 +29,7 @@ export async function fetchMyFollowsAndFollowers() {
         DOM.ownDataStatusText.textContent = t('contacts.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
         log(t('contacts.mock_eigene_follows_follower_geladen'), 'success');
         DOM.btnReloadOwnData.disabled = false;
-        if (state.targetFollowers.length > 0) {
+        if (followersState.targetFollowers.length > 0) {
             recalculateRelationships();
             renderTargetFollowers();
         }
@@ -64,7 +65,7 @@ export async function fetchMyFollowsAndFollowers() {
         DOM.ownDataStatusText.textContent = t('contacts.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
         
         // Re-evaluate target followers relationship if loaded
-        if (state.targetFollowers.length > 0) {
+        if (followersState.targetFollowers.length > 0) {
             recalculateRelationships();
             renderTargetFollowers();
         }

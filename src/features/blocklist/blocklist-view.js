@@ -1,26 +1,28 @@
 // Block-Entferner: Zähler, Kartenliste und Kartenzustand.
 import { toggleWhitelist } from '../whitelist/whitelist.js';
+import { blocklistState } from './blocklist-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 // Update global stats display
 export function updateStats() {
-    state.stats.total = state.blockedUsers.length;
-    state.stats.selected = state.blockedUsers.filter(u => u.selected && u.status !== 'unblocked').length;
-    state.stats.success = state.blockedUsers.filter(u => u.status === 'unblocked').length;
-    state.stats.error = state.blockedUsers.filter(u => u.status === 'error').length;
+    blocklistState.stats.total = state.blockedUsers.length;
+    blocklistState.stats.selected = state.blockedUsers.filter(u => u.selected && u.status !== 'unblocked').length;
+    blocklistState.stats.success = state.blockedUsers.filter(u => u.status === 'unblocked').length;
+    blocklistState.stats.error = state.blockedUsers.filter(u => u.status === 'error').length;
     
-    DOM.statTotal.textContent = state.stats.total;
-    DOM.statSelected.textContent = state.stats.selected;
-    DOM.statSuccess.textContent = state.stats.success;
-    DOM.statError.textContent = state.stats.error;
+    DOM.statTotal.textContent = blocklistState.stats.total;
+    DOM.statSelected.textContent = blocklistState.stats.selected;
+    DOM.statSuccess.textContent = blocklistState.stats.success;
+    DOM.statError.textContent = blocklistState.stats.error;
     
     // Update progress bar
-    if (state.isProcessing) {
-        const processed = state.stats.success + state.stats.error;
-        const totalToProcess = processed + state.queue.length;
+    if (blocklistState.isProcessing) {
+        const processed = blocklistState.stats.success + blocklistState.stats.error;
+        const totalToProcess = processed + blocklistState.queue.length;
         const percentage = totalToProcess > 0 ? (processed / totalToProcess) * 100 : 0;
         
         DOM.progressBar.style.width = `${percentage}%`;
@@ -88,14 +90,14 @@ export function renderBlocklist() {
     DOM.blockListGrid.classList.remove('hidden');
     
     filtered.forEach(user => {
-        const isPhantom = !state.repoRkeys.has(user.rkey);
+        const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
         const isWhitelisted = state.whitelist && state.whitelist.has(user.did);
         const card = document.createElement('div');
         card.className = `block-item fade-in ${user.status} ${isPhantom ? 'phantom' : ''} ${isWhitelisted ? 'whitelisted' : ''}`;
         card.id = `block-card-${user.did.replace(':', '_')}`;
         
         // Selection is reviewed against the action-specific policy in the shared preview.
-        const isInteractive = user.status === 'blocked' && !state.isProcessing;
+        const isInteractive = user.status === 'blocked' && !blocklistState.isProcessing;
         const disabledAttr = isInteractive ? '' : 'disabled';
         
         let statusLabel = t('bl_view.blockiert');
@@ -140,7 +142,7 @@ export function renderBlocklist() {
                 <div class="block-date" style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">${t('bl_view.blockiert_am', { date: blockDate })}</div>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-                <button type="button" class="btn-whitelist-toggle ${isWhitelisted ? 'active' : ''}" data-did="${user.did}" title="${isWhitelisted ? t('bl_view.schutz_aufheben_whitelist') : t('bl_view.schutz_aktivieren_whitelist')}" ${state.isProcessing ? 'disabled' : ''}>
+                <button type="button" class="btn-whitelist-toggle ${isWhitelisted ? 'active' : ''}" data-did="${user.did}" title="${isWhitelisted ? t('bl_view.schutz_aufheben_whitelist') : t('bl_view.schutz_aktivieren_whitelist')}" ${blocklistState.isProcessing ? 'disabled' : ''}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="${isWhitelisted ? '#60a5fa' : 'none'}" stroke="${isWhitelisted ? '#60a5fa' : 'currentColor'}" stroke-width="2" style="vertical-align: middle;">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     </svg>
@@ -162,7 +164,7 @@ export function renderBlocklist() {
         const whitelistToggleBtn = card.querySelector('.btn-whitelist-toggle');
         if (whitelistToggleBtn) {
             whitelistToggleBtn.addEventListener('click', () => {
-                if (state.isProcessing) return;
+                if (blocklistState.isProcessing) return;
                 toggleWhitelist(user.did, user.handle);
             });
         }
@@ -205,7 +207,7 @@ export function updateUserCardUI(user) {
     const safeId = user.did.replace(':', '_');
     const card = document.getElementById(`block-card-${safeId}`);
     if (card) {
-        const isPhantom = !state.repoRkeys.has(user.rkey);
+        const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
         card.className = `block-item fade-in ${user.status} ${isPhantom ? 'phantom' : ''}`;
         
         const badge = card.querySelector('.block-status-badge');
@@ -225,7 +227,10 @@ export function updateUserCardUI(user) {
         const checkbox = card.querySelector('input[type="checkbox"]');
         if (checkbox) {
             checkbox.checked = user.selected;
-            checkbox.disabled = !(!state.isProcessing && user.status === 'blocked');
+            checkbox.disabled = !(!blocklistState.isProcessing && user.status === 'blocked');
         }
     }
 }
+
+// Nach dem Abmelden Zähler auf null setzen.
+onStoresReset(() => updateStats());

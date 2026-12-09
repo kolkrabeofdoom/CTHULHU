@@ -1,17 +1,19 @@
 // Follower-Abgleich: Beziehungen, Filter, Karten und Zähler.
+import { followersState } from './followers-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 export function updateFollowerStats() {
-    const loadedCount = state.targetFollowers.length;
+    const loadedCount = followersState.targetFollowers.length;
     const filtered = getFilteredTargetFollowers();
     
-    if (state.followerMode === 'copy') {
+    if (followersState.mode === 'copy') {
         const selectedCount = filtered.filter(f => f.selected && f.relation !== 'following' && f.relation !== 'mutual' && f.relation !== 'blocked' && f.status !== 'followed').length;
-        const mutualCount = state.targetFollowers.filter(f => f.relation === 'mutual' || f.status === 'followed').length;
-        const blockedCount = state.targetFollowers.filter(f => f.relation === 'blocked').length;
+        const mutualCount = followersState.targetFollowers.filter(f => f.relation === 'mutual' || f.status === 'followed').length;
+        const blockedCount = followersState.targetFollowers.filter(f => f.relation === 'blocked').length;
         
         DOM.statTargetLoaded.textContent = loadedCount;
         DOM.statTargetSelected.textContent = selectedCount;
@@ -20,8 +22,8 @@ export function updateFollowerStats() {
     } else {
         // Cleaner mode: show mutual backfollows vs non-mutuals
         const selectedCount = filtered.filter(f => f.selected && f.status !== 'unfollowed').length;
-        const backfollowsCount = state.targetFollowers.filter(f => f.relation === 'mutual').length;
-        const nonMutualsCount = state.targetFollowers.filter(f => f.relation === 'following').length;
+        const backfollowsCount = followersState.targetFollowers.filter(f => f.relation === 'mutual').length;
+        const nonMutualsCount = followersState.targetFollowers.filter(f => f.relation === 'following').length;
         
         DOM.statTargetLoaded.textContent = loadedCount;
         DOM.statTargetSelected.textContent = selectedCount;
@@ -31,7 +33,7 @@ export function updateFollowerStats() {
 }
 export function recalculateRelationships() {
     const blockedDids = new Set(state.blockedUsers.filter(u => u.status !== 'unblocked').map(u => u.did));
-    state.targetFollowers.forEach(f => {
+    followersState.targetFollowers.forEach(f => {
         if (blockedDids.has(f.did)) {
             f.relation = 'blocked';
         } else if (state.myFollows.has(f.did) && state.myFollowers.has(f.did)) {
@@ -51,7 +53,7 @@ export function getFilteredTargetFollowers() {
     const filterRel = DOM.selectRelationshipFilter.value;
     const filterQuality = DOM.selectQualityFilter.value;
     
-    return state.targetFollowers.filter(f => {
+    return followersState.targetFollowers.filter(f => {
         const details = state.detailedProfilesMap.get(f.did) || {};
         const matchesSearch = f.handle.toLowerCase().includes(query) || 
                               (f.displayName || '').toLowerCase().includes(query) ||
@@ -89,15 +91,15 @@ export function renderTargetFollowers() {
     const filtered = getFilteredTargetFollowers();
     DOM.followerListGrid.innerHTML = '';
     
-    DOM.followerVisibleCountBadge.textContent = `${filtered.length} von ${state.targetFollowers.length} angezeigt`;
+    DOM.followerVisibleCountBadge.textContent = `${filtered.length} von ${followersState.targetFollowers.length} angezeigt`;
     
     if (filtered.length === 0) {
         DOM.followerListGrid.classList.add('hidden');
         DOM.emptyFollowers.classList.remove('hidden');
-        if (state.targetFollowers.length > 0) {
+        if (followersState.targetFollowers.length > 0) {
             DOM.emptyFollowers.querySelector('p').textContent = t('fol_view.keine_profile_entsprechen_deiner_filteru');
         } else {
-            DOM.emptyFollowers.querySelector('p').textContent = state.followerMode === 'copy' 
+            DOM.emptyFollowers.querySelector('p').textContent = followersState.mode === 'copy' 
                 ? t('fol_view.gib_einen_ziel_account_ein')
                 : t('fol_view.klicke_auf_eigene_follows_analysieren');
         }
@@ -127,7 +129,7 @@ export function renderTargetFollowers() {
             relationLabel = t('fol_view.mutual');
             badgeClass = 'block-status-badge mutual';
         } else if (user.relation === 'following') {
-            relationLabel = state.followerMode === 'clean' ? t('fol_view.abonniert') : t('fol_view.folge_ich');
+            relationLabel = followersState.mode === 'clean' ? t('fol_view.abonniert') : t('fol_view.folge_ich');
             badgeClass = 'block-status-badge following';
         } else if (user.relation === 'follower') {
             relationLabel = t('fol_view.folgt_mir');
@@ -135,7 +137,7 @@ export function renderTargetFollowers() {
         }
         
         if (user.status === 'processing') {
-            relationLabel = state.followerMode === 'clean' ? 'Entfolge...' : 'Folge...';
+            relationLabel = followersState.mode === 'clean' ? 'Entfolge...' : 'Folge...';
             badgeClass = 'block-status-badge processing';
         } else if (user.status === 'followed') {
             relationLabel = user.relation === 'follower' ? t('fol_view.mutual_2') : t('fol_view.gefolgt');
@@ -155,10 +157,10 @@ export function renderTargetFollowers() {
             
         // Interactive state check
         let isInteractive = false;
-        if (state.followerMode === 'copy') {
-            isInteractive = user.relation !== 'following' && user.relation !== 'mutual' && user.relation !== 'blocked' && user.status !== 'followed' && !state.isFollowProcessing;
+        if (followersState.mode === 'copy') {
+            isInteractive = user.relation !== 'following' && user.relation !== 'mutual' && user.relation !== 'blocked' && user.status !== 'followed' && !followersState.isProcessing;
         } else {
-            isInteractive = user.status !== 'unfollowed' && !state.isFollowProcessing;
+            isInteractive = user.status !== 'unfollowed' && !followersState.isProcessing;
         }
         
         const disabledAttr = isInteractive ? '' : 'disabled';
@@ -234,7 +236,7 @@ export function updateFollowerCardUI(user) {
             relationLabel = t('fol_view.mutual');
             badgeClass = 'block-status-badge mutual';
         } else if (user.relation === 'following') {
-            relationLabel = state.followerMode === 'clean' ? t('fol_view.abonniert') : t('fol_view.folge_ich');
+            relationLabel = followersState.mode === 'clean' ? t('fol_view.abonniert') : t('fol_view.folge_ich');
             badgeClass = 'block-status-badge following';
         } else if (user.relation === 'follower') {
             relationLabel = t('fol_view.folgt_mir');
@@ -242,7 +244,7 @@ export function updateFollowerCardUI(user) {
         }
         
         if (user.status === 'processing') {
-            relationLabel = state.followerMode === 'clean' ? 'Entfolge...' : 'Folge...';
+            relationLabel = followersState.mode === 'clean' ? 'Entfolge...' : 'Folge...';
             badgeClass = 'block-status-badge processing';
             card.className = 'block-item fade-in processing';
         } else if (user.status === 'followed') {
@@ -273,12 +275,15 @@ export function updateFollowerCardUI(user) {
         if (checkbox) {
             checkbox.checked = user.selected;
             let isInteractive = false;
-            if (state.followerMode === 'copy') {
-                isInteractive = user.relation !== 'following' && user.relation !== 'mutual' && user.relation !== 'blocked' && user.status !== 'followed' && !state.isFollowProcessing;
+            if (followersState.mode === 'copy') {
+                isInteractive = user.relation !== 'following' && user.relation !== 'mutual' && user.relation !== 'blocked' && user.status !== 'followed' && !followersState.isProcessing;
             } else {
-                isInteractive = user.status !== 'unfollowed' && !state.isFollowProcessing;
+                isInteractive = user.status !== 'unfollowed' && !followersState.isProcessing;
             }
             checkbox.disabled = !isInteractive;
         }
     }
 }
+
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => { renderTargetFollowers(); updateFollowerStats(); });

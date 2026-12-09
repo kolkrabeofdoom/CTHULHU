@@ -1,10 +1,11 @@
 // „Daten sichern & übernehmen“ auf dem Anmeldebildschirm.
 // Damit ziehen Whitelist, Verlauf & Co. aus der Browser-Version in die Desktop-App um.
-import { collect, parse, plan, restore } from './backup-core.js';
+import { collectAll, combinedStorage, parse, plan, restoreAll } from './backup-core.js';
 import { loadSavedProfiles } from '../auth/saved-profiles.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { isDesktop } from '../../shared/platform.js';
+import { kv } from '../../shared/kv-store.js';
 import { t } from '../../shared/i18n.js';
 
 function make(tag, text, className) {
@@ -42,9 +43,9 @@ export function initBackupPanel() {
     fileInput.accept = '.json,application/json';
     fileInput.hidden = true;
 
-    exportButton.addEventListener('click', () => {
+    exportButton.addEventListener('click', async () => {
         try {
-            const backup = collect(localStorage);
+            const backup = await collectAll(localStorage, kv);
             const count = Object.keys(backup.entries).length;
             if (!count) { status.textContent = t('backup_ui.es_gibt_noch_keine_lokalen'); return; }
             download(`cthulhu-sicherung-${backup.createdAt.slice(0, 10)}.json`, JSON.stringify(backup, null, 2));
@@ -62,13 +63,13 @@ export function initBackupPanel() {
         if (!file) return;
         try {
             const { entries, skipped, createdAt } = parse(await file.text());
-            const preview = plan(localStorage, entries);
+            const preview = plan(await combinedStorage(localStorage, kv), entries);
             const changes = preview.added.length + preview.overwritten.length;
             if (!changes) { status.textContent = t('backup_ui.alle_daten_aus_der_sicherung'); return; }
             const when = createdAt ? ' ' + t('backup_ui.vom', { date: new Date(createdAt).toLocaleString(t.locale) }) : '';
             const question = t('backup_ui.sicherung_uebernehmen_neue_eintraege_vor', { when, count: preview.added.length, count2: preview.overwritten.length, count3: preview.unchanged.length });
             if (!confirm(question)) { status.textContent = t('backup_ui.uebernahme_abgebrochen'); return; }
-            restore(localStorage, entries);
+            await restoreAll(localStorage, kv, entries);
             loadSavedProfiles();
             status.textContent = t('backup_ui.eintraege_uebernommen_sie_gelten_ab', { changes, skipped: skipped.length ? t('backup_ui.unbekannte_uebersprungen', { count: skipped.length }) : '' });
             log(t('backup_ui.sicherung_uebernommen_neu_ersetzt', { count: preview.added.length, count2: preview.overwritten.length }), 'success');

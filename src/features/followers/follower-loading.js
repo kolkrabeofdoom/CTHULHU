@@ -1,5 +1,6 @@
 // Follower-Abgleich: Follower des Ziel-Kontos und eigene Follows laden.
 import { renderTargetFollowers, updateFollowerStats } from './follower-view.js';
+import { followersState } from './followers-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
@@ -15,9 +16,9 @@ export async function fetchTargetFollowers(append = false) {
     if (!target) return;
     
     if (!append) {
-        state.targetFollowers = [];
-        state.targetCursor = '';
-        state.targetSourceTargetDid = '';
+        followersState.targetFollowers = [];
+        followersState.targetCursor = '';
+        followersState.targetDid = '';
         DOM.followerListGrid.innerHTML = '';
         DOM.btnLoadTarget.disabled = true;
         DOM.btnLoadTarget.querySelector('span').classList.add('hidden');
@@ -56,8 +57,8 @@ export async function fetchTargetFollowers(append = false) {
                 relation = 'follower';
             }
             
-            if (!state.targetFollowers.some(existing => existing.did === f.did)) {
-                state.targetFollowers.push({
+            if (!followersState.targetFollowers.some(existing => existing.did === f.did)) {
+                followersState.targetFollowers.push({
                     did: f.did,
                     handle: f.handle,
                     displayName: f.displayName || f.handle,
@@ -69,7 +70,7 @@ export async function fetchTargetFollowers(append = false) {
             }
         });
         
-        await enrichFollowersWithProfiles(state.targetFollowers);
+        await enrichFollowersWithProfiles(followersState.targetFollowers);
         updateFollowerStats();
         renderTargetFollowers();
         
@@ -90,20 +91,20 @@ export async function fetchTargetFollowers(append = false) {
     log(t('fol_loading.hole_follower_von', { cleanTarget }), 'system');
     
     try {
-        if (!state.targetSourceTargetDid) {
-            state.targetSourceTargetDid = state.session && state.session.did === 'did:plc:testuser123'
+        if (!followersState.targetDid) {
+            followersState.targetDid = state.session && state.session.did === 'did:plc:testuser123'
                 ? 'did:plc:targetfollower123'
                 : await resolveHandleOrDid(cleanTarget);
         }
         
-        let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${encodeURIComponent(state.targetSourceTargetDid)}&limit=100`;
-        if (state.targetCursor) {
-            url += `&cursor=${encodeURIComponent(state.targetCursor)}`;
+        let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${encodeURIComponent(followersState.targetDid)}&limit=100`;
+        if (followersState.targetCursor) {
+            url += `&cursor=${encodeURIComponent(followersState.targetCursor)}`;
         }
         
         const data = await apiFetch(url);
         const followers = data.followers || [];
-        state.targetCursor = data.cursor || '';
+        followersState.targetCursor = data.cursor || '';
         
         log(t('fol_loading.es_wurden_follower_von_geladen', { count: followers.length, target }), 'info');
         
@@ -122,7 +123,7 @@ export async function fetchTargetFollowers(append = false) {
                 relation = 'follower';
             }
             
-            if (!state.targetFollowers.some(existing => existing.did === f.did)) {
+            if (!followersState.targetFollowers.some(existing => existing.did === f.did)) {
                 const item = {
                     did: f.did,
                     handle: f.handle,
@@ -132,7 +133,7 @@ export async function fetchTargetFollowers(append = false) {
                     status: 'idle',
                     selected: relation !== 'following' && relation !== 'mutual' && relation !== 'blocked'
                 };
-                state.targetFollowers.push(item);
+                followersState.targetFollowers.push(item);
                 newItems.push(item);
             }
         });
@@ -145,7 +146,7 @@ export async function fetchTargetFollowers(append = false) {
             await enrichFollowersWithProfiles(newItems);
         }
         
-        if (state.targetCursor) {
+        if (followersState.targetCursor) {
             DOM.btnLoadMoreTarget.classList.remove('hidden');
             DOM.btnLoadAllTarget.classList.remove('hidden');
         } else {
@@ -208,8 +209,8 @@ export async function enrichFollowersWithProfiles(newFollowers) {
     }
 }
 export async function fetchMyFollowsDetailed() {
-    state.targetFollowers = [];
-    state.targetCursor = '';
+    followersState.targetFollowers = [];
+    followersState.targetCursor = '';
     DOM.followerListGrid.innerHTML = '';
     
     DOM.btnAnalyzeUnfollow.disabled = true;
@@ -243,7 +244,7 @@ export async function fetchMyFollowsDetailed() {
                     relation = 'mutual';
                 }
                 
-                state.targetFollowers.push({
+                followersState.targetFollowers.push({
                     did: f.did,
                     handle: f.handle,
                     displayName: f.displayName || f.handle,
@@ -254,7 +255,7 @@ export async function fetchMyFollowsDetailed() {
                 });
             });
             
-            await enrichFollowersWithProfiles(state.targetFollowers);
+            await enrichFollowersWithProfiles(followersState.targetFollowers);
             updateFollowerStats();
             renderTargetFollowers();
             log(t('fol_loading.eigene_abonnements_geladen_mock_modus'), 'success');
@@ -283,8 +284,8 @@ export async function fetchMyFollowsDetailed() {
                     selected: relation !== 'mutual'
                 };
                 
-                if (!state.targetFollowers.some(existing => existing.did === f.did)) {
-                    state.targetFollowers.push(item);
+                if (!followersState.targetFollowers.some(existing => existing.did === f.did)) {
+                    followersState.targetFollowers.push(item);
                     loadedFollows.push(item);
                 }
             });
@@ -294,10 +295,10 @@ export async function fetchMyFollowsDetailed() {
             if (data.cursor) DOM.loadingFollowersCursorText.textContent = t('fol_loading.hole_seite_der_abonnements', { page: page + 1 });
         } });
         
-        log(t('fol_loading.abonnements_geladen_accounts', { count: state.targetFollowers.length }), 'success');
+        log(t('fol_loading.abonnements_geladen_accounts', { count: followersState.targetFollowers.length }), 'success');
         
         // Enrich detailed profiles in batches of 25 (alle laden)
-        const toEnrich = state.targetFollowers;
+        const toEnrich = followersState.targetFollowers;
         if (toEnrich.length > 0) {
             await enrichFollowersWithProfiles(toEnrich);
         }
@@ -318,7 +319,7 @@ export async function loadAllTargetFollowers() {
     DOM.btnLoadMoreTarget.disabled = true;
     
     log(t('fol_loading.lade_alle_verbleibenden_follower_automat'), 'system');
-    while (state.targetCursor) {
+    while (followersState.targetCursor) {
         await fetchTargetFollowers(true);
         // Delay to prevent hitting rate limits
         await new Promise(resolve => setTimeout(resolve, 300));

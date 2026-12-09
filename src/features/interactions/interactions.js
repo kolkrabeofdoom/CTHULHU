@@ -1,11 +1,13 @@
 // Interaktions-Auditor.
 import { batchSafety } from '../safety/safety-ui.js';
+import { interactionsState } from './interactions-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 // --- TAB 5: INTERACTION AUDITOR LOGIC ---
@@ -26,7 +28,7 @@ export function initInteractionsTab() {
     });
     
     DOM.btnInteractDeselectAll.addEventListener('click', () => {
-        state.selectedPostReplies.forEach(r => r.selected = false);
+        interactionsState.replies.forEach(r => r.selected = false);
         updateInteractStats();
         renderInteractionReplies();
     });
@@ -42,14 +44,14 @@ export async function fetchMyRecentPosts() {
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
         if (isMock) {
-            state.authorPosts = [
+            interactionsState.posts = [
                 { uri: 'at://did:plc:testuser123/app.bsky.feed.post/post1', text: 'C.T.H.U.L.H.U. v1.1.0 Release! 🚀 #bluesky', createdAt: '2026-06-24T06:00:00.000Z' },
                 { uri: 'at://did:plc:testuser123/app.bsky.feed.post/post2', text: 'Wie findet ihr die neuen Reinigungs-Features?', createdAt: '2026-06-23T15:30:00.000Z' }
             ];
         } else {
             const res = await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.feed.getAuthorFeed?actor=${state.session.did}&limit=15`);
             const feed = res.feed || [];
-            state.authorPosts = feed
+            interactionsState.posts = feed
                 .filter(item => item.post && item.post.author.did === state.session.did)
                 .map(item => ({
                     uri: item.post.uri,
@@ -60,12 +62,12 @@ export async function fetchMyRecentPosts() {
         }
         
         DOM.selectUserPosts.innerHTML = '';
-        if (state.authorPosts.length === 0) {
+        if (interactionsState.posts.length === 0) {
             DOM.selectUserPosts.innerHTML = html`<option value="" disabled>${t('interactions.keine_eigenen_beitraege')}</option>`;
             return;
         }
         
-        state.authorPosts.forEach(p => {
+        interactionsState.posts.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p.uri;
             const date = new Date(p.createdAt).toLocaleDateString(t.locale);
@@ -95,7 +97,7 @@ async function fetchPostReplies() {
     log(t('interactions.lade_kommentare_des_beitrags'), 'system');
     
     try {
-        state.selectedPostReplies = [];
+        interactionsState.replies = [];
         
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
         if (isMock) {
@@ -107,7 +109,7 @@ async function fetchPostReplies() {
                 { did: 'did:plc:target1', handle: 'target-following.bsky.social', displayName: 'Target Following', text: 'Kann ich das auch lokal hosten?', relation: 'following' }
             ];
             
-            state.selectedPostReplies = mockReplies.map(r => {
+            interactionsState.replies = mockReplies.map(r => {
                 const spamRegex = /(whatsapp|telegram|dm me|money|crypto|invest|earn|whatsapp me|\+1)/i;
                 const isSpam = spamRegex.test(r.text);
                 
@@ -194,7 +196,7 @@ async function fetchPostReplies() {
                 else if (state.myFollows.has(actor.did)) relation = 'following';
                 else if (state.myFollowers.has(actor.did)) relation = 'follower';
                 
-                state.selectedPostReplies.push({
+                interactionsState.replies.push({
                     did: actor.did,
                     handle: actor.handle,
                     displayName: actor.displayName,
@@ -223,7 +225,7 @@ async function fetchPostReplies() {
 }
 function getFilteredReplies() {
     const filter = DOM.selectInteractionFilter.value;
-    return state.selectedPostReplies.filter(r => {
+    return interactionsState.replies.filter(r => {
         if (filter === 'spam') return r.isSpam;
         if (filter === 'non-follow') return r.relation === 'none' || r.relation === 'follower';
         return true;
@@ -234,7 +236,7 @@ function updateInteractStats() {
     let potential = 0;
     let selected = 0;
     
-    state.selectedPostReplies.forEach(r => {
+    interactionsState.replies.forEach(r => {
         if (r.isSpam) spam++;
         if (r.relation === 'none' || r.relation === 'follower') potential++;
         if (r.selected) selected++;
@@ -247,7 +249,7 @@ function updateInteractStats() {
 export function renderInteractionReplies() {
     DOM.interactionsListGrid.innerHTML = '';
     const filtered = getFilteredReplies();
-    DOM.interactVisibleCountBadge.textContent = `${filtered.length} von ${state.selectedPostReplies.length} angezeigt`;
+    DOM.interactVisibleCountBadge.textContent = `${filtered.length} von ${interactionsState.replies.length} angezeigt`;
     
     if (filtered.length === 0) {
         DOM.interactionsListGrid.classList.add('hidden');
@@ -328,5 +330,8 @@ export function renderInteractionReplies() {
     });
 }
 async function runBulkInteractionAction(actionType) {
-    return batchSafety.preview(actionType === 'block' ? 'block' : 'follow', state.selectedPostReplies.filter(u => u.selected));
+    return batchSafety.preview(actionType === 'block' ? 'block' : 'follow', interactionsState.replies.filter(u => u.selected));
 }
+
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => renderInteractionReplies());

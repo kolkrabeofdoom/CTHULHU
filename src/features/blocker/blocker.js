@@ -4,8 +4,8 @@ import { addBlockerCandidatesToList } from './blocker-lists.js';
 import { fetchBlockerFollowers, fetchBlockerLikers, loadAllBlockerCandidates, loadMoreBlockerCandidates } from './blocker-loading.js';
 import { blockSingleUser } from './blocker-single.js';
 import { renderBlockerCandidates, updateBlockerStats } from './blocker-view.js';
+import { blockerState } from './blocker-state.js';
 import { DOM } from '../../shared/dom.js';
-import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
 export function initBlockerTab() {
@@ -30,7 +30,7 @@ export function initBlockerTab() {
     });
     
     DOM.btnBlockerSelectAll.addEventListener('click', () => {
-        state.blockerCandidates.forEach(u => {
+        blockerState.candidates.forEach(u => {
             if (u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual') {
                 u.selected = true;
             }
@@ -40,19 +40,19 @@ export function initBlockerTab() {
     });
     
     DOM.btnBlockerDeselectAll.addEventListener('click', () => {
-        state.blockerCandidates.forEach(u => u.selected = false);
+        blockerState.candidates.forEach(u => u.selected = false);
         updateBlockerStats();
         renderBlockerCandidates();
     });
     
     DOM.btnBlockerBlockSelected.addEventListener('click', () => {
-        const toBlock = state.blockerCandidates.filter(u => u.selected && u.status !== 'blocked' && u.relation !== 'blocked');
+        const toBlock = blockerState.candidates.filter(u => u.selected && u.status !== 'blocked' && u.relation !== 'blocked');
         if (toBlock.length === 0) return;
         startBlockerFlow(toBlock);
     });
     
     DOM.btnBlockerBlockAll.addEventListener('click', () => {
-        const toBlock = state.blockerCandidates.filter(u => u.status !== 'blocked' && u.relation !== 'blocked');
+        const toBlock = blockerState.candidates.filter(u => u.status !== 'blocked' && u.relation !== 'blocked');
         if (toBlock.length === 0) return;
         startBlockerFlow(toBlock);
     });

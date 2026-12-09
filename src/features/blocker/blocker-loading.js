@@ -1,6 +1,7 @@
 // Blocker: Kandidaten aus Followern oder Likes laden.
 import { parsePostUrl } from './blocker-single.js';
 import { renderBlockerCandidates, updateBlockerStats } from './blocker-view.js';
+import { blockerState } from './blocker-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { resolveHandleOrDid } from '../../shared/identity.js';
@@ -56,11 +57,11 @@ export async function fetchBlockerFollowers(append = false) {
     if (!target) return;
     
     if (!append) {
-        state.blockerCandidates = [];
-        state.blockerCursor = '';
-        state.blockerSource = 'followers';
-        state.blockerSourceTarget = target;
-        state.blockerSourceTargetDid = '';
+        blockerState.candidates = [];
+        blockerState.cursor = '';
+        blockerState.source = 'followers';
+        blockerState.sourceTarget = target;
+        blockerState.sourceTargetDid = '';
         DOM.blockerListGrid.innerHTML = '';
         DOM.btnBlockerFollowersLoad.disabled = true;
         DOM.btnBlockerFollowersLoad.querySelector('span').classList.add('hidden');
@@ -99,8 +100,8 @@ export async function fetchBlockerFollowers(append = false) {
                 relation = 'follower';
             }
             
-            if (!state.blockerCandidates.some(existing => existing.did === f.did)) {
-                state.blockerCandidates.push({
+            if (!blockerState.candidates.some(existing => existing.did === f.did)) {
+                blockerState.candidates.push({
                     did: f.did,
                     handle: f.handle,
                     displayName: f.displayName || f.handle,
@@ -112,7 +113,7 @@ export async function fetchBlockerFollowers(append = false) {
             }
         });
         
-        await enrichBlockerWithProfiles(state.blockerCandidates);
+        await enrichBlockerWithProfiles(blockerState.candidates);
         updateBlockerStats();
         renderBlockerCandidates();
         
@@ -131,20 +132,20 @@ export async function fetchBlockerFollowers(append = false) {
     
     log(t('bk_loading.hole_follower_von', { cleanTarget }), 'system');
     try {
-        if (!state.blockerSourceTargetDid) {
-            state.blockerSourceTargetDid = state.session && state.session.did === 'did:plc:testuser123'
+        if (!blockerState.sourceTargetDid) {
+            blockerState.sourceTargetDid = state.session && state.session.did === 'did:plc:testuser123'
                 ? 'did:plc:targetfollower123'
                 : await resolveHandleOrDid(cleanTarget);
         }
         
-        let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${encodeURIComponent(state.blockerSourceTargetDid)}&limit=100`;
-        if (state.blockerCursor) {
-            url += `&cursor=${encodeURIComponent(state.blockerCursor)}`;
+        let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${encodeURIComponent(blockerState.sourceTargetDid)}&limit=100`;
+        if (blockerState.cursor) {
+            url += `&cursor=${encodeURIComponent(blockerState.cursor)}`;
         }
         
         const data = await apiFetch(url);
         const followers = data.followers || [];
-        state.blockerCursor = data.cursor || '';
+        blockerState.cursor = data.cursor || '';
         
         log(t('bk_loading.es_wurden_follower_von_geladen', { count: followers.length, target }), 'info');
         
@@ -163,7 +164,7 @@ export async function fetchBlockerFollowers(append = false) {
                 relation = 'follower';
             }
             
-            if (!state.blockerCandidates.some(existing => existing.did === f.did)) {
+            if (!blockerState.candidates.some(existing => existing.did === f.did)) {
                 const item = {
                     did: f.did,
                     handle: f.handle,
@@ -173,7 +174,7 @@ export async function fetchBlockerFollowers(append = false) {
                     status: 'idle',
                     selected: relation !== 'blocked' && relation !== 'mutual'
                 };
-                state.blockerCandidates.push(item);
+                blockerState.candidates.push(item);
                 newItems.push(item);
             }
         });
@@ -185,7 +186,7 @@ export async function fetchBlockerFollowers(append = false) {
             await enrichBlockerWithProfiles(newItems);
         }
         
-        if (state.blockerCursor) {
+        if (blockerState.cursor) {
             DOM.btnBlockerLoadMore.classList.remove('hidden');
             DOM.btnBlockerLoadAll.classList.remove('hidden');
         } else {
@@ -207,10 +208,10 @@ export async function fetchBlockerLikers(append = false) {
     if (!url) return;
     
     if (!append) {
-        state.blockerCandidates = [];
-        state.blockerCursor = '';
-        state.blockerSource = 'likes';
-        state.blockerSourceTarget = url;
+        blockerState.candidates = [];
+        blockerState.cursor = '';
+        blockerState.source = 'likes';
+        blockerState.sourceTarget = url;
         DOM.blockerListGrid.innerHTML = '';
         DOM.btnBlockerPostLoad.disabled = true;
         DOM.btnBlockerPostLoad.querySelector('span').classList.add('hidden');
@@ -247,8 +248,8 @@ export async function fetchBlockerLikers(append = false) {
                 relation = 'follower';
             }
             
-            if (!state.blockerCandidates.some(existing => existing.did === f.did)) {
-                state.blockerCandidates.push({
+            if (!blockerState.candidates.some(existing => existing.did === f.did)) {
+                blockerState.candidates.push({
                     did: f.did,
                     handle: f.handle,
                     displayName: f.displayName || f.handle,
@@ -260,7 +261,7 @@ export async function fetchBlockerLikers(append = false) {
             }
         });
         
-        await enrichBlockerWithProfiles(state.blockerCandidates);
+        await enrichBlockerWithProfiles(blockerState.candidates);
         updateBlockerStats();
         renderBlockerCandidates();
         
@@ -288,13 +289,13 @@ export async function fetchBlockerLikers(append = false) {
         
         log(t('bk_loading.lade_liker_fuer_beitrag', { postUri }), 'system');
         let fetchUrl = `${state.session.serverUrl}/xrpc/app.bsky.feed.getLikes?uri=${encodeURIComponent(postUri)}&limit=100`;
-        if (state.blockerCursor) {
-            fetchUrl += `&cursor=${encodeURIComponent(state.blockerCursor)}`;
+        if (blockerState.cursor) {
+            fetchUrl += `&cursor=${encodeURIComponent(blockerState.cursor)}`;
         }
         
         const data = await apiFetch(fetchUrl);
         const likes = data.likes || [];
-        state.blockerCursor = data.cursor || '';
+        blockerState.cursor = data.cursor || '';
         
         log(t('bk_loading.es_wurden_liker_geladen', { count: likes.length }), 'info');
         
@@ -316,7 +317,7 @@ export async function fetchBlockerLikers(append = false) {
                 relation = 'follower';
             }
             
-            if (!state.blockerCandidates.some(existing => existing.did === f.did)) {
+            if (!blockerState.candidates.some(existing => existing.did === f.did)) {
                 const item = {
                     did: f.did,
                     handle: f.handle,
@@ -326,7 +327,7 @@ export async function fetchBlockerLikers(append = false) {
                     status: 'idle',
                     selected: relation !== 'blocked' && relation !== 'mutual'
                 };
-                state.blockerCandidates.push(item);
+                blockerState.candidates.push(item);
                 newItems.push(item);
             }
         });
@@ -338,7 +339,7 @@ export async function fetchBlockerLikers(append = false) {
             await enrichBlockerWithProfiles(newItems);
         }
         
-        if (state.blockerCursor) {
+        if (blockerState.cursor) {
             DOM.btnBlockerLoadMore.classList.remove('hidden');
             DOM.btnBlockerLoadAll.classList.remove('hidden');
         } else {
@@ -356,27 +357,27 @@ export async function fetchBlockerLikers(append = false) {
     }
 }
 export async function loadMoreBlockerCandidates() {
-    if (state.isBlockerFetching) return;
-    state.isBlockerFetching = true;
+    if (blockerState.isFetching) return;
+    blockerState.isFetching = true;
     
-    if (state.blockerSource === 'followers') {
+    if (blockerState.source === 'followers') {
         await fetchBlockerFollowers(true);
-    } else if (state.blockerSource === 'likes') {
+    } else if (blockerState.source === 'likes') {
         await fetchBlockerLikers(true);
     }
-    state.isBlockerFetching = false;
+    blockerState.isFetching = false;
 }
 export async function loadAllBlockerCandidates() {
-    if (state.isBlockerFetching) return;
-    state.isBlockerFetching = true;
+    if (blockerState.isFetching) return;
+    blockerState.isFetching = true;
     
     log(t('bk_loading.lade_alle_verbleibenden_kandidaten_dies'), 'system');
     
     let count = 0;
-    while (state.blockerCursor && count < 10) {
-        if (state.blockerSource === 'followers') {
+    while (blockerState.cursor && count < 10) {
+        if (blockerState.source === 'followers') {
             await fetchBlockerFollowers(true);
-        } else if (state.blockerSource === 'likes') {
+        } else if (blockerState.source === 'likes') {
             await fetchBlockerLikers(true);
         }
         count++;
@@ -384,5 +385,5 @@ export async function loadAllBlockerCandidates() {
     }
     
     log(t('bk_loading.alle_verfuegbaren_kandidaten_geladen'), 'success');
-    state.isBlockerFetching = false;
+    blockerState.isFetching = false;
 }

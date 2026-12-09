@@ -1,6 +1,7 @@
 import { ListMonitorCore } from './list-monitor-core.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { fetchPages } from '../../shared/paginate.js';
+import { kv, onKvChange } from '../../shared/kv-store.js';
 import { state } from '../../shared/state.js';
 import { readStoredWhitelist } from '../../shared/whitelist-store.js';
 import { t } from '../../shared/i18n.js';
@@ -30,8 +31,9 @@ export const listMonitorUI = (() => {
     function assertScope(expected) {
         if (!state.session || accountScope() !== expected) throw new Error(t('listmonitor_ui.das_angemeldete_konto_hat_waehrend'));
     }
-    function loadStore() {
-        const raw = localStorage.getItem(storageKey());
+    // Snapshots wachsen mit der Listengröße und liegen deshalb in IndexedDB (kv-store).
+    async function loadStore() {
+        const raw = await kv.get(storageKey());
         if (!raw) return { version: ListMonitorCore.VERSION, lists: {} };
         const value = JSON.parse(raw);
         if (value?.version !== ListMonitorCore.VERSION || !value.lists || typeof value.lists !== 'object') throw new Error(t('listmonitor_ui.der_lokale_listenverlauf_hat_ein'));
@@ -109,14 +111,14 @@ export const listMonitorUI = (() => {
     async function scan(list) {
         const scope = accountScope(); assertScope(scope);
         await withLock(scope, async () => {
-            let store = loadStore();
+            let store = await loadStore();
             const old = store.lists[list.uri];
             status.textContent = t('listmonitor_ui.lade_vollstaendig', { name: list.name });
             const members = await fetchMembers(list, !!old?.snapshot, scope);
             await ensureContacts(scope);
             const result = ListMonitorCore.record(store, list, members, reasons);
             assertScope(scope);
-            localStorage.setItem(storageKey(), JSON.stringify(result.store));
+            await kv.setJSON(storageKey(), result.store);
             if (result.baselineCreated) status.textContent = t('listmonitor_ui.vergleichsbasis_fuer_mit_mitgliedern_ges', { name: list.name, count: members.length });
             else if (!result.event.changes.length) status.textContent = t('listmonitor_ui.keine_aenderungen_in_seit_dem', { name: list.name });
             else status.textContent = t('listmonitor_ui.hinzugefuegt_entfernt_eigene_kontakte_be', { name: list.name, added: result.event.added, removed: result.event.removed, contacts: result.event.contacts });
@@ -158,11 +160,15 @@ export const listMonitorUI = (() => {
         if (event.changes.length > 200) details.append(make('p', t('listmonitor_ui.weitere_aenderungen_stehen_im_json', { value: event.changes.length - 200 })));
         return details;
     }
-    function renderHistory() {
-        history.replaceChildren();
-        if (!state.session) return;
+    let renderToken = 0;
+    async function renderHistory() {
+        const token = ++renderToken;
+        if (!state.session) { history.replaceChildren(); return; }
         try {
-            const store = loadStore(), entries = Object.values(store.lists).sort((a, b) => b.snapshot.capturedAt.localeCompare(a.snapshot.capturedAt));
+            const store = await loadStore();
+            if (token !== renderToken) return; // eine neuere Darstellung läuft schon
+            history.replaceChildren();
+            const entries = Object.values(store.lists).sort((a, b) => b.snapshot.capturedAt.localeCompare(a.snapshot.capturedAt));
             if (!entries.length) return history.append(make('p', t('listmonitor_ui.noch_keine_lokale_vergleichsbasis_vorhan')));
             for (const entry of entries) {
                 const section = make('section', null, 'list-monitor-list');
@@ -172,19 +178,19 @@ export const listMonitorUI = (() => {
                 else entry.history.forEach(event => section.append(eventView(event)));
                 history.append(section);
             }
-        } catch (error) { history.append(make('p', t('listmonitor_ui.lokaler_verlauf_kann_nicht_gelesen', { error: error.message }), 'list-monitor-error')); }
+        } catch (error) { if (token === renderToken) history.replaceChildren(make('p', t('listmonitor_ui.lokaler_verlauf_kann_nicht_gelesen', { error: error.message }), 'list-monitor-error')); }
     }
-    function exportHistory() {
+    async function exportHistory() {
         try {
-            const data = JSON.stringify(loadStore(), null, 2), url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+            const data = JSON.stringify(await loadStore(), null, 2), url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
             const link = make('a'); link.href = url; link.download = `cthulhu-listenverlauf-${state.session.did}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
             status.textContent = t('listmonitor_ui.lokaler_listenverlauf_exportiert');
         } catch (error) { status.textContent = t('listmonitor_ui.export_fehlgeschlagen', { error: error.message }); }
     }
-    function clearHistory() {
+    async function clearHistory() {
         try {
             if (!state.session) throw new Error(t('listmonitor_ui.bitte_zuerst_anmelden'));
-            localStorage.removeItem(storageKey()); renderHistory(); status.textContent = t('listmonitor_ui.lokaler_listenverlauf_und_vergleichsbase');
+            await kv.remove(storageKey()); renderHistory(); status.textContent = t('listmonitor_ui.lokaler_listenverlauf_und_vergleichsbase');
         }
         catch (error) { status.textContent = t('listmonitor_ui.lokaler_verlauf_konnte_nicht_geloescht', { error: error.message }); }
     }
@@ -194,7 +200,7 @@ export const listMonitorUI = (() => {
         refreshSelector();
     }
     window.addEventListener('cthulhu:lists-loaded', sync);
-    window.addEventListener('storage', event => { if (event.key === storageKey()) renderHistory(); });
+    onKvChange(key => { if (key === storageKey()) renderHistory(); }); // Änderungen aus anderen Tabs
     setInterval(() => { if (accountScope() !== currentScope) sync(); }, 500);
     sync();
     return { refresh: sync, scanSelected, scanAllSubscriptions };

@@ -4,6 +4,7 @@ import { renderSavedProfilesWidget, saveProfileOnLogin } from './saved-profiles.
 import { fetchAllBlocks } from '../blocklist/blocklist-loading.js';
 import { fetchMyLists } from '../lists/list-loading.js';
 import { apiFetch, getErrorMessage, refreshSessionTokens } from '../../shared/api.js';
+import { loadActionHistory, renderActionHistory } from '../history/history.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
@@ -11,6 +12,7 @@ import { state } from '../../shared/state.js';
 import { loadWhitelist } from '../../shared/whitelist-store.js';
 import { secureSession } from '../../shared/platform.js';
 import { forgetRememberedSession, persistRememberedSession } from '../../shared/session-persistence.js';
+import { resetStores } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 // --- UI UPDATERS ---
@@ -39,26 +41,24 @@ function logout() {
             headers: { Authorization: `Bearer ${endingSession.refreshJwt}` }
         }).catch(() => { /* offline oder Server weg: Token läuft ohnehin ab */ });
     }
-    state.session = null;
-    state.blockedUsers = [];
-    state.whitelist = new Set();
-    state.isProcessing = false;
-    state.isPaused = false;
     if (state.abortController) {
         state.abortController.abort();
     }
-    
-    // Clear follower copier state
+    // Kontobezogene Daten leeren, damit beim nächsten Konto nichts stehen bleibt.
+    state.session = null;
+    state.blockedUsers = [];
+    state.whitelist = new Set();
     state.myFollows = new Set();
     state.myFollowers = new Set();
+    state.myFollowsRkeys = new Map();
     state.myFollowsLoaded = false;
     state.myFollowersLoaded = false;
-    state.targetFollowers = [];
-    state.targetCursor = '';
-    state.isFetchingFollowers = false;
-    state.followQueue = [];
-    state.isFollowProcessing = false;
-    state.isFollowPaused = false;
+    state.userLists = [];
+    state.detailedProfilesMap = new Map();
+    state.actionHistory = [];
+    renderActionHistory();
+    // Jeder Arbeitsbereich: Anfangszustand, Ansichten zeichnen sich leer neu.
+    resetStores();
     
     DOM.targetIdentifierInput.value = '';
     DOM.ownDataStatusText.textContent = t('login.nicht_geladen');
@@ -70,9 +70,7 @@ function logout() {
     if (DOM.btnLoadMoreTarget) DOM.btnLoadMoreTarget.classList.add('hidden');
     if (DOM.btnLoadAllTarget) DOM.btnLoadAllTarget.classList.add('hidden');
     
-    // Clear lists state
-    state.userLists = [];
-    state.selectedListMembers = [];
+    // Listen-Auswahlfelder zurücksetzen
     DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled selected>${t('login.listen_werden_geladen')}</option>`;
     DOM.selectUserListsSecondary.innerHTML = html`<option value="" disabled selected>${t('login.waehle_zweite_liste')}</option>`;
     if (DOM.blockerListSelect) {
@@ -133,6 +131,8 @@ async function enterWorkspace(profileIdentifier = null) {
     }
 
     state.whitelist = loadWhitelist(did);
+    // Verlauf dieses Kontos laden, bevor eine Aktion ihn ergänzen kann.
+    await loadActionHistory();
 
     DOM.loginSection.classList.add('hidden');
     DOM.workspaceSection.classList.remove('hidden');

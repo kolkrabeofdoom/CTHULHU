@@ -1,5 +1,6 @@
 // Überlappungs-Finder.
 import { batchSafety } from '../safety/safety-ui.js';
+import { overlapState } from './overlap-state.js';
 import { getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
@@ -8,6 +9,7 @@ import { log } from '../../shared/log.js';
 import { fetchAllPages } from '../../shared/paginate.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 // --- TAB 3: OVERLAP ANALYZER LOGIC ---
@@ -30,7 +32,7 @@ export function initOverlapTab() {
     });
     
     DOM.btnOverlapDeselectAll.addEventListener('click', () => {
-        state.overlapFollowers.forEach(f => f.selected = false);
+        overlapState.followers.forEach(f => f.selected = false);
         updateOverlapStats();
         renderOverlapFollowers();
     });
@@ -72,7 +74,7 @@ async function fetchOverlapFollowers() {
                 { did: 'did:plc:target4', handle: 'target-none2.bsky.social', displayName: 'Target None 2', relation: 'none', targets: [handle1, handle2] }
             ];
             
-            state.overlapFollowers = mockOverlap.map(f => ({
+            overlapState.followers = mockOverlap.map(f => ({
                 did: f.did,
                 handle: f.handle,
                 displayName: f.displayName,
@@ -83,7 +85,7 @@ async function fetchOverlapFollowers() {
                 targetsFollowed: f.targets
             }));
             
-            state.overlapFollowers.forEach(f => {
+            overlapState.followers.forEach(f => {
                 if (!state.detailedProfilesMap.has(f.did)) {
                     state.detailedProfilesMap.set(f.did, {
                         did: f.did,
@@ -117,13 +119,13 @@ async function fetchOverlapFollowers() {
             log(t('overlap.schnittmenge_berechnet_gemeinsame_profil', { count: intersectedDids.length }), 'success');
             
             if (intersectedDids.length === 0) {
-                state.overlapFollowers = [];
+                overlapState.followers = [];
             } else {
                 const profiles = await fetchDetailedProfiles(intersectedDids); // Vergleiche alle Accounts (Cap aufgehoben)
                 
                 const blockedDids = new Set(state.blockedUsers.filter(u => u.status !== 'unblocked').map(u => u.did));
                 
-                state.overlapFollowers = profiles.map(p => {
+                overlapState.followers = profiles.map(p => {
                     let relation = 'none';
                     if (blockedDids.has(p.did)) relation = 'blocked';
                     else if (state.myFollows.has(p.did) && state.myFollowers.has(p.did)) relation = 'mutual';
@@ -174,7 +176,7 @@ async function getActorFollowersList(did) {
 }
 function getFilteredOverlapFollowers() {
     const query = DOM.overlapSearchInput.value.toLowerCase().trim();
-    return state.overlapFollowers.filter(f => {
+    return overlapState.followers.filter(f => {
         const details = state.detailedProfilesMap.get(f.did) || {};
         return f.handle.toLowerCase().includes(query) || 
                (f.displayName || '').toLowerCase().includes(query) ||
@@ -182,20 +184,20 @@ function getFilteredOverlapFollowers() {
     });
 }
 function updateOverlapStats() {
-    const total = state.overlapFollowers.length;
-    const selected = state.overlapFollowers.filter(f => f.selected).length;
+    const total = overlapState.followers.length;
+    const selected = overlapState.followers.filter(f => f.selected).length;
     DOM.statOverlapLoaded.textContent = total;
     DOM.statOverlapSelected.textContent = selected;
 }
 export function renderOverlapFollowers() {
     DOM.overlapListGrid.innerHTML = '';
     const filtered = getFilteredOverlapFollowers();
-    DOM.overlapVisibleCountBadge.textContent = `${filtered.length} von ${state.overlapFollowers.length} angezeigt`;
+    DOM.overlapVisibleCountBadge.textContent = `${filtered.length} von ${overlapState.followers.length} angezeigt`;
     
     if (filtered.length === 0) {
         DOM.overlapListGrid.classList.add('hidden');
         DOM.emptyOverlap.classList.remove('hidden');
-        if (state.overlapFollowers.length > 0) {
+        if (overlapState.followers.length > 0) {
             DOM.emptyOverlap.querySelector('p').textContent = t('overlap.keine_profile_entsprechen_deiner_filteru');
         } else {
             DOM.emptyOverlap.querySelector('p').textContent = t('overlap.gib_mindestens_zwei_ziel_accounts');
@@ -287,6 +289,8 @@ export function renderOverlapFollowers() {
     });
 }
 function startOverlapFollowFlow() {
-    return batchSafety.preview('follow', state.overlapFollowers.filter(u => u.selected && u.status !== 'followed'));
+    return batchSafety.preview('follow', overlapState.followers.filter(u => u.selected && u.status !== 'followed'));
 }
 
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => renderOverlapFollowers());

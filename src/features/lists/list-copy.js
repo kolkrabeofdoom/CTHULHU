@@ -1,5 +1,6 @@
 // Listen-Manager: Listen klonen, verschmelzen, Starter Packs erstellen.
 import { fetchMyLists } from './list-loading.js';
+import { listsState } from './lists-state.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -21,7 +22,7 @@ export async function createStarterpackFromSelectedList() {
         return;
     }
     
-    const members = [...state.selectedListMembers];
+    const members = [...listsState.members];
     if (members.length === 0) {
         alert(t('lists_copy.die_ausgewaehlte_liste_hat_keine'));
         return;
@@ -106,7 +107,7 @@ export async function cloneSelectedList() {
     log(t('lists_copy.klone_liste_auf_bluesky'), 'system');
     
     try {
-        const members = [...state.selectedListMembers];
+        const members = [...listsState.members];
         if (members.length === 0) {
             log(t('lists_copy.die_liste_hat_keine_mitglieder'), 'warning');
             alert(t('lists_copy.die_liste_hat_keine_mitglieder'));

@@ -8,6 +8,8 @@ import { initListsTab } from '../features/lists/lists.js';
 import { initOverlapTab } from '../features/overlap/overlap.js';
 import { fetchTimelineFeed } from '../features/timeline/timeline.js';
 import { renderWhitelist } from '../features/whitelist/whitelist.js';
+import { interactionsState } from '../features/interactions/interactions-state.js';
+import { timelineState } from '../features/timeline/timeline-state.js';
 import { fetchMyFollowsAndFollowers } from '../shared/contacts.js';
 import { DOM } from '../shared/dom.js';
 import { state } from '../shared/state.js';
@@ -54,7 +56,7 @@ export function switchTab(tabId) {
     
     // Tab-specific auto-loading
     if (tabId === 'interactions') {
-        if (state.authorPosts.length === 0) {
+        if (interactionsState.posts.length === 0) {
             fetchMyRecentPosts();
         }
     } else if (tabId === 'blocker' || tabId === 'lists') {
@@ -64,7 +66,7 @@ export function switchTab(tabId) {
             populateBlockerListsDropdown();
         }
     } else if (tabId === 'timeline') {
-        if (state.timelineActors.length === 0) {
+        if (timelineState.actors.length === 0) {
             fetchTimelineFeed();
         }
     } else if (tabId === 'history') {

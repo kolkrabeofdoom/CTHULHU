@@ -1,18 +1,20 @@
 // Listen-Manager: Mitgliederliste und Zähler anzeigen.
+import { listsState } from './lists-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 export function updateListsStats() {
-    DOM.statListsMembersCount.textContent = state.selectedListMembers.length;
-    DOM.statListsSelected.textContent = state.selectedListMembers.filter(m => m.selected).length;
+    DOM.statListsMembersCount.textContent = listsState.members.length;
+    DOM.statListsSelected.textContent = listsState.members.filter(m => m.selected).length;
 }
 export function renderListMembers() {
     DOM.listsListGrid.innerHTML = '';
-    DOM.listsVisibleCountBadge.textContent = `${state.selectedListMembers.length} geladen`;
+    DOM.listsVisibleCountBadge.textContent = `${listsState.members.length} geladen`;
     
-    if (state.selectedListMembers.length === 0) {
+    if (listsState.members.length === 0) {
         DOM.listsListGrid.classList.add('hidden');
         DOM.emptyLists.classList.remove('hidden');
         if (DOM.listsBatchControls) DOM.listsBatchControls.classList.add('hidden');
@@ -23,7 +25,7 @@ export function renderListMembers() {
     DOM.listsListGrid.classList.remove('hidden');
     if (DOM.listsBatchControls) DOM.listsBatchControls.classList.remove('hidden');
     
-    const hasProtected = state.selectedListMembers.some(m => m.isProtected);
+    const hasProtected = listsState.members.some(m => m.isProtected);
     if (DOM.listsProtectionWarning) {
         if (hasProtected) {
             DOM.listsProtectionWarning.classList.remove('hidden');
@@ -32,7 +34,7 @@ export function renderListMembers() {
         }
     }
     
-    state.selectedListMembers.forEach((user, index) => {
+    listsState.members.forEach((user, index) => {
         const card = document.createElement('div');
         
         let cardClass = 'block-item fade-in';
@@ -92,7 +94,7 @@ export function renderListMembers() {
             ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
             : html`<div class="block-avatar avatar-placeholder"></div>`;
             
-        const isCheckboxDisabled = state.isListsProcessing || user.status === 'processing';
+        const isCheckboxDisabled = listsState.isProcessing || user.status === 'processing';
         const disabledAttr = isCheckboxDisabled ? 'disabled' : '';
             
         card.innerHTML = html`
@@ -126,3 +128,6 @@ export function renderListMembers() {
         DOM.listsListGrid.appendChild(card);
     });
 }
+
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => { renderListMembers(); updateListsStats(); });

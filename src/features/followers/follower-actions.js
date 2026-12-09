@@ -2,6 +2,7 @@
 import { addActionToHistory } from '../history/history.js';
 import { batchSafety } from '../safety/safety-ui.js';
 import { recalculateRelationships, renderTargetFollowers, updateFollowerCardUI } from './follower-view.js';
+import { followersState } from './followers-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -9,17 +10,17 @@ import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
 export function startFollowingFlow() {
-    return batchSafety.preview('follow', state.targetFollowers.filter(u => u.selected && !['following', 'mutual', 'blocked'].includes(u.relation) && u.status !== 'followed'));
+    return batchSafety.preview('follow', followersState.targetFollowers.filter(u => u.selected && !['following', 'mutual', 'blocked'].includes(u.relation) && u.status !== 'followed'));
 }
 export function startUnfollowingFlow() {
-    return batchSafety.preview('unfollow', state.targetFollowers.filter(u => u.selected && u.status !== 'unfollowed'));
+    return batchSafety.preview('unfollow', followersState.targetFollowers.filter(u => u.selected && u.status !== 'unfollowed'));
 }
 export function updateFollowProgress() {
-    const processed = state.followRunTotal - state.followQueue.length;
-    const percentage = state.followRunTotal > 0 ? (processed / state.followRunTotal) * 100 : 0;
+    const processed = followersState.runTotal - followersState.queue.length;
+    const percentage = followersState.runTotal > 0 ? (processed / followersState.runTotal) * 100 : 0;
     
     DOM.followProgressBar.style.width = `${percentage}%`;
-    DOM.followProgressText.textContent = t('fol_actions.aktion', { processed, followRunTotal: state.followRunTotal, round: Math.round(percentage) });
+    DOM.followProgressText.textContent = t('fol_actions.aktion', { processed, followRunTotal: followersState.runTotal, round: Math.round(percentage) });
 }
 export function setFollowButtonsDisabled(disabled) {
     DOM.btnFollowSelected.disabled = disabled;
@@ -50,11 +51,11 @@ export async function processFollowQueue() {
     const workers = [];
     
     const worker = async () => {
-        while (state.followQueue.length > 0 && state.isFollowProcessing && !state.isFollowPaused) {
-            const currentDid = state.followQueue.shift();
+        while (followersState.queue.length > 0 && followersState.isProcessing && !followersState.isPaused) {
+            const currentDid = followersState.queue.shift();
             if (!currentDid) continue;
             
-            const user = state.targetFollowers.find(u => u.did === currentDid);
+            const user = followersState.targetFollowers.find(u => u.did === currentDid);
             if (!user) continue;
             
             user.status = 'processing';
@@ -64,8 +65,8 @@ export async function processFollowQueue() {
             try {
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
                 
-                if (!state.isFollowProcessing || state.isFollowPaused) {
-                    state.followQueue.unshift(currentDid);
+                if (!followersState.isProcessing || followersState.isPaused) {
+                    followersState.queue.unshift(currentDid);
                     user.status = 'idle';
                     updateFollowerCardUI(user);
                     updateFollowProgress();
@@ -111,17 +112,17 @@ export async function processFollowQueue() {
         }
     };
     
-    for (let i = 0; i < Math.min(CONCURRENCY, state.followQueue.length); i++) {
+    for (let i = 0; i < Math.min(CONCURRENCY, followersState.queue.length); i++) {
         workers.push(worker());
     }
     
     await Promise.all(workers);
     
-    if (state.followQueue.length === 0 && state.isFollowProcessing && !state.isFollowPaused) {
+    if (followersState.queue.length === 0 && followersState.isProcessing && !followersState.isPaused) {
         log(t('fol_actions.abonnement_aktionen_abgeschlossen'), 'success');
-        if (state.currentFollowAction) {
-            addActionToHistory(state.currentFollowAction.type, state.currentFollowAction.description, state.currentFollowAction.targets);
-            state.currentFollowAction = null;
+        if (followersState.currentAction) {
+            addActionToHistory(followersState.currentAction.type, followersState.currentAction.description, followersState.currentAction.targets);
+            followersState.currentAction = null;
         }
         finishFollowingFlow();
     }
@@ -132,11 +133,11 @@ export async function processUnfollowQueue() {
     const workers = [];
     
     const worker = async () => {
-        while (state.followQueue.length > 0 && state.isFollowProcessing && !state.isFollowPaused) {
-            const currentDid = state.followQueue.shift();
+        while (followersState.queue.length > 0 && followersState.isProcessing && !followersState.isPaused) {
+            const currentDid = followersState.queue.shift();
             if (!currentDid) continue;
             
-            const user = state.targetFollowers.find(u => u.did === currentDid);
+            const user = followersState.targetFollowers.find(u => u.did === currentDid);
             if (!user) continue;
             
             user.status = 'processing';
@@ -146,8 +147,8 @@ export async function processUnfollowQueue() {
             try {
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
                 
-                if (!state.isFollowProcessing || state.isFollowPaused) {
-                    state.followQueue.unshift(currentDid);
+                if (!followersState.isProcessing || followersState.isPaused) {
+                    followersState.queue.unshift(currentDid);
                     user.status = 'idle';
                     updateFollowerCardUI(user);
                     updateFollowProgress();
@@ -196,26 +197,26 @@ export async function processUnfollowQueue() {
         }
     };
     
-    for (let i = 0; i < Math.min(CONCURRENCY, state.followQueue.length); i++) {
+    for (let i = 0; i < Math.min(CONCURRENCY, followersState.queue.length); i++) {
         workers.push(worker());
     }
     
     await Promise.all(workers);
     
-    if (state.followQueue.length === 0 && state.isFollowProcessing && !state.isFollowPaused) {
+    if (followersState.queue.length === 0 && followersState.isProcessing && !followersState.isPaused) {
         log(t('fol_actions.abonnements_bereinigung_abgeschlossen'), 'success');
-        if (state.currentFollowAction) {
-            addActionToHistory(state.currentFollowAction.type, state.currentFollowAction.description, state.currentFollowAction.targets);
-            state.currentFollowAction = null;
+        if (followersState.currentAction) {
+            addActionToHistory(followersState.currentAction.type, followersState.currentAction.description, followersState.currentAction.targets);
+            followersState.currentAction = null;
         }
         finishFollowingFlow();
     }
 }
 
 export function finishFollowingFlow() {
-    state.isFollowProcessing = false;
-    state.isFollowPaused = false;
-    state.followQueue = [];
+    followersState.isProcessing = false;
+    followersState.isPaused = false;
+    followersState.queue = [];
     
     DOM.followProgressContainer.classList.add('hidden');
     DOM.followExecutionControls.classList.add('hidden');

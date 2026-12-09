@@ -4,8 +4,8 @@ import { cloneSelectedList, createStarterpackFromSelectedList, mergeSelectedList
 import { fetchListMembers } from './list-loading.js';
 import { cancelListBatch, compareSelectedLists, handleSubscription, handleUnsubscribe, importListFromUrl, pauseListBatch, resumeListBatch, startListBatch } from './list-tools.js';
 import { renderListMembers, updateListsStats } from './list-view.js';
+import { listsState } from './lists-state.js';
 import { DOM } from '../../shared/dom.js';
-import { state } from '../../shared/state.js';
 
 // --- TAB 6: LIST MANAGER LOGIC ---
 
@@ -41,7 +41,7 @@ export function initListsTab() {
     // Selection buttons
     if (DOM.btnListsSelectAll) {
         DOM.btnListsSelectAll.addEventListener('click', () => {
-            state.selectedListMembers.forEach(m => {
+            listsState.members.forEach(m => {
                 m.selected = !m.isProtected;
             });
             renderListMembers();
@@ -50,7 +50,7 @@ export function initListsTab() {
     }
     if (DOM.btnListsDeselectAll) {
         DOM.btnListsDeselectAll.addEventListener('click', () => {
-            state.selectedListMembers.forEach(m => m.selected = false);
+            listsState.members.forEach(m => m.selected = false);
             renderListMembers();
             updateListsStats();
         });

@@ -176,3 +176,57 @@ test('a failed bundle marks all its accounts and resume does not duplicate', asy
     assert.equal(h.records['app.bsky.graph.block'].length, 3);
     assert.equal(h.calls.filter(c => c.write).length, 1, 'second run finds the records and sends nothing');
 });
+test('soft-block uses only its own protection row: own followers are not protected by the block rule', () => {
+    const rules = Core.defaults(), contacts = { whitelist: new Set(), following: new Set(), followers: new Set([user.did]) };
+    assert.deepEqual(Core.reasons('softblock', user.did, rules, contacts), []);
+    assert.deepEqual(Core.reasons('block', user.did, rules, contacts), ['Folgt dir']);
+    contacts.whitelist.add(user.did);
+    assert.deepEqual(Core.reasons('softblock', user.did, rules, contacts), ['Whitelist']);
+});
+test('unblocking a phantom block creates and deletes the record in one bundle', async () => {
+    const h = harness(), users = [{ ...user, rkey: '3phantom' }, { did: 'did:plc:real', handle: 'real.test' }];
+    h.records['app.bsky.graph.block'].push({ uri: `at://${owner}/app.bsky.graph.block/real`, value: { subject: 'did:plc:real' } });
+    const job = makeJob('unblock', users);
+    await h.makeRunner().run(job);
+    const [bundle] = h.calls.filter(c => c.write);
+    assert.deepEqual(bundle.body.writes.map(w => [w.$type.split('#')[1], w.rkey]), [['create', '3phantom'], ['delete', '3phantom'], ['delete', 'real']]);
+    assert.equal(bundle.body.writes[0].value.subject, user.did);
+    assert.equal(job.status, 'complete');
+    assert.deepEqual(job.items[0].changes, ['unblock']);
+    assert.equal(h.records['app.bsky.graph.block'].length, 0);
+});
+test('a phantom without known rkey is materialized under the stable item key', async () => {
+    const h = harness(), job = makeJob('unblock');
+    await h.makeRunner().run(job);
+    const [bundle] = h.calls.filter(c => c.write);
+    assert.deepEqual(bundle.body.writes.map(w => w.rkey), [job.items[0].key, job.items[0].key]);
+});
+test('a deactivated or missing target is skipped instead of stopping the job', async () => {
+    const h = harness(), users = many(3);
+    const gone = Object.assign(new Error('HTTP 400'), { status: 400, code: 'AccountDeactivated' });
+    const runner = h.makeRunner({ request: async (method, body, write) => {
+        if (method.endsWith('getProfile') && body.actor === users[1].did) throw gone;
+        return h.request(method, body, write);
+    } });
+    const job = makeJob('mute', users);
+    await runner.run(job);
+    assert.equal(job.status, 'complete');
+    assert.deepEqual(job.items.map(i => i.status), ['done', 'skipped', 'done']);
+    assert.ok(job.items[1].error, 'skip note is shown');
+});
+test('only definitive 4xx answers count as unavailable', () => {
+    assert.equal(Core.unavailable({ status: 400, code: 'AccountTakedown' }), true);
+    assert.equal(Core.unavailable({ status: 400, code: 'InvalidRequest' }), true);
+    assert.equal(Core.unavailable({ status: 400, code: 'ExpiredToken' }), false);
+    assert.equal(Core.unavailable({ status: 500, code: 'InvalidRequest' }), false);
+    assert.equal(Core.unavailable(new Error('Connection lost')), false);
+});
+test('a transient profile error still pauses the job', async () => {
+    const h = harness();
+    const runner = h.makeRunner({ request: async (method, body, write) => {
+        if (method.endsWith('getProfile')) throw Object.assign(new Error('HTTP 502'), { status: 502 });
+        return h.request(method, body, write);
+    } });
+    const job = makeJob('mute'); await runner.run(job);
+    assert.equal(job.status, 'paused'); assert.equal(job.items[0].status, 'error');
+});

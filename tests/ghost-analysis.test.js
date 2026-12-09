@@ -7,6 +7,13 @@ const complete = { postsCount: 20, followsCount: 100, followersCount: 50, descri
 test('unknown profile counts are never treated as zero', () => {
     const result = analyze(profile, {});
     assert.equal(result.flagged, false); assert(result.notes.some(n => n.includes('unvollständig')));
+    assert.equal(result.incomplete, true);
+});
+test('incomplete flag is language-independent and covers unknown activity time', () => {
+    const now = Date.parse('2026-09-08T12:00:00Z');
+    assert.equal(analyze(profile, complete, defaults, false, false, now).incomplete, false);
+    assert.equal(analyze(profile, { ...complete, lastPostDate: 'invalid' }, defaults, true, false, now).incomplete, true);
+    assert.equal(analyze(profile, { ...complete, lastPostDate: new Date(now - 86400000).toISOString() }, defaults, true, false, now).incomplete, false);
 });
 test('zero posts alone do not imply inactivity or automation', () => {
     const result = analyze(profile, { ...complete, postsCount: 0 }, defaults, true);

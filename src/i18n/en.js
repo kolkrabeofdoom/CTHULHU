@@ -1009,7 +1009,7 @@ export default {
     "bl_backup.keine_gueltigen_block_eintraege_mit": "No valid block entries with resolvable DIDs.",
     "bl_backup.alle_konten_aus_der_import": "All {count} accounts from the import file are already blocked! Nothing to do.",
     "bl_backup.import_abgleich_abgeschlossen_keine_fehl": "Import check finished: no missing blocks found.",
-    "bl_backup.import_enthaelt_konten_davon_fehlen": "The import contains {count} accounts. {count2} of them are missing on your current account.\\n\\nDo you want to block these {count3} accounts now?",
+    "bl_backup.import_enthaelt_konten_davon_fehlen": "The import contains {count} accounts. {count2} of them are missing on your current account.\n\nDo you want to block these {count3} accounts now?",
     "bl_backup.fehler_beim_importieren": "Error while importing: {error}",
     "bl_backup.fehler_beim_backup_import": "Error importing backup: {error}",
 
@@ -1028,7 +1028,7 @@ export default {
     "bl_wiring.blockliste_importiert_abgebrochen_blocki": "Block list imported (cancelled): blocked: {handlesStr}",
     "bl_wiring.unblock_vorgang_abgebrochen": "Unblocking cancelled.",
     "bl_wiring.keine_inaktiven_oder_geloeschten_account": "No inactive or deleted accounts to clean up (or all protected ones were skipped).",
-    "bl_wiring.es_wurden_inaktive_oder_geloeschte": "Found {count} inactive or deleted accounts (e.g. with 'handle.invalid').\\n\\nDo you want to remove these {count2} blocks now?",
+    "bl_wiring.es_wurden_inaktive_oder_geloeschte": "Found {count} inactive or deleted accounts (e.g. with 'handle.invalid').\n\nDo you want to remove these {count2} blocks now?",
 
     "bl_mutelist.bitte_waehle_mindestens_ein_konto": "Please select at least one account from the list!",
     "bl_mutelist.gib_einen_namen_fuer_die": "Enter a name for the mute list:",
@@ -1042,7 +1042,7 @@ export default {
     "bl_mutelist.mute_liste_wurde_erfolgreich_mit": "Mute list \"{listName}\" with {count} accounts was created on Bluesky!",
     "bl_mutelist.fehler_beim_erstellen_der_liste": "Error creating the list: {error}",
     "bl_mutelist.fehler_beim_erstellen_der_mute": "Error creating the mute list: {error}",
-    "bl_mutelist.gib_den_link_oder_die": "Enter the link or AT URI of a Bluesky list:\\n(e.g. at://did:plc:xxx/app.bsky.graph.list/rkey or the URL from the app)",
+    "bl_mutelist.gib_den_link_oder_die": "Enter the link or AT URI of a Bluesky list:\n(e.g. at://did:plc:xxx/app.bsky.graph.list/rkey or the URL from the app)",
     "bl_mutelist.loese_profil_fuer_listenaufloesung_auf": "Resolving profile {profileHandleOrDid} for the list...",
     "bl_mutelist.fehler_beim_aufloesen_des_listen": "Error resolving the list's profile: {error}",
     "bl_mutelist.ungueltiges_format_bitte_gib_eine": "Invalid format! Please enter a valid AT URI or Bluesky list URL.",
@@ -1050,9 +1050,9 @@ export default {
     "bl_mutelist.keine_eintraege_in_der_geladenen": "No entries found in the loaded list.",
     "bl_mutelist.die_geladene_liste_ist_leer": "The loaded list is empty.",
     "bl_mutelist.liste_geladen_mit_konten": "List loaded: \"{name}\" with {count} accounts.",
-    "bl_mutelist.liste_importiert_konten_wurden_in": "List \"{name}\" imported.\\n- {matchedCount} accounts were selected in your block list.",
+    "bl_mutelist.liste_importiert_konten_wurden_in": "List \"{name}\" imported.\n- {matchedCount} accounts were selected in your block list.",
     "bl_mutelist.es_gibt_konten_in_dieser": "- There are {count} accounts in this list that you are NOT blocking right now.",
-    "bl_mutelist.moechtest_du_diese_konten_jetzt": "{alertMsg}\\n\\nDo you want to block these {count} accounts now?",
+    "bl_mutelist.moechtest_du_diese_konten_jetzt": "{alertMsg}\n\nDo you want to block these {count} accounts now?",
     "bl_mutelist.fehler_beim_laden_der_liste": "Error loading the list: {error}",
     "bl_mutelist.fehler_beim_importieren_der_liste": "Error importing the list: {error}",
 
@@ -1255,5 +1255,22 @@ export default {
     "updater.aktuell": "The app is up to date.",
     "updater.pruefung_fehlgeschlagen": "Checking for updates failed: {error}",
     "updater.installation_fehlgeschlagen": "The update could not be installed: {error}. The new version is also available on the download page.",
-    "updater.installieren_bestaetigen": "Install version {version} now? The app restarts afterwards. A running bulk action is interrupted and can be reconciled and resumed in the safety center."
+    "updater.installieren_bestaetigen": "Install version {version} now? The app restarts afterwards. A running bulk action is interrupted and can be reconciled and resumed in the safety center.",
+
+    // Fixes after the review
+    "bk_lists.bestaetigen_hinzufuegen": "Add {count} selected candidates to the moderation list \"{displayName}\"? The list is publicly visible. {excluded} protected accounts (whitelist, mutual, following, follower) will be skipped.",
+    "bk_lists.keine_kandidaten_ausgewaehlt": "No candidates selected!",
+    "bk_lists.nur_geschuetzte_kandidaten_ausgewaehlt": "All {excluded} selected candidates are protected (whitelist, mutual, following, follower) and will not be added to the list.",
+    "bl_loading.repository_abgleich_unvollstaendig_keine_phantome": "Repository check incomplete – phantom blocks are not marked and cannot be selected.",
+    "contacts.eigene_follow_daten_unvollstaendig": "Own follows/followers only partially loaded (limit of 20,000 accounts reached). They do not count as fully loaded.",
+    "contacts.unvollstaendig": "Incomplete",
+    "fol_loading.kontakte_unvollstaendig_analyse_abgebrochen": "Your own follows/followers could not be loaded completely. Analysis aborted so that no mutuals get pre-selected for unfollowing.",
+    "listmonitor_ui.kontakte_unvollstaendig_scan_abgebrochen": "Your own follows/followers could not be loaded completely. Check aborted; the baseline was not changed.",
+    "lists_backup.schutzpruefung_unvollstaendig_fortfahren": "Your own follows/followers could not be loaded completely. The protection check (Vampirpflock) is therefore incomplete – protected contacts may not be detected.\n\nContinue with the import anyway?",
+    "lists_backup.ungueltige_did_uebersprungen": "Skipped: @{handle} has no valid DID ({did}).",
+    "lists_tools.block_abo_besteht_bereits": "The list {listUri} is already subscribed as a block list – no additional subscription created.",
+    "login.gespeicherte_sitzung_derzeit_nicht_erneuerbar": "The saved session could not be renewed right now ({error}). It stays saved; try again later or sign in again.",
+    "safety.konto_nicht_verfuegbar_uebersprungen": "Account unavailable ({reason}) – skipped",
+    "session.konto_gewechselt_anfrage_verworfen": "Request discarded: the account was signed out or switched in the meantime.",
+    "timedmute_ui.endgueltig_fehlgeschlagen": "· failed permanently after {attempts} attempts – please check or remove the schedule"
 };

@@ -1,6 +1,7 @@
 // Interaktions-Auditor.
 import { batchSafety } from '../safety/safety-ui.js';
 import { interactionsState } from './interactions-state.js';
+import { isSpamText } from './spam-heuristic.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
@@ -110,8 +111,7 @@ async function fetchPostReplies() {
             ];
             
             interactionsState.replies = mockReplies.map(r => {
-                const spamRegex = /(whatsapp|telegram|dm me|money|crypto|invest|earn|whatsapp me|\+1)/i;
-                const isSpam = spamRegex.test(r.text);
+                const isSpam = isSpamText(r.text);
                 
                 if (!state.detailedProfilesMap.has(r.did)) {
                     state.detailedProfilesMap.set(r.did, {
@@ -145,12 +145,12 @@ async function fetchPostReplies() {
             
             const extractReplies = (items) => {
                 items.forEach(reply => {
-                    if (reply.post && reply.post.author) {
+                    // Eigene Antworten nicht auswerten.
+                    if (reply.post && reply.post.author && reply.post.author.did !== state.session.did) {
                         const actor = reply.post.author;
                         const text = reply.post.record ? (reply.post.record.text || '') : '';
                         
-                        const spamRegex = /(whatsapp|telegram|dm me|money|crypto|invest|earn|whatsapp me|\+1)/i;
-                        const isSpam = spamRegex.test(text);
+                        const isSpam = isSpamText(text);
                         
                         replyActors.push({
                             did: actor.did,

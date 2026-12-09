@@ -25,7 +25,7 @@ import { t } from '../../shared/i18n.js';
 
 /* One preview, protection policy and recovery interface for all account batches. */
 export const batchSafety = (() => {
-    let runner, activeJob, busy = false, previewOpen = false, lastHistorySync = '';
+    let runner, activeJob, busy = false, previewOpen = false, lastHistorySync = '', lastScope = null;
     const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
     const button = (text, handler) => { const node = el('button', text, 'btn btn-secondary'); node.type = 'button'; node.addEventListener('click', handler); return node; };
     const scope = () => state.session ? encodeURIComponent(state.session.serverUrl + '|' + state.session.did) : null;
@@ -59,7 +59,13 @@ export const batchSafety = (() => {
                 method: write ? 'POST' : 'GET', timeoutMs: 30000, rateCost, headers: { 'Content-Type': 'application/json' },
                 ...(write ? { body: JSON.stringify(data) } : {})
             });
-            if (!response.ok) throw new Error(t('safety_ui.kontoabfrage_aktion_fehlgeschlagen_http_', { status: response.status }));
+            if (!response.ok) {
+                // Status und XRPC-Fehlercode mitgeben, damit der Ablauf endgültige Antworten erkennt.
+                let data = {};
+                try { data = JSON.parse(await response.text()); } catch (_) { /* kein JSON-Fehlertext */ }
+                throw Object.assign(new Error(t('safety_ui.kontoabfrage_aktion_fehlgeschlagen_http_', { status: response.status })),
+                    { status: response.status, code: typeof data?.error === 'string' ? data.error : '' });
+            }
             const body = await response.text(); return body ? JSON.parse(body) : {};
         };
     }
@@ -205,8 +211,12 @@ export const batchSafety = (() => {
             activeJob = job;
             await runner.run(job);
             if (scope() === owner) updateModules(job);
-        } catch (error) { notice(error.message); }
-        finally { busy = false; }
+        } catch (error) { if (scope() === owner) notice(error.message); }
+        finally {
+            busy = false;
+            // Während des Laufs das Konto gewechselt: Jetzt den Auftrag des aktuellen Kontos anzeigen.
+            if (scope() !== owner) { lastScope = null; syncScope(); }
+        }
     }
     async function preview(action, users) {
         if (!state.session) return notice(t('safety_ui.bitte_zuerst_anmelden'));
@@ -259,7 +269,7 @@ export const batchSafety = (() => {
                         const expires = duration.value === 'day' ? Date.now() + 86400000 : duration.value === 'week' ? Date.now() + 7 * 86400000 : Date.parse(customExpiry.value);
                         if (!Number.isFinite(expires) || expires <= Date.now()) throw new Error(t('safety_ui.bitte_einen_zukuenftigen_ablaufzeitpunkt'));
                         job.expiresAt = new Date(expires).toISOString();
-                        if (!state.isDryRun || state.session.did === 'did:plc:testuser123') timedMuteUI.prepare(job);
+                        if (!state.isDryRun || state.session.did === 'did:plc:testuser123') await timedMuteUI.prepare(job);
                     }
                     await withLock(async () => {
                         assertOwner(owner);
@@ -286,12 +296,12 @@ export const batchSafety = (() => {
         } catch (error) { notice(error.message); }
         finally { busy = false; }
     }
-    let lastScope = null;
     function syncScope() {
         const current = scope();
         if (current === lastScope) return;
         const previous = lastScope;
         lastScope = current; activeJob = null;
+        showJob(null); // Den Auftrag des vorigen Kontos nicht stehen lassen.
         if (previous) {
             runner?.pause();
             if (runner?.running) cancelRateLimitWait();

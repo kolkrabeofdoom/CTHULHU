@@ -14,7 +14,7 @@
  */
 
 /** Schlüssel, die in IndexedDB statt im localStorage liegen. */
-export const LARGE_PREFIXES = ['cthulhu_safety_v1_job_', 'cthulhu_action_history_', 'cthulhu_list_monitor_v1_'];
+export const LARGE_PREFIXES = ['cthulhu_safety_v1_job_', 'cthulhu_action_history_', 'cthulhu_list_monitor_v1_', 'cthulhu_timed_mutes_v1_'];
 
 export function isLargeKey(key) {
     return typeof key === 'string' && LARGE_PREFIXES.some(prefix => key.startsWith(prefix));
@@ -35,23 +35,45 @@ export function createKvStore({ backend, legacy = null, notify = () => {} }) {
         try { return legacy ? legacy.getItem(key) : null; } catch (_) { return null; }
     }
 
+    // Jeder Zugriff wartet erst auf einen laufenden Umzug, damit dieser keinen
+    // inzwischen geschriebenen Wert mit der alten Kopie überschreibt.
+    // Ein gescheiterter Umzug blockiert die Ablage nicht.
+    let ready = Promise.resolve();
+    const whenReady = () => ready.catch(() => {});
+
+    // Schreibzähler je Schlüssel: zeigt, ob seit dem Lesen jemand geschrieben hat.
+    const writes = new Map();
+    const stamp = key => writes.get(key) || 0;
+    function touch(key) { writes.set(key, stamp(key) + 1); }
+
+    function dropLegacy(key) {
+        try { legacy.removeItem(key); } catch (_) { /* bleibt als Kopie liegen, wird beim nächsten Start bereinigt */ }
+    }
+
     // Zieht einen alten Eintrag um. Erst schreiben, dann im alten Speicher löschen:
     // Bricht etwas ab, liegt der Wert noch an der alten Stelle.
-    async function moveFromLegacy(key, value) {
+    // seen: Schreibzähler vor dem Lesen. Wurde seitdem geschrieben, ist die alte Kopie
+    // überholt und wird nur entfernt. Gibt zurück, ob umgezogen wurde.
+    async function moveFromLegacy(key, value, seen) {
+        // Ohne await zwischen Prüfung und Schreibauftrag: spätere Schreibaufträge landen danach.
+        if (stamp(key) !== seen) { dropLegacy(key); return false; }
         await backend.set(key, value);
-        try { legacy.removeItem(key); } catch (_) { /* bleibt als Kopie liegen, wird beim nächsten Start bereinigt */ }
+        dropLegacy(key);
+        return true;
     }
 
     return {
         /** @returns {Promise<string|null>} */
         async get(key) {
             assertKey(key);
+            await whenReady();
+            const seen = stamp(key);
             const value = await backend.get(key);
             if (value !== undefined && value !== null) return value;
             const old = legacyValue(key);
             if (old === null) return null;
-            await moveFromLegacy(key, old);
-            return old;
+            if (await moveFromLegacy(key, old, seen)) return old;
+            return (await backend.get(key)) ?? null;
         },
         async getJSON(key, fallback) {
             const value = await this.get(key);
@@ -60,6 +82,8 @@ export function createKvStore({ backend, legacy = null, notify = () => {} }) {
         async set(key, value) {
             assertKey(key);
             if (typeof value !== 'string') throw new TypeError('Wert muss ein Text sein');
+            await whenReady();
+            touch(key);
             await backend.set(key, value);
             notify(key);
         },
@@ -68,12 +92,15 @@ export function createKvStore({ backend, legacy = null, notify = () => {} }) {
         },
         async remove(key) {
             assertKey(key);
+            await whenReady();
+            touch(key);
             await backend.delete(key);
             try { legacy?.removeItem(key); } catch (_) { /* nichts zu tun */ }
             notify(key);
         },
         /** Alle Einträge der großen Ablage als [Schlüssel, Text]. */
         async entries() {
+            await whenReady();
             return (await backend.entries()).filter(([key]) => isLargeKey(key));
         },
         /** Schreibt mehrere Einträge in einem Zug; `null` löscht. Alles oder nichts, soweit das Backend es kann. */
@@ -82,6 +109,8 @@ export function createKvStore({ backend, legacy = null, notify = () => {} }) {
                 assertKey(key);
                 if (value !== null && typeof value !== 'string') throw new TypeError('Wert muss ein Text sein');
             }
+            await whenReady();
+            for (const [key] of pairs) touch(key);
             await backend.setMany(pairs);
             for (const [key] of pairs) notify(key);
         },
@@ -89,23 +118,31 @@ export function createKvStore({ backend, legacy = null, notify = () => {} }) {
          * Zieht alle großen Einträge aus dem alten Speicher um. Gibt die Zahl der
          * umgezogenen Einträge zurück. Steht ein Schlüssel schon in der neuen
          * Ablage, gewinnt die neue Ablage und die alte Kopie wird entfernt.
+         * Alle anderen Zugriffe warten, bis der Umzug fertig ist.
          */
-        async migrate() {
-            if (!legacy) return 0;
-            const keys = [];
-            for (let i = 0; i < legacy.length; i++) {
-                const key = legacy.key(i);
-                if (isLargeKey(key)) keys.push(key);
-            }
-            let moved = 0;
-            for (const key of keys) {
-                const old = legacyValue(key);
-                if (old === null) continue;
-                const current = await backend.get(key);
-                if (current === undefined || current === null) { await moveFromLegacy(key, old); moved++; }
-                else { try { legacy.removeItem(key); } catch (_) { /* egal */ } }
-            }
-            return moved;
+        migrate() {
+            const run = async () => {
+                if (!legacy) return 0;
+                const keys = [];
+                for (let i = 0; i < legacy.length; i++) {
+                    const key = legacy.key(i);
+                    if (isLargeKey(key)) keys.push(key);
+                }
+                let moved = 0;
+                for (const key of keys) {
+                    const old = legacyValue(key);
+                    if (old === null) continue;
+                    const seen = stamp(key);
+                    const current = await backend.get(key);
+                    if (current === undefined || current === null) { if (await moveFromLegacy(key, old, seen)) moved++; }
+                    else dropLegacy(key);
+                }
+                return moved;
+            };
+            // Hinter einen eventuell laufenden Umzug einreihen.
+            const migration = whenReady().then(run);
+            ready = migration;
+            return migration;
         }
     };
 }

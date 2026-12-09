@@ -9,3 +9,9 @@ export const listsState = defineStore('lists', () => ({
     isPaused: false,
     operationType: ''
 }), { accountLists: ['members'] });
+
+// Mitglieder der primären Liste ohne die Konten, die ein Vergleich nur als
+// 'added' eingeblendet hat (für Export, Klonen, Starter Packs, Vergleich).
+export function realMembers() {
+    return listsState.members.filter(m => m.diffStatus !== 'added');
+}

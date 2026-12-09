@@ -33,14 +33,20 @@ export function isRateLimitWaiting() {
 export function cancelRateLimitWait() {
     return rateGate.cancelWait();
 }
+// Bei Abmeldung: alle Wartezeiten abbrechen und gemerkte Kontingente vergessen.
+export function resetRateLimits() {
+    rateGate.cancelWait();
+    rateGate.reset();
+}
 
 // Gemeinsamer Sitzungs-Client: Token nur an den eigenen PDS, automatische Erneuerung
 const sessionClient = SessionCore.createSessionClient({
     rateGate,
     fetchImpl: (url, init) => fetch(url, init),
     getSession: () => state.session,
-    onTokens: (tokens) => {
-        if (!state.session) return;
+    onTokens: (tokens, forSession) => {
+        // Nur in die Sitzung schreiben, für die erneuert wurde (nicht in ein inzwischen angemeldetes anderes Konto).
+        if (!state.session || (forSession && (state.session.did !== forSession.did || state.session.refreshJwt !== forSession.refreshJwt))) return;
         Object.assign(state.session, tokens);
         // Refresh-Tokens sind einmalig gültig: den neuen sofort im Tresor ablegen.
         persistRememberedSession();

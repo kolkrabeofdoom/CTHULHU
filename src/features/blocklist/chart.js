@@ -1,4 +1,5 @@
 // Block-Analyse als SVG-Diagramm.
+import { blockTime } from './blocklist-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
@@ -13,8 +14,8 @@ export function generateBlocklistChart() {
     let hasDates = false;
     
     state.blockedUsers.forEach(user => {
-        if (user.indexedAt) {
-            const date = new Date(user.indexedAt);
+        if (blockTime(user)) {
+            const date = new Date(blockTime(user));
             if (!isNaN(date.getTime())) {
                 const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
                 monthlyCounts[key] = (monthlyCounts[key] || 0) + 1;

@@ -7,6 +7,7 @@ import { initNewTabs, setupTabs } from '../../app/tabs.js';
 import { followersState } from './followers-state.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
+import { onStoresReset } from '../../shared/store.js';
 import { log } from '../../shared/log.js';
 import { t } from '../../shared/i18n.js';
 
@@ -55,6 +56,10 @@ export function switchFollowerMode(mode) {
     if (DOM.btnLoadMoreTarget) DOM.btnLoadMoreTarget.classList.add('hidden');
     if (DOM.btnLoadAllTarget) DOM.btnLoadAllTarget.classList.add('hidden');
 }
+// Nach dem Abmelden steht der Modus wieder auf 'copy': Bedienelemente mitziehen,
+// sonst bleibt der Unfollow-Cleaner sichtbar und sendet versteckte Vorauswahlen.
+onStoresReset(() => switchFollowerMode('copy'));
+
 export function initFollowerCopier() {
     setupTabs();
     

@@ -12,9 +12,11 @@ export const GhostAnalysis = (() => {
     }
     function analyze(profile, details = {}, options = defaults, checkActivity = false, reviewed = false, now = Date.now()) {
         const rules = validate(options), findings = [], notes = [];
+        // Sprachunabhängiges Kennzeichen für unvollständige Daten (Filter "unbekannt").
+        let incomplete = false;
         const numeric = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
         const postsKnown = numeric(details.postsCount), followsKnown = numeric(details.followsCount), followersKnown = numeric(details.followersCount);
-        if (!postsKnown || !followsKnown || !followersKnown) notes.push(t('ghosts.profildaten_unvollstaendig_fehlende_zahl'));
+        if (!postsKnown || !followsKnown || !followersKnown) { incomplete = true; notes.push(t('ghosts.profildaten_unvollstaendig_fehlende_zahl')); }
         if (rules.sparseProfile && postsKnown && details.postsCount === 0 && !profile.avatar && details.description === '') {
             findings.push({ code: 'sparse', text: t('ghosts.0_beitraege_kein_profilbild_und') });
         }
@@ -25,14 +27,14 @@ export const GhostAnalysis = (() => {
         if (postsKnown && details.postsCount === 0) notes.push(t('ghosts.keine_eigenen_beitraege_kein_nachweis'));
         if (checkActivity && (!postsKnown || details.postsCount > 0)) {
             const timestamp = Date.parse(details.lastPostDate);
-            if (!Number.isFinite(timestamp) || timestamp > now) notes.push(t('ghosts.zeitpunkt_des_abgerufenen_feed_eintrags'));
+            if (!Number.isFinite(timestamp) || timestamp > now) { incomplete = true; notes.push(t('ghosts.zeitpunkt_des_abgerufenen_feed_eintrags')); }
             else {
                 const days = Math.floor((now - timestamp) / 86400000);
                 if (now - timestamp > rules.inactiveDays * 86400000) findings.push({ code: 'activity', text: t('ghosts.abgerufener_feed_eintrag_vor_tagen', { days, inactiveDays: rules.inactiveDays }) });
                 else notes.push(t('ghosts.abgerufener_feed_eintrag_vor_tagen_2', { days }));
             }
         }
-        return { findings, notes, reviewed, flagged: !reviewed && findings.length > 0 };
+        return { findings, notes, reviewed, incomplete, flagged: !reviewed && findings.length > 0 };
     }
     return { defaults, validate, analyze };
 })();

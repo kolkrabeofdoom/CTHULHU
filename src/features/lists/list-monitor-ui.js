@@ -58,7 +58,13 @@ export const listMonitorUI = (() => {
         renderHistory();
     }
     async function ensureContacts(scope) {
-        if (!state.myFollowsLoaded || !state.myFollowersLoaded) await fetchMyFollowsAndFollowers();
+        // Mit unvollständigen Kontakten würden Ereignisse falsch markiert und die Vergleichsbasis
+        // trotzdem fortgeschrieben: dann lieber abbrechen, ohne etwas zu speichern.
+        if (!state.myFollowsLoaded || !state.myFollowersLoaded) {
+            const complete = await fetchMyFollowsAndFollowers();
+            assertScope(scope);
+            if (!complete) throw new Error(t('listmonitor_ui.kontakte_unvollstaendig_scan_abgebrochen'));
+        }
         assertScope(scope);
         try { state.whitelist = readStoredWhitelist(state.session.did) || new Set(); }
         catch (_) { throw new Error(t('listmonitor_ui.die_aktuelle_whitelist_konnte_nicht')); }
@@ -190,7 +196,9 @@ export const listMonitorUI = (() => {
     async function clearHistory() {
         try {
             if (!state.session) throw new Error(t('listmonitor_ui.bitte_zuerst_anmelden'));
-            await kv.remove(storageKey()); renderHistory(); status.textContent = t('listmonitor_ui.lokaler_listenverlauf_und_vergleichsbase');
+            // Gleiche Sperre wie scan(): ein laufender Scan schriebe sonst den alten Verlauf zurück
+            await withLock(accountScope(), () => kv.remove(storageKey()));
+            renderHistory(); status.textContent = t('listmonitor_ui.lokaler_listenverlauf_und_vergleichsbase');
         }
         catch (error) { status.textContent = t('listmonitor_ui.lokaler_verlauf_konnte_nicht_geloescht', { error: error.message }); }
     }

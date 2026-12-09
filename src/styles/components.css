@@ -124,3 +124,7 @@
 .update-bar.hidden {
     display: none;
 }
+/* .btn setzt display: inline-flex und würde das hidden-Attribut sonst überstimmen. */
+.update-bar [hidden] {
+    display: none !important;
+}

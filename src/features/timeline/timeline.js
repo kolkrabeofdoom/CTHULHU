@@ -95,11 +95,13 @@ export async function fetchTimelineFeed() {
             feedItems.forEach(item => {
                 if (!item.post) return;
                 
-                const actor = item.post.author;
-                if (actor.did === state.session.did) return;
+                // Bei Reposts zählt, wer repostet hat (reason.by), nicht der Originalautor.
+                const isRepost = !!(item.reason && item.reason.$type === 'app.bsky.feed.defs#reasonRepost' && item.reason.by);
+                const actor = isRepost ? item.reason.by : item.post.author;
+                if (!actor || actor.did === state.session.did) return;
                 
-                let isRepost = item.reason && item.reason.$type === 'app.bsky.feed.defs#reasonRepost';
-                let isQuote = item.post.record && item.post.record.embed && item.post.record.embed.$type === 'app.bsky.embed.record';
+                // Ein Zitat gehört dem Originalautor, nicht dem Repostenden.
+                const isQuote = !isRepost && !!(item.post.record && item.post.record.embed && item.post.record.embed.$type === 'app.bsky.embed.record');
                 
                 if (!actorMap.has(actor.did)) {
                     actorMap.set(actor.did, {

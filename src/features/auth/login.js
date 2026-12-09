@@ -1,9 +1,9 @@
 // Anmeldung, Abmeldung und Passwortanzeige.
 import { switchTab } from '../../app/tabs.js';
-import { renderSavedProfilesWidget, saveProfileOnLogin } from './saved-profiles.js';
+import { loadSavedProfiles, saveProfileOnLogin } from './saved-profiles.js';
 import { fetchAllBlocks } from '../blocklist/blocklist-loading.js';
 import { fetchMyLists } from '../lists/list-loading.js';
-import { apiFetch, getErrorMessage, refreshSessionTokens } from '../../shared/api.js';
+import { apiFetch, getErrorMessage, refreshSessionTokens, resetRateLimits } from '../../shared/api.js';
 import { loadActionHistory, renderActionHistory } from '../history/history.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
@@ -46,6 +46,8 @@ function logout() {
     }
     // Kontobezogene Daten leeren, damit beim nächsten Konto nichts stehen bleibt.
     state.session = null;
+    // Wartende Anfragen des alten Kontos beenden, seine Ratenlimits vergessen.
+    resetRateLimits();
     state.blockedUsers = [];
     state.whitelist = new Set();
     state.myFollows = new Set();
@@ -95,8 +97,9 @@ function logout() {
     // Clear list
     DOM.blockListGrid.innerHTML = '';
     
-    // Refresh saved profiles widget visibility
-    renderSavedProfilesWidget();
+    // Gespeicherte Profile neu aus dem Speicher laden (der Testmodus zeigt nur Beispielprofile)
+    // und das Widget neu zeichnen.
+    loadSavedProfiles();
 }
 // --- LOGIN HANDLER ---
 // Gemeinsamer Teil nach erfolgreicher Anmeldung oder wiederhergestellter Sitzung.
@@ -236,11 +239,18 @@ export async function resumeStoredSession() {
         return true;
     } catch (err) {
         state.session = null;
-        await forgetRememberedSession();
         DOM.serverUrlInput.value = stored.serverUrl;
         DOM.identifierInput.value = stored.handle;
-        showLoginError(t('login.die_gespeicherte_sitzung_ist_abgelaufen'));
-        log(t('login.gespeicherte_sitzung_nicht_mehr_gueltig', { error: getErrorMessage(err) }), 'warning');
+        // Nur wenn der Server den Refresh-Token ablehnt (400/401), ist die Sitzung wirklich verloren.
+        // Offline, Serverfehler oder Ratenlimit: im Tresor behalten, beim nächsten Start neu versuchen.
+        if (err && (err.status === 400 || err.status === 401)) {
+            await forgetRememberedSession();
+            showLoginError(t('login.die_gespeicherte_sitzung_ist_abgelaufen'));
+            log(t('login.gespeicherte_sitzung_nicht_mehr_gueltig', { error: getErrorMessage(err) }), 'warning');
+        } else {
+            showLoginError(t('login.gespeicherte_sitzung_derzeit_nicht_erneuerbar', { error: getErrorMessage(err) }));
+            log(t('login.gespeicherte_sitzung_derzeit_nicht_erneuerbar', { error: getErrorMessage(err) }), 'warning');
+        }
         return false;
     } finally {
         setLoginBusy(false);

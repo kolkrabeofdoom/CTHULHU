@@ -24,10 +24,26 @@ export function populateBlockerListsDropdown() {
         DOM.blockerListSelect.appendChild(opt);
     });
 }
+// Geschützt wie im Schutzcenter: Whitelist, gegenseitig, folge ich, folgt mir.
+function isProtectedCandidate(u) {
+    return state.whitelist.has(u.did) || state.myFollows.has(u.did) || state.myFollowers.has(u.did)
+        || u.relation === 'mutual' || u.relation === 'following' || u.relation === 'follower';
+}
+
 export async function addBlockerCandidatesToList(existingListUri = null, newListName = null) {
-    const listToExport = blockerState.candidates.filter(u => u.status !== 'blocked');
+    // Nur ausgewählte Kandidaten; geschützte Konten landen nie auf der (öffentlichen) Moderationsliste.
+    const selected = blockerState.candidates.filter(u => u.selected && u.status !== 'blocked');
+    const listToExport = selected.filter(u => !isProtectedCandidate(u));
+    const excludedCount = selected.length - listToExport.length;
     if (listToExport.length === 0) {
-        alert(t('bk_lists.keine_kandidaten_zum_hinzufuegen_geladen'));
+        alert(excludedCount > 0
+            ? t('bk_lists.nur_geschuetzte_kandidaten_ausgewaehlt', { excluded: excludedCount })
+            : t('bk_lists.keine_kandidaten_ausgewaehlt'));
+        return;
+    }
+    
+    const targetName = newListName || (state.userLists.find(l => l.uri === existingListUri) || {}).name || t('bk_lists.liste');
+    if (!confirm(t('bk_lists.bestaetigen_hinzufuegen', { count: listToExport.length, displayName: targetName, excluded: excludedCount }))) {
         return;
     }
     

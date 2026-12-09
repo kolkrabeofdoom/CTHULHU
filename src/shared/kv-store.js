@@ -5,29 +5,55 @@ const DB_NAME = 'cthulhu';
 const STORE = 'kv';
 const CHANNEL = 'cthulhu-kv';
 
+// Geöffnete Verbindung. Scheitert das Öffnen oder wird die Verbindung geschlossen,
+// wird sie vergessen, damit der nächste Zugriff neu öffnet.
 let dbPromise = null;
 function openDb() {
-    dbPromise ||= new Promise((resolve, reject) => {
+    if (dbPromise) return dbPromise;
+    const opening = new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, 1);
         request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+            const db = request.result;
+            const forget = () => { if (dbPromise === opening) dbPromise = null; };
+            // Vom Browser geschlossen (z. B. Speicher gelöscht).
+            db.onclose = forget;
+            // Ein anderer Tab will eine neue Version: Verbindung freigeben.
+            db.onversionchange = () => { db.close(); forget(); };
+            resolve(db);
+        };
+        request.onerror = () => reject(request.error || new Error('IndexedDB konnte nicht geöffnet werden.'));
         request.onblocked = () => reject(new Error('IndexedDB ist blockiert. Bitte andere Tabs der App schließen.'));
     });
-    return dbPromise;
+    dbPromise = opening;
+    opening.catch(() => { if (dbPromise === opening) dbPromise = null; });
+    return opening;
 }
 
 // Eine Transaktion; `fill` legt die Anfragen an, das Ergebnis kommt nach dem Abschluss.
 async function transaction(mode, fill) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE, mode);
+        let tx;
+        try {
+            tx = db.transaction(STORE, mode);
+        } catch (error) {
+            // Verbindung wird gerade geschlossen: beim nächsten Zugriff neu öffnen.
+            dbPromise = null;
+            reject(error);
+            return;
+        }
         const store = tx.objectStore(STORE);
         let result;
         const collect = fill(store, value => { result = value; });
+        // tx.error ist bei onerror noch null: den Fehler der auslösenden Anfrage nehmen.
+        let failure = null;
         tx.oncomplete = () => resolve(result ?? collect);
-        tx.onerror = () => reject(tx.error);
-        tx.onabort = () => reject(tx.error || new Error('IndexedDB-Transaktion abgebrochen'));
+        tx.onerror = event => {
+            failure = event?.target?.error || tx.error || new Error('IndexedDB-Fehler');
+            reject(failure);
+        };
+        tx.onabort = event => reject(failure || tx.error || event?.target?.error || new Error('IndexedDB-Transaktion abgebrochen'));
     });
 }
 

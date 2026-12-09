@@ -1,12 +1,16 @@
 // Listen-Manager: Listen klonen, verschmelzen, Starter Packs erstellen.
 import { fetchMyLists } from './list-loading.js';
-import { listsState } from './lists-state.js';
+import { realMembers } from './lists-state.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { fetchAllPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
+
+const MODLIST = 'app.bsky.graph.defs#modlist';
+const CURATELIST = 'app.bsky.graph.defs#curatelist';
+const listPurpose = uri => state.userLists.find(l => l.uri === uri)?.purpose;
 
 export async function createStarterpackFromSelectedList() {
     const packName = DOM.inputStarterpackName.value.trim();
@@ -22,7 +26,7 @@ export async function createStarterpackFromSelectedList() {
         return;
     }
     
-    const members = [...listsState.members];
+    const members = realMembers(); // ohne per Vergleich eingeblendete Konten
     if (members.length === 0) {
         alert(t('lists_copy.die_ausgewaehlte_liste_hat_keine'));
         return;
@@ -107,7 +111,7 @@ export async function cloneSelectedList() {
     log(t('lists_copy.klone_liste_auf_bluesky'), 'system');
     
     try {
-        const members = [...listsState.members];
+        const members = realMembers(); // ohne per Vergleich eingeblendete Konten
         if (members.length === 0) {
             log(t('lists_copy.die_liste_hat_keine_mitglieder'), 'warning');
             alert(t('lists_copy.die_liste_hat_keine_mitglieder'));
@@ -131,7 +135,8 @@ export async function cloneSelectedList() {
                     record: {
                         $type: 'app.bsky.graph.list',
                         name: newName,
-                        purpose: 'app.bsky.graph.defs#curatelist',
+                        // Klon übernimmt den Zweck der Quelle (Moderationsliste bleibt Moderationsliste)
+                        purpose: listPurpose(listUri) || CURATELIST,
                         description: t('lists_copy.geklont_mit_c_t_h'),
                         createdAt: new Date().toISOString()
                     }
@@ -210,7 +215,8 @@ export async function mergeSelectedLists() {
                     record: {
                         $type: 'app.bsky.graph.list',
                         name: newName,
-                        purpose: 'app.bsky.graph.defs#curatelist',
+                        // Moderationsliste nur, wenn beide Quellen Moderationslisten sind; sonst Kurationsliste
+                        purpose: listPurpose(listUri1) === MODLIST && listPurpose(listUri2) === MODLIST ? MODLIST : CURATELIST,
                         description: t('lists_copy.zusammengefuehrt_mit_c_t_h'),
                         createdAt: new Date().toISOString()
                     }

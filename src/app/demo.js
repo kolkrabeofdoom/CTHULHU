@@ -1,5 +1,5 @@
 // Demo-Daten für den Testmodus (?test=1).
-import { renderSavedProfilesWidget } from '../features/auth/saved-profiles.js';
+import { showDemoProfiles } from '../features/auth/saved-profiles.js';
 import { renderBlocklist, updateStats } from '../features/blocklist/blocklist-view.js';
 import { renderActionHistory } from '../features/history/history.js';
 import { blocklistState } from '../features/blocklist/blocklist-state.js';
@@ -80,11 +80,11 @@ export function startDemoMode() {
     // Set status text for owns in test mode
     DOM.ownDataStatusText.textContent = t('demo.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
     
-    // Load saved profiles mock
-    state.savedProfiles = [
+    // Beispielprofile nur anzeigen; die echten gespeicherten Profile bleiben unangetastet.
+    showDemoProfiles([
         { did: 'did:plc:u1', handle: 'alice.bsky.social', displayName: 'Alice', avatar: '', serverUrl: 'https://bsky.social' },
         { did: 'did:plc:u2', handle: 'bob.bsky.social', displayName: 'Bob', avatar: '', serverUrl: 'https://bsky.social' }
-    ];
+    ]);
     
     // Pre-populate mock action history
     state.actionHistory = [
@@ -111,6 +111,5 @@ export function startDemoMode() {
     
     updateStats();
     renderBlocklist();
-    renderSavedProfilesWidget();
     renderActionHistory();
 }

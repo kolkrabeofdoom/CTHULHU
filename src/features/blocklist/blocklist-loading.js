@@ -11,19 +11,33 @@ import { t } from '../../shared/i18n.js';
 
 export async function fetchRepoBlockRkeys() {
     blocklistState.repoRkeys = new Set();
+    blocklistState.repoComplete = false;
+    const createdAt = new Map();
     
     try {
         const url = `${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.block&limit=100`;
-        await fetchPages(url, {
+        const { truncated } = await fetchPages(url, {
             maxPages: 150,
             onPage: data => {
-                (data.records || []).forEach(r => blocklistState.repoRkeys.add(r.uri.split('/').pop()));
+                (data.records || []).forEach(r => {
+                    const rkey = r.uri.split('/').pop();
+                    blocklistState.repoRkeys.add(rkey);
+                    if (typeof r.value?.createdAt === 'string') createdAt.set(rkey, r.value.createdAt);
+                });
             }
         });
         
-        log(t('bl_loading.repository_abgleich_abgeschlossen_aktive', { size: blocklistState.repoRkeys.size }), 'info');
+        // Ein unvollständiger Abgleich würde echte Blocks als Phantome zeigen; dann gar keine markieren.
+        blocklistState.repoComplete = !truncated;
+        if (truncated) log(t('bl_loading.repository_abgleich_unvollstaendig_keine_phantome'), 'warning');
+        else log(t('bl_loading.repository_abgleich_abgeschlossen_aktive', { size: blocklistState.repoRkeys.size }), 'info');
     } catch (err) {
         log(t('bl_loading.warnung_beim_repository_abgleich_einige', { error: getErrorMessage(err) }), 'warning');
+        log(t('bl_loading.repository_abgleich_unvollstaendig_keine_phantome'), 'warning');
+    }
+    // Blockzeitpunkt aus dem Datensatz; getBlocks liefert nur den Indexzeitpunkt des Profils.
+    for (const user of state.blockedUsers) {
+        if (createdAt.has(user.rkey)) user.blockedAt = createdAt.get(user.rkey);
     }
 }
 // --- FETCH BLOCKS ---
@@ -34,6 +48,7 @@ export async function fetchAllBlocks() {
     setActionButtonsDisabled(true);
     
     state.blockedUsers = [];
+    blocklistState.repoComplete = false;
     updateStats();
     
     log(t('bl_loading.rufe_blockierte_konten_ab'), 'system');
@@ -55,7 +70,7 @@ export async function fetchAllBlocks() {
                     displayName: block.displayName || block.handle,
                     avatar: block.avatar || '',
                     rkey: rkey,
-                    indexedAt: block.indexedAt, // Save the timestamp!
+                    indexedAt: block.indexedAt, // Indexzeitpunkt des Profils; blockedAt kommt aus dem Repository
                     status: 'blocked',
                     selected: false // Default to unselected
                 });

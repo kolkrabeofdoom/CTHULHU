@@ -55,7 +55,7 @@ export const ghostAuditUI = (() => {
         return ghostsState.followers.filter(user => {
             const details = state.detailedProfilesMap.get(user.did) || {}, analysis = result(user);
             return [user.handle, user.displayName, details.description].some(v => (v || '').toLowerCase().includes(query)) &&
-                (filter.value === 'all' || filter.value === 'flagged' && analysis.flagged || filter.value === 'reviewed' && analysis.reviewed || filter.value === 'unknown' && analysis.notes.some(t => t.includes('unvollständig') || t.includes('unbekannt')));
+                (filter.value === 'all' || filter.value === 'flagged' && analysis.flagged || filter.value === 'reviewed' && analysis.reviewed || filter.value === 'unknown' && analysis.incomplete);
         });
     }
     function stats() {

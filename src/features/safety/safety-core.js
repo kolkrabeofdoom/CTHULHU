@@ -7,13 +7,19 @@ export const SafetyCore = (() => {
     // Record-based actions go out in bundles via applyWrites; mutes and soft-blocks stay per account.
     const BATCHED = { block: 'app.bsky.graph.block', unblock: 'app.bsky.graph.block', follow: 'app.bsky.graph.follow', unfollow: 'app.bsky.graph.follow' };
     const rkeyOf = record => record.uri.split('/').pop();
+    // Endgültige Antworten zum Zielkonto: deaktiviert, gesperrt oder nicht (mehr) vorhanden.
+    // Solche Konten werden übersprungen statt den Auftrag bei jedem Fortsetzen erneut anzuhalten.
+    const GONE = ['AccountDeactivated', 'AccountTakedown', 'InvalidRequest', 'NotFound', 'ProfileNotFound'];
+    const unavailable = error => (error?.status === 400 || error?.status === 404) && GONE.includes(error.code);
     const labels = { block: t('safety.blockieren'), unblock: t('safety.entblocken'), mute: t('safety.stummschalten'), unmute: t('safety.stummschaltung_aufheben'), follow: t('safety.folgen'), unfollow: t('safety.entfolgen'), softblock: t('safety.soft_block'), convert: t('safety.block_in_stummschaltung_umwandeln') };
     const defaults = () => Object.fromEntries(Object.keys(labels).map(action => [action, {
         whitelist: action !== 'follow', mutual: ['block', 'unfollow', 'softblock'].includes(action),
         following: action === 'block', follower: action === 'block'
     }]));
     function reasons(action, did, rules, contacts) {
-        const actions = action === 'convert' ? ['convert', 'mute', 'unblock'] : action === 'softblock' ? ['softblock', 'block'] : [action];
+        // Soft-Block nutzt nur seine eigene Zeile: Die Block-Regel „folgt mir“ träfe sonst jedes Ziel,
+        // denn Soft-Block-Ziele sind immer eigene Follower.
+        const actions = action === 'convert' ? ['convert', 'mute', 'unblock'] : [action];
         const found = new Set();
         for (const name of actions) {
             const rule = rules[name];
@@ -28,6 +34,7 @@ export const SafetyCore = (() => {
         if (!labels[action]) throw new Error(t('safety.unbekannte_aktion'));
         return { version: 1, id: crypto.randomUUID(), owner, server, action, simulation, status: 'paused', createdAt: new Date().toISOString(),
             items: [...new Map(users.map(u => [u.did, u])).values()].map(u => ({ did: u.did, handle: u.handle || u.did,
+                ...(typeof u.rkey === 'string' && u.rkey ? { rkey: u.rkey } : {}),
                 status: 'pending', key: 'cth-' + crypto.randomUUID(), phase: 'initial' })) };
     }
     class Runner {
@@ -76,7 +83,12 @@ export const SafetyCore = (() => {
             if (action === 'unblock') await this.remove(block, item, this.blocks);
             if (action === 'unfollow') await this.remove(follow, item, this.follows);
             if (action === 'mute' || action === 'convert' || action === 'unmute') {
-                const profile = await this.request('app.bsky.actor.getProfile', { actor: item.did });
+                let profile;
+                try { profile = await this.request('app.bsky.actor.getProfile', { actor: item.did }); }
+                catch (error) {
+                    if (!unavailable(error)) throw error;
+                    return t('safety.konto_nicht_verfuegbar_uebersprungen', { reason: error.code || error.status });
+                }
                 if (action === 'unmute') {
                     if (profile.viewer?.muted) { await this.changed(item, 'unmute'); await this.request('app.bsky.graph.unmuteActor', { actor: item.did }, true); }
                 } else if (!profile.viewer?.muted) {
@@ -110,9 +122,16 @@ export const SafetyCore = (() => {
                 const protectedBy = await this.protect(action, item.did);
                 if (protectedBy.length) { item.status = 'skipped'; item.error = protectedBy.join(', '); continue; }
                 try { await this.beforeItem(job, item); } catch (error) { failure = { item, error }; break; }
-                const ops = creating
-                    ? (records.some(r => r.value.subject === item.did) ? [] : [createWrite(collection, { $type: collection, subject: item.did, createdAt: job.createdAt }, item.key)])
-                    : records.filter(r => r.value.subject === item.did).map(r => deleteWrite(collection, rkeyOf(r)));
+                const existing = records.filter(r => r.value.subject === item.did);
+                let ops;
+                if (creating) ops = existing.length ? [] : [createWrite(collection, { $type: collection, subject: item.did, createdAt: job.createdAt }, item.key)];
+                else if (existing.length) ops = existing.map(r => deleteWrite(collection, rkeyOf(r)));
+                // Phantom-Block (AppView kennt ihn, das Repository nicht): erst anlegen, dann löschen,
+                // damit die Löschung im Netzwerk ankommt. Beides im selben Bündel, also ganz oder gar nicht.
+                else if (action === 'unblock') {
+                    const rkey = item.rkey || item.key;
+                    ops = [createWrite(collection, { $type: collection, subject: item.did, createdAt: new Date().toISOString() }, rkey), deleteWrite(collection, rkey)];
+                } else ops = [];
                 if (ops.length) { item.changes ||= []; if (!item.changes.includes(action)) item.changes.push(action); }
                 item.status = 'running'; item.error = '';
                 batch.push(item); writes.push(...ops);
@@ -129,7 +148,7 @@ export const SafetyCore = (() => {
                 }
                 for (const write of writes) {
                     if (write.$type.endsWith('#create')) records.push({ uri: `at://${job.owner}/${collection}/${write.rkey}`, value: write.value });
-                    else records.splice(records.findIndex(r => rkeyOf(r) === write.rkey), 1);
+                    else { const index = records.findIndex(r => rkeyOf(r) === write.rkey); if (index >= 0) records.splice(index, 1); }
                 }
             }
             for (const item of batch) item.status = 'done';
@@ -161,8 +180,9 @@ export const SafetyCore = (() => {
                     item.status = 'running'; item.error = ''; await this.persist(job);
                     try {
                         await this.beforeItem(job, item);
-                        await this.execute(item);
-                        item.status = 'done'; await this.persist(job);
+                        const skipped = await this.execute(item);
+                        if (skipped) { item.status = 'skipped'; item.error = skipped; } else item.status = 'done';
+                        await this.persist(job);
                     } catch (error) {
                         item.status = 'error'; item.error = error.message; await this.persist(job);
                         throw error; // Stop on uncertainty; resume always reconciles first.
@@ -179,5 +199,5 @@ export const SafetyCore = (() => {
         }
         pause() { this.pauseRequested = true; }
     }
-    return { labels, defaults, reasons, createJob, Runner, BATCHED };
+    return { labels, defaults, reasons, createJob, Runner, BATCHED, unavailable };
 })();

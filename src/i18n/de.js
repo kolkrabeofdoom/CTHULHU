@@ -1259,5 +1259,22 @@ export default {
     "updater.aktuell": "Die App ist auf dem neuesten Stand.",
     "updater.pruefung_fehlgeschlagen": "Suche nach Updates fehlgeschlagen: {error}",
     "updater.installation_fehlgeschlagen": "Update konnte nicht installiert werden: {error}. Die neue Version gibt es auch auf der Download-Seite.",
-    "updater.installieren_bestaetigen": "Version {version} jetzt installieren? Die App startet danach neu. Eine laufende Massenaktion wird unterbrochen und lässt sich danach im Schutzcenter abgleichen und fortsetzen."
+    "updater.installieren_bestaetigen": "Version {version} jetzt installieren? Die App startet danach neu. Eine laufende Massenaktion wird unterbrochen und lässt sich danach im Schutzcenter abgleichen und fortsetzen.",
+
+    // Korrekturen nach dem Review
+    "bk_lists.bestaetigen_hinzufuegen": "{count} ausgewählte Kandidaten zur Moderationsliste \"{displayName}\" hinzufügen? Die Liste ist öffentlich sichtbar. {excluded} geschützte Konten (Whitelist, gegenseitig, folge ich, folgt mir) werden ausgelassen.",
+    "bk_lists.keine_kandidaten_ausgewaehlt": "Keine Kandidaten ausgewählt!",
+    "bk_lists.nur_geschuetzte_kandidaten_ausgewaehlt": "Alle {excluded} ausgewählten Kandidaten sind geschützt (Whitelist, gegenseitig, folge ich, folgt mir) und werden nicht zur Liste hinzugefügt.",
+    "bl_loading.repository_abgleich_unvollstaendig_keine_phantome": "Repository-Abgleich unvollständig – Phantom-Blocks werden nicht markiert und können nicht ausgewählt werden.",
+    "contacts.eigene_follow_daten_unvollstaendig": "Eigene Follows/Follower nur teilweise geladen (Obergrenze von 20.000 Konten erreicht). Sie gelten nicht als vollständig geladen.",
+    "contacts.unvollstaendig": "Unvollständig",
+    "fol_loading.kontakte_unvollstaendig_analyse_abgebrochen": "Eigene Follows/Follower konnten nicht vollständig geladen werden. Analyse abgebrochen, damit keine Mutuals zum Entfolgen vorausgewählt werden.",
+    "listmonitor_ui.kontakte_unvollstaendig_scan_abgebrochen": "Eigene Follows/Follower konnten nicht vollständig geladen werden. Prüfung abgebrochen; die Vergleichsbasis wurde nicht verändert.",
+    "lists_backup.schutzpruefung_unvollstaendig_fortfahren": "Deine eigenen Follows/Follower konnten nicht vollständig geladen werden. Die Schutzprüfung (Vampirpflock) ist daher unvollständig – geschützte Kontakte werden womöglich nicht erkannt.\n\nTrotzdem mit dem Import fortfahren?",
+    "lists_backup.ungueltige_did_uebersprungen": "Übersprungen: @{handle} hat keine gültige DID ({did}).",
+    "lists_tools.block_abo_besteht_bereits": "Die Liste {listUri} ist bereits als Blockierliste abonniert – kein weiteres Abo angelegt.",
+    "login.gespeicherte_sitzung_derzeit_nicht_erneuerbar": "Die gespeicherte Sitzung konnte gerade nicht erneuert werden ({error}). Sie bleibt gespeichert; versuche es später erneut oder melde dich neu an.",
+    "safety.konto_nicht_verfuegbar_uebersprungen": "Konto nicht verfügbar ({reason}) – übersprungen",
+    "session.konto_gewechselt_anfrage_verworfen": "Anfrage verworfen: Das Konto wurde inzwischen abgemeldet oder gewechselt.",
+    "timedmute_ui.endgueltig_fehlgeschlagen": "· endgültig fehlgeschlagen nach {attempts} Versuchen – bitte prüfen oder Zeitplan entfernen"
 };

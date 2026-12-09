@@ -1,11 +1,11 @@
 // Block-Entferner: Verdrahtung der Bedienelemente.
 import { addActionToHistory } from '../history/history.js';
-import { finishUnblockingFlow, processQueue, processRestoreQueue, selectBlocksByTimeframe, startMutingFlow, startUnblockingFlow } from './blocklist-actions.js';
+import { finishUnblockingFlow, processRestoreQueue, selectBlocksByTimeframe, startMutingFlow, startUnblockingFlow } from './blocklist-actions.js';
 import { exportBlocksCSV, exportBlocksJSON, handleBlockImport } from './blocklist-backup.js';
 import { fetchAllBlocks } from './blocklist-loading.js';
 import { renderBlocklist, setActionButtonsDisabled, updateStats } from './blocklist-view.js';
 import { generateBlocklistChart } from './chart.js';
-import { blocklistState } from './blocklist-state.js';
+import { blocklistState, isPhantomBlock } from './blocklist-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
@@ -68,9 +68,13 @@ DOM.btnSelectAll.addEventListener('click', () => {
 DOM.btnSelect24h.addEventListener('click', () => selectBlocksByTimeframe(24));
 DOM.btnSelect48h.addEventListener('click', () => selectBlocksByTimeframe(48));
 DOM.btnSelectPhantoms.addEventListener('click', () => {
+    if (!blocklistState.repoComplete) {
+        log(t('bl_loading.repository_abgleich_unvollstaendig_keine_phantome'), 'warning');
+        return;
+    }
     let count = 0;
     state.blockedUsers.forEach(user => {
-        const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
+        const isPhantom = isPhantomBlock(user);
         const isWhitelisted = state.whitelist && state.whitelist.has(user.did);
         if (user.status === 'blocked' && isPhantom && !isWhitelisted) {
             user.selected = true;
@@ -134,23 +138,6 @@ DOM.btnPause.addEventListener('click', () => {
     
     DOM.btnPause.classList.add('hidden');
     DOM.btnResume.classList.remove('hidden');
-});
-// Resume Execution
-DOM.btnResume.addEventListener('click', () => {
-    if (!blocklistState.isProcessing || !blocklistState.isPaused) return;
-    
-    blocklistState.isPaused = false;
-    log(t('bl_wiring.ausfuehrung_fortgesetzt'), 'system');
-    
-    DOM.btnPause.classList.remove('hidden');
-    DOM.btnResume.classList.add('hidden');
-    
-    // Spawn workers again
-    if (blocklistState.activeWorker) {
-        blocklistState.activeWorker();
-    } else {
-        processQueue();
-    }
 });
 // Cancel/Abort Execution
 DOM.btnCancel.addEventListener('click', () => {

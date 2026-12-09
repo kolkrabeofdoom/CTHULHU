@@ -3,7 +3,7 @@ import { executeImportFlow, parseListContent } from './list-backup.js';
 import { fetchMyLists } from './list-loading.js';
 import { renderListMembers, updateListsStats } from './list-view.js';
 import { batchSafety } from '../safety/safety-ui.js';
-import { listsState } from './lists-state.js';
+import { listsState, realMembers } from './lists-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
@@ -219,6 +219,10 @@ export async function compareSelectedLists() {
             });
         }
 
+        // Einblendungen eines früheren Vergleichs entfernen, Rest zurücksetzen
+        listsState.members = realMembers();
+        listsState.members.forEach(m => { delete m.diffStatus; });
+
         const primaryMap = new Map(listsState.members.map(m => [m.did, m]));
         const compareDids = new Set(compareItems.map(m => m.did));
 
@@ -311,6 +315,11 @@ export async function importListFromUrl() {
         DOM.btnListsImportUrl.disabled = false;
     }
 }
+// Alle eigenen listblock-Einträge (seitenweise), die die Liste abonnieren.
+async function findListblockRecords(listUri) {
+    const { items } = await fetchAllPages(`${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${encodeURIComponent(state.session.did)}&collection=app.bsky.graph.listblock&limit=100`, 'records');
+    return items.filter(r => r.value?.subject === listUri);
+}
 export async function handleSubscription(purpose) {
     const rawUri = DOM.inputListsSubUri.value.trim();
     if (!rawUri) {
@@ -353,6 +362,13 @@ export async function handleSubscription(purpose) {
             log(`[Mock] Liste ${listUri} erfolgreich als ${purpose} abonniert.`, 'success');
             alert(`[Mock] Liste erfolgreich abonniert!`);
         } else {
+            if (purpose === 'block' && (await findListblockRecords(listUri)).length > 0) {
+                // Kein zweiter listblock-Eintrag für dieselbe Liste
+                log(t('lists_tools.block_abo_besteht_bereits', { listUri }), 'info');
+                alert(t('lists_tools.block_abo_besteht_bereits', { listUri }));
+                fetchMyLists();
+                return;
+            }
             if (purpose === 'block') {
                 await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
                     method: 'POST',
@@ -421,33 +437,47 @@ export async function handleUnsubscribe() {
             log(`[Mock] Liste ${listUri} erfolgreich deabonniert.`, 'success');
             alert(`[Mock] Liste erfolgreich deabonniert!`);
         } else {
+            // Fehler sammeln statt verschlucken: Erfolg nur melden, wenn wirklich alles geklappt hat
+            const errors = [];
             try {
+                // unmuteActorList ist idempotent und schlägt nicht fehl, wenn die Liste nicht stummgeschaltet ist
                 await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.unmuteActorList`, {
                     method: 'POST',
                     body: JSON.stringify({ list: listUri })
                 });
                 log(t('lists_tools.mute_abonnement_aufgehoben'), 'success');
             } catch (muteErr) {
+                errors.push(getErrorMessage(muteErr));
             }
 
             try {
-                const listBlocks = await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.listblock&limit=100`);
-                const match = (listBlocks.records || []).find(r => r.value.subject === listUri);
-                if (match) {
-                    const rkey = match.uri.split('/').pop();
-                    await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.deleteRecord`, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            repo: state.session.did,
-                            collection: 'app.bsky.graph.listblock',
-                            rkey: rkey
-                        })
-                    });
-                    log(t('lists_tools.block_abonnement_aufgehoben'), 'success');
+                // Alle Seiten durchsuchen und jeden passenden listblock-Eintrag löschen
+                const matches = await findListblockRecords(listUri);
+                let deleted = 0;
+                for (const match of matches) {
+                    try {
+                        await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.deleteRecord`, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                repo: state.session.did,
+                                collection: 'app.bsky.graph.listblock',
+                                rkey: match.uri.split('/').pop()
+                            })
+                        });
+                        deleted++;
+                    } catch (deleteErr) {
+                        errors.push(getErrorMessage(deleteErr));
+                    }
                 }
+                if (deleted > 0) log(t('lists_tools.block_abonnement_aufgehoben'), 'success');
             } catch (blockErr) {
+                errors.push(getErrorMessage(blockErr));
             }
             
+            if (errors.length > 0) {
+                fetchMyLists();
+                throw new Error(errors.join('; '));
+            }
             log(t('lists_tools.abonnements_fuer_liste_geloescht', { listUri }), 'success');
             alert(t('lists_tools.abonnements_fuer_diese_liste_wurden'));
         }

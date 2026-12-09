@@ -6,7 +6,7 @@ import { ghostAuditUI } from '../ghosts/ghost-ui.js';
 import { renderGhostFollowers } from '../ghosts/ghosts.js';
 import { renderActionHistory } from '../history/history.js';
 import { renderInteractionReplies } from '../interactions/interactions.js';
-import { renderListMembers } from '../lists/lists.js';
+import { renderListMembers } from '../lists/list-view.js';
 import { renderOverlapFollowers } from '../overlap/overlap.js';
 import { SafetyCore } from './safety-core.js';
 import { timedMuteUI } from '../timed-mute/timed-mute-ui.js';

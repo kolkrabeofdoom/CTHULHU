@@ -1,6 +1,6 @@
 // Massen-Blocker.
 import { addActionToHistory } from '../history/history.js';
-import { fetchMyLists } from '../lists/lists.js';
+import { fetchMyLists } from '../lists/list-loading.js';
 import { batchSafety } from '../safety/safety-ui.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';

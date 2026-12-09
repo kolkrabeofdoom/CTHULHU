@@ -48,6 +48,9 @@ import { loadActionHistory } from '../features/history/history.js';
 import { initTimelineTab } from '../features/timeline/timeline.js';
 import { initWhitelistTab } from '../features/whitelist/whitelist.js';
 import { startDemoMode } from './demo.js';
+import { initDesktop } from './desktop.js';
+import { resumeStoredSession } from '../features/auth/login.js';
+import { initBackupPanel } from '../features/backup/backup-ui.js';
 
 import '../features/ghosts/ghost-ui.js';
 import '../features/safety/safety-ui.js';
@@ -56,6 +59,8 @@ import '../features/lists/list-monitor-ui.js';
 import '../features/a11y/a11y-ui.js';
 import '../features/test-lab/test-lab.js';
 
+initDesktop();
+initBackupPanel();
 loadSavedProfiles();
 initFollowerCopier();
 initWhitelistTab();
@@ -65,4 +70,6 @@ loadActionHistory();
 
 if (new URLSearchParams(window.location.search).has('test')) {
     startDemoMode();
+} else {
+    resumeStoredSession();
 }

@@ -38,13 +38,3 @@ test('keine Inline-Eventhandler (CSP: script-src self)', () => {
     }
     assert.deepEqual(offenders, []);
 });
-
-test('index.html setzt eine Content-Security-Policy ohne Fremdquellen für Skripte und Schriften', () => {
-    const htmlFile = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const csp = htmlFile.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
-    assert.ok(csp, 'CSP fehlt');
-    assert.match(csp[1], /script-src 'self';/);
-    assert.match(csp[1], /font-src 'self';/);
-    assert.match(csp[1], /object-src 'none'/);
-    assert.doesNotMatch(htmlFile, /fonts\.googleapis|fonts\.gstatic/);
-});

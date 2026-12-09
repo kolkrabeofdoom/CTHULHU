@@ -3,12 +3,14 @@ import { switchTab } from '../../app/tabs.js';
 import { renderSavedProfilesWidget, saveProfileOnLogin } from './saved-profiles.js';
 import { fetchAllBlocks } from '../blocklist/blocklist.js';
 import { fetchMyLists } from '../lists/lists.js';
-import { apiFetch, getErrorMessage } from '../../shared/api.js';
+import { apiFetch, getErrorMessage, refreshSessionTokens } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
 import { state } from '../../shared/state.js';
 import { loadWhitelist } from '../../shared/whitelist-store.js';
+import { secureSession } from '../../shared/platform.js';
+import { forgetRememberedSession, persistRememberedSession } from '../../shared/session-persistence.js';
 
 // --- UI UPDATERS ---
 
@@ -29,6 +31,7 @@ function logout() {
     log('Verbindung getrennt.', 'system');
     // Refresh-Token serverseitig ungültig machen (best effort, blockiert die Abmeldung nicht)
     const endingSession = state.session;
+    forgetRememberedSession();
     if (endingSession && endingSession.refreshJwt && endingSession.did !== 'did:plc:testuser123') {
         fetch(`${endingSession.serverUrl}/xrpc/com.atproto.server.deleteSession`, {
             method: 'POST',
@@ -97,95 +100,149 @@ function logout() {
     renderSavedProfilesWidget();
 }
 // --- LOGIN HANDLER ---
+// Gemeinsamer Teil nach erfolgreicher Anmeldung oder wiederhergestellter Sitzung.
+async function enterWorkspace(profileIdentifier = null) {
+    const { serverUrl, did, handle } = state.session;
+
+    try {
+        const profileData = await apiFetch(`${serverUrl}/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(did)}`);
+        state.session.displayName = profileData.displayName || handle;
+        state.session.avatar = profileData.avatar || '';
+    } catch (profileError) {
+        log('Profilinformationen konnten nicht vollständig geladen werden, verwende Standardwerte.', 'warning');
+    }
+
+    DOM.userDisplayName.textContent = state.session.displayName;
+    DOM.userHandle.textContent = `@${state.session.handle}`;
+    if (state.session.avatar) {
+        DOM.userAvatar.src = state.session.avatar;
+        DOM.userAvatar.classList.remove('hidden');
+        DOM.userAvatarPlaceholder.classList.add('hidden');
+    } else {
+        DOM.userAvatar.classList.add('hidden');
+        DOM.userAvatarPlaceholder.classList.remove('hidden');
+    }
+
+    if (profileIdentifier) {
+        saveProfileOnLogin(serverUrl, profileIdentifier, {
+            did,
+            displayName: state.session.displayName,
+            avatar: state.session.avatar
+        });
+    }
+
+    state.whitelist = loadWhitelist(did);
+
+    DOM.loginSection.classList.add('hidden');
+    DOM.workspaceSection.classList.remove('hidden');
+
+    await fetchAllBlocks();
+    try {
+        await fetchMyLists();
+    } catch (listErr) {
+        log(`Konnte Listen nicht laden: ${getErrorMessage(listErr)}`, 'warning');
+    }
+}
+
+function setLoginBusy(busy) {
+    DOM.btnLogin.disabled = busy;
+    DOM.btnLogin.querySelector('span').classList.toggle('hidden', busy);
+    DOM.btnLogin.querySelector('.spinner').classList.toggle('hidden', !busy);
+}
+
+function showLoginError(message) {
+    DOM.loginError.textContent = message;
+    DOM.loginError.classList.remove('hidden');
+}
+
 DOM.loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
+
     let serverUrl = DOM.serverUrlInput.value.trim() || 'https://bsky.social';
     if (!/^https?:\/\//i.test(serverUrl)) {
         serverUrl = 'https://' + serverUrl;
     }
+    serverUrl = serverUrl.replace(/\/+$/, '');
     const identifier = DOM.identifierInput.value.trim();
     const password = DOM.passwordInput.value.trim();
-    
-    DOM.btnLogin.disabled = true;
-    DOM.btnLogin.querySelector('span').classList.add('hidden');
-    DOM.btnLogin.querySelector('.spinner').classList.remove('hidden');
+
+    setLoginBusy(true);
     DOM.loginError.classList.add('hidden');
-    
     log(`Verbinde mit ${serverUrl}...`, 'system');
-    
+
     try {
         state.abortController = new AbortController();
-        
-        // 1. Create Session
+
         const sessionData = await apiFetch(`${serverUrl}/xrpc/com.atproto.server.createSession`, {
             method: 'POST',
             body: JSON.stringify({ identifier, password })
         });
-        
+
         state.session = {
             serverUrl,
             did: sessionData.did,
             accessJwt: sessionData.accessJwt,
             refreshJwt: sessionData.refreshJwt,
             handle: sessionData.handle,
-            displayName: sessionData.handle, // Fallback
-            avatar: ''
+            displayName: sessionData.handle,
+            avatar: '',
+            remember: Boolean(secureSession.available && DOM.chkRememberSession?.checked)
         };
-        
+
         DOM.passwordInput.value = '';
         log(`Erfolgreich angemeldet als ${sessionData.handle}`, 'success');
-        
-        // 2. Load User Profile details (for avatar/name in header)
-        try {
-            const profileData = await apiFetch(`${serverUrl}/xrpc/app.bsky.actor.getProfile?actor=${sessionData.did}`);
-            state.session.displayName = profileData.displayName || sessionData.handle;
-            state.session.avatar = profileData.avatar || '';
-        } catch (profileError) {
-            log('Profilinformationen konnten nicht vollständig geladen werden, verwende Standardwerte.', 'warning');
-        }
-        
-        // Update user profile card
-        DOM.userDisplayName.textContent = state.session.displayName;
-        DOM.userHandle.textContent = `@${state.session.handle}`;
-        if (state.session.avatar) {
-            DOM.userAvatar.src = state.session.avatar;
-            DOM.userAvatar.classList.remove('hidden');
-            DOM.userAvatarPlaceholder.classList.add('hidden');
-        } else {
-            DOM.userAvatar.classList.add('hidden');
-            DOM.userAvatarPlaceholder.classList.remove('hidden');
-        }
-        
-        // Save profile locally if selected
-        saveProfileOnLogin(serverUrl, identifier, {
-            did: sessionData.did,
-            displayName: state.session.displayName,
-            avatar: state.session.avatar
-        });
+        if (state.session.remember) await persistRememberedSession();
 
-        state.whitelist = loadWhitelist(sessionData.did);
-        
-        // Switch section
-        DOM.loginSection.classList.add('hidden');
-        DOM.workspaceSection.classList.remove('hidden');
-        
-        // Load Blocklist & User Lists
-        await fetchAllBlocks();
-        try {
-            await fetchMyLists();
-        } catch (listErr) {
-            log(`Konnte Listen nicht laden: ${getErrorMessage(listErr)}`, 'warning');
-        }
-        
+        await enterWorkspace(identifier);
     } catch (err) {
         log(`Verbindungsfehler: ${getErrorMessage(err)}`, 'error');
-        DOM.loginError.textContent = `Verbindung fehlgeschlagen: ${getErrorMessage(err)}`;
-        DOM.loginError.classList.remove('hidden');
+        showLoginError(`Verbindung fehlgeschlagen: ${getErrorMessage(err)}`);
     } finally {
-        DOM.btnLogin.disabled = false;
-        DOM.btnLogin.querySelector('span').classList.remove('hidden');
-        DOM.btnLogin.querySelector('.spinner').classList.add('hidden');
+        setLoginBusy(false);
         state.abortController = null;
     }
 });
+
+// Desktop-App: beim Start eine im Tresor gespeicherte Sitzung wieder aufnehmen.
+export async function resumeStoredSession() {
+    if (!secureSession.available) return false;
+    let stored;
+    try {
+        stored = await secureSession.load();
+    } catch (error) {
+        log(`Gespeicherte Sitzung konnte nicht gelesen werden: ${error}`, 'warning');
+        return false;
+    }
+    if (!stored) return false;
+
+    log(`Stelle gespeicherte Sitzung für @${stored.handle} wieder her...`, 'system');
+    setLoginBusy(true);
+    state.session = {
+        serverUrl: stored.serverUrl,
+        did: stored.did,
+        handle: stored.handle,
+        refreshJwt: stored.refreshJwt,
+        accessJwt: null,
+        displayName: stored.handle,
+        avatar: '',
+        remember: true
+    };
+    try {
+        state.abortController = new AbortController();
+        await refreshSessionTokens();
+        log(`Wieder angemeldet als ${stored.handle}`, 'success');
+        await enterWorkspace();
+        return true;
+    } catch (err) {
+        state.session = null;
+        await forgetRememberedSession();
+        DOM.serverUrlInput.value = stored.serverUrl;
+        DOM.identifierInput.value = stored.handle;
+        showLoginError('Die gespeicherte Sitzung ist abgelaufen. Bitte melde dich erneut an.');
+        log(`Gespeicherte Sitzung nicht mehr gültig: ${getErrorMessage(err)}`, 'warning');
+        return false;
+    } finally {
+        setLoginBusy(false);
+        state.abortController = null;
+    }
+}

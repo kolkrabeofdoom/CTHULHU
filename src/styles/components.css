@@ -84,3 +84,23 @@
 .u-maxw-400 { max-width: 400px !important; }
 .u-border-t { border-top: 1px solid var(--card-border) !important; }
 .u-border-b { border-bottom: 1px solid var(--card-border) !important; }
+
+/* Datensicherung auf dem Anmeldebildschirm */
+.backup-panel {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--card-border);
+}
+.backup-panel summary {
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.backup-panel p {
+    margin: 10px 0;
+}
+.backup-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}

@@ -1,6 +1,7 @@
 // XRPC-Zugriff: Sitzungs-Client, apiFetch und kleine Helfer.
 import { SessionCore } from './session-core.js';
 import { state } from './state.js';
+import { persistRememberedSession } from './session-persistence.js';
 
 // Format error messages nicely
 export function getErrorMessage(error) {
@@ -15,9 +16,16 @@ const sessionClient = SessionCore.createSessionClient({
     fetchImpl: (url, init) => fetch(url, init),
     getSession: () => state.session,
     onTokens: (tokens) => {
-        if (state.session) Object.assign(state.session, tokens);
+        if (!state.session) return;
+        Object.assign(state.session, tokens);
+        // Refresh-Tokens sind einmalig gültig: den neuen sofort im Tresor ablegen.
+        persistRememberedSession();
     }
 });
+
+export function refreshSessionTokens() {
+    return sessionClient.refresh();
+}
 export function sessionFetch(url, init = {}) {
     return sessionClient.request(url, init);
 }

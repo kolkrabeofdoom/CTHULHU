@@ -15,6 +15,7 @@ export const DOM = {
     savedProfilesContainer: document.getElementById('saved-profiles-container'),
     savedProfilesList: document.getElementById('saved-profiles-list'),
     chkSaveProfile: document.getElementById('chk-save-profile'),
+    chkRememberSession: document.getElementById('chk-remember-session'),
     
     userAvatar: document.getElementById('user-avatar'),
     userAvatarPlaceholder: document.getElementById('user-avatar-placeholder'),

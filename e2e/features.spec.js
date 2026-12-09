@@ -117,3 +117,27 @@ test('Whitelist zeigt geschützte Konten und hebt den Schutz auf', async ({ page
     await expect(items).toHaveCount(before - 1);
     await expect.poll(() => lastLogs(page, 1)).toMatch(/von Whitelist entfernt/);
 });
+
+test('Abmelden leert die Daten aller Arbeitsbereiche', async ({ page, openDemo }) => {
+    await openDemo();
+    await openTab(page, 'blocker');
+    await page.locator('#blocker-followers-identifier').fill('someone.bsky.social');
+    await page.locator('#btn-blocker-followers-load').click();
+    await expect(page.locator('#stat-blocker-loaded')).not.toHaveText('0');
+    await openTab(page, 'timeline');
+    await page.locator('#btn-analyze-feed').click();
+    await expect(page.locator('#tab-timeline .tl-post-count').first()).toBeVisible();
+
+    await page.locator('#btn-logout').click();
+    await expect(page.locator('#login-section')).toBeVisible();
+
+    // Zustand und Ansichten der Bereiche sind leer, nichts bleibt für das nächste Konto stehen.
+    const leftovers = await page.evaluate(async () => {
+        const { blockerState } = await import('/src/features/blocker/blocker-state.js');
+        const { timelineState } = await import('/src/features/timeline/timeline-state.js');
+        return { candidates: blockerState.candidates.length, actors: timelineState.actors.length };
+    });
+    expect(leftovers).toEqual({ candidates: 0, actors: 0 });
+    await expect(page.locator('#stat-blocker-loaded')).toHaveText('0');
+    await expect(page.locator('#tab-timeline .tl-post-count')).toHaveCount(0);
+});

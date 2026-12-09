@@ -1,5 +1,6 @@
 // Listen-Manager: Export, Import und Wiederherstellen von Listen.
 import { fetchMyLists } from './list-loading.js';
+import { listsState } from './lists-state.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -9,7 +10,7 @@ import { t } from '../../shared/i18n.js';
 
 export function exportListJSON() {
     const listUri = DOM.selectUserListsPrimary.value;
-    if (!listUri || state.selectedListMembers.length === 0) {
+    if (!listUri || listsState.members.length === 0) {
         alert(t('lists_backup.keine_mitglieder_geladen_oder_keine'));
         return;
     }
@@ -17,7 +18,7 @@ export function exportListJSON() {
     const selectedList = state.userLists.find(l => l.uri === listUri);
     const listName = selectedList ? selectedList.name : 'liste';
     
-    const dataToExport = state.selectedListMembers.map(m => ({
+    const dataToExport = listsState.members.map(m => ({
         did: m.did,
         handle: m.handle,
         displayName: m.displayName
@@ -39,7 +40,7 @@ export function exportListJSON() {
 }
 export function exportListCSV() {
     const listUri = DOM.selectUserListsPrimary.value;
-    if (!listUri || state.selectedListMembers.length === 0) {
+    if (!listUri || listsState.members.length === 0) {
         alert(t('lists_backup.keine_mitglieder_geladen_oder_keine'));
         return;
     }
@@ -48,7 +49,7 @@ export function exportListCSV() {
     const listName = selectedList ? selectedList.name : 'liste';
     
     let csvContent = 'did,handle,displayName\n';
-    state.selectedListMembers.forEach(m => {
+    listsState.members.forEach(m => {
         const did = m.did || '';
         const handle = m.handle || '';
         const displayName = (m.displayName || '').replace(/"/g, '""');
@@ -67,7 +68,7 @@ export function exportListCSV() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
-    log(t('lists_backup.liste_mit_mitgliedern_erfolgreich_als_2', { listName, count: state.selectedListMembers.length }), 'success');
+    log(t('lists_backup.liste_mit_mitgliedern_erfolgreich_als_2', { listName, count: listsState.members.length }), 'success');
 }
 export function parseListContent(content, format) {
     let validEntries = [];

@@ -2,6 +2,7 @@
 import { renderSavedProfilesWidget } from '../features/auth/saved-profiles.js';
 import { renderBlocklist, updateStats } from '../features/blocklist/blocklist-view.js';
 import { renderActionHistory } from '../features/history/history.js';
+import { blocklistState } from '../features/blocklist/blocklist-state.js';
 import { DOM } from '../shared/dom.js';
 import { state } from '../shared/state.js';
 import { t } from '../shared/i18n.js';
@@ -15,7 +16,7 @@ export function startDemoMode() {
         avatar: ''
     };
     state.whitelist = new Set(['did:plc:protected1']);
-    state.repoRkeys = new Set(['rkey1', 'rkey3']);
+    blocklistState.repoRkeys = new Set(['rkey1', 'rkey3']);
     state.blockedUsers = [
         {
             did: 'did:plc:protected1',

@@ -3,6 +3,7 @@ import { addActionToHistory } from '../history/history.js';
 import { batchSafety } from '../safety/safety-ui.js';
 import { fetchAllBlocks } from './blocklist-loading.js';
 import { renderBlocklist, setActionButtonsDisabled, updateStats, updateUserCardUI } from './blocklist-view.js';
+import { blocklistState } from './blocklist-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -61,8 +62,8 @@ export async function processQueue() {
     const workers = [];
     
     const worker = async () => {
-        while (state.queue.length > 0 && state.isProcessing && !state.isPaused) {
-            const currentDid = state.queue.shift();
+        while (blocklistState.queue.length > 0 && blocklistState.isProcessing && !blocklistState.isPaused) {
+            const currentDid = blocklistState.queue.shift();
             if (!currentDid) continue;
             
             const user = state.blockedUsers.find(u => u.did === currentDid);
@@ -77,9 +78,9 @@ export async function processQueue() {
                 // Throttle slightly
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
                 
-                if (!state.isProcessing || state.isPaused) {
+                if (!blocklistState.isProcessing || blocklistState.isPaused) {
                     // Push back if cancelled/paused mid-loop
-                    state.queue.unshift(currentDid);
+                    blocklistState.queue.unshift(currentDid);
                     user.status = 'blocked';
                     updateUserCardUI(user);
                     updateStats();
@@ -89,11 +90,11 @@ export async function processQueue() {
                 if (state.isDryRun) {
                     user.status = 'unblocked';
                     user.selected = false;
-                    const progressText = `[${state.runTotal - state.queue.length}/${state.runTotal}]`;
+                    const progressText = `[${blocklistState.runTotal - blocklistState.queue.length}/${blocklistState.runTotal}]`;
                     log(`[Dry-Run] ${progressText} Würde @${user.handle} entblocken und verifizieren.`, 'success');
                 } else {
                     // Check if it is a phantom block (exists on AppView/Relay but not in PDS repo)
-                    const isPhantom = !state.repoRkeys.has(user.rkey);
+                    const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
                     if (isPhantom) {
                         log(t('bl_actions.phantom_block_fuer_wird_materialisiert', { handle: user.handle }), 'info');
                         await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.putRecord`, {
@@ -154,14 +155,14 @@ export async function processQueue() {
                     // Success
                     user.status = 'unblocked';
                     user.selected = false; // clear selection
-                    const progressText = `[${state.runTotal - state.queue.length}/${state.runTotal}]`;
+                    const progressText = `[${blocklistState.runTotal - blocklistState.queue.length}/${blocklistState.runTotal}]`;
                     log(t('bl_actions.erfolgreich_unblocked_und_pds_loeschung', { progressText, handle: user.handle }), 'success');
                 }
                 
             } catch (err) {
                 // Error
                 user.status = 'error';
-                const progressText = `[${state.runTotal - state.queue.length}/${state.runTotal}]`;
+                const progressText = `[${blocklistState.runTotal - blocklistState.queue.length}/${blocklistState.runTotal}]`;
                 log(t('bl_actions.fehler_bei', { progressText, handle: user.handle, error: getErrorMessage(err) }), 'error');
             }
             
@@ -171,7 +172,7 @@ export async function processQueue() {
     };
     
     // Spawn workers
-    for (let i = 0; i < Math.min(CONCURRENCY, state.queue.length); i++) {
+    for (let i = 0; i < Math.min(CONCURRENCY, blocklistState.queue.length); i++) {
         workers.push(worker());
     }
     
@@ -179,11 +180,11 @@ export async function processQueue() {
     await Promise.all(workers);
     
     // Check final status
-    if (state.queue.length === 0 && state.isProcessing && !state.isPaused) {
+    if (blocklistState.queue.length === 0 && blocklistState.isProcessing && !blocklistState.isPaused) {
         log(t('bl_actions.alle_unblock_vorgaenge_abgeschlossen'), 'success');
-        if (state.currentUnblockAction) {
-            addActionToHistory('unblock', state.currentUnblockAction.description, state.currentUnblockAction.targets);
-            state.currentUnblockAction = null;
+        if (blocklistState.currentAction) {
+            addActionToHistory('unblock', blocklistState.currentAction.description, blocklistState.currentAction.targets);
+            blocklistState.currentAction = null;
         }
         finishUnblockingFlow();
     }
@@ -192,9 +193,9 @@ export async function processQueue() {
 
 // Complete the unblocking process and restore controls
 export function finishUnblockingFlow() {
-    state.isProcessing = false;
-    state.isPaused = false;
-    state.queue = [];
+    blocklistState.isProcessing = false;
+    blocklistState.isPaused = false;
+    blocklistState.queue = [];
     state.abortController = null;
     
     DOM.progressContainer.classList.add('hidden');
@@ -212,9 +213,9 @@ export function finishUnblockingFlow() {
 // Start the block restoring flow
 // Update restore stats display and progress bar
 export function updateRestoreStats() {
-    if (state.isProcessing) {
-        const processed = state.restoreStats.success + state.restoreStats.error;
-        const totalToProcess = state.restoreStats.total;
+    if (blocklistState.isProcessing) {
+        const processed = blocklistState.restoreStats.success + blocklistState.restoreStats.error;
+        const totalToProcess = blocklistState.restoreStats.total;
         const percentage = totalToProcess > 0 ? (processed / totalToProcess) * 100 : 0;
         
         DOM.progressBar.style.width = `${percentage}%`;
@@ -228,11 +229,11 @@ export async function processRestoreQueue() {
     const workers = [];
     
     const worker = async () => {
-        while (state.queue.length > 0 && state.isProcessing && !state.isPaused) {
-            const currentDid = state.queue.shift();
+        while (blocklistState.queue.length > 0 && blocklistState.isProcessing && !blocklistState.isPaused) {
+            const currentDid = blocklistState.queue.shift();
             if (!currentDid) continue;
             
-            const user = state.usersToRestore.find(u => u.did === currentDid);
+            const user = blocklistState.usersToRestore.find(u => u.did === currentDid);
             if (!user) continue;
             
             log(t('bl_actions.blocke', { account: user.handle || currentDid }), 'info');
@@ -240,8 +241,8 @@ export async function processRestoreQueue() {
             try {
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
                 
-                if (!state.isProcessing || state.isPaused) {
-                    state.queue.unshift(currentDid);
+                if (!blocklistState.isProcessing || blocklistState.isPaused) {
+                    blocklistState.queue.unshift(currentDid);
                     break;
                 }
                 
@@ -267,14 +268,14 @@ export async function processRestoreQueue() {
                     log(t('bl_actions.erfolgreich_blockiert', { account: user.handle || currentDid }), 'success');
                 }
                 
-                state.restoreStats.success++;
-                state.restoreStats.successfullyBlocked.push({
+                blocklistState.restoreStats.success++;
+                blocklistState.restoreStats.successfullyBlocked.push({
                     did: currentDid,
                     handle: user.handle || currentDid,
                     rkey: newRkey
                 });
             } catch (err) {
-                state.restoreStats.error++;
+                blocklistState.restoreStats.error++;
                 log(t('bl_actions.fehler_beim_blockieren_von', { account: user.handle || currentDid, error: getErrorMessage(err) }), 'error');
             }
             
@@ -282,22 +283,22 @@ export async function processRestoreQueue() {
         }
     };
     
-    for (let i = 0; i < Math.min(CONCURRENCY, state.queue.length); i++) {
+    for (let i = 0; i < Math.min(CONCURRENCY, blocklistState.queue.length); i++) {
         workers.push(worker());
     }
     
     await Promise.all(workers);
     
-    if (state.queue.length === 0 && state.isProcessing && !state.isPaused) {
+    if (blocklistState.queue.length === 0 && blocklistState.isProcessing && !blocklistState.isPaused) {
         log(t('bl_actions.blockliste_erfolgreich_importiert'), 'success');
-        state.isProcessing = false;
+        blocklistState.isProcessing = false;
         DOM.progressContainer.classList.add('hidden');
         DOM.executionControls.classList.add('hidden');
         setActionButtonsDisabled(false);
         
         // Log action in history
-        if (state.restoreStats.successfullyBlocked.length > 0) {
-            const targets = state.restoreStats.successfullyBlocked.map(u => ({
+        if (blocklistState.restoreStats.successfullyBlocked.length > 0) {
+            const targets = blocklistState.restoreStats.successfullyBlocked.map(u => ({
                 did: u.did,
                 handle: u.handle,
                 rkey: u.rkey

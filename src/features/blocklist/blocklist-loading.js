@@ -1,6 +1,7 @@
 // Block-Entferner: Blockliste vom Server laden.
 import { renderBlocklist, setActionButtonsDisabled, updateStats } from './blocklist-view.js';
 import { generateBlocklistChart } from './chart.js';
+import { blocklistState } from './blocklist-state.js';
 import { getErrorMessage, parseRkey } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -9,18 +10,18 @@ import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
 export async function fetchRepoBlockRkeys() {
-    state.repoRkeys = new Set();
+    blocklistState.repoRkeys = new Set();
     
     try {
         const url = `${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.block&limit=100`;
         await fetchPages(url, {
             maxPages: 150,
             onPage: data => {
-                (data.records || []).forEach(r => state.repoRkeys.add(r.uri.split('/').pop()));
+                (data.records || []).forEach(r => blocklistState.repoRkeys.add(r.uri.split('/').pop()));
             }
         });
         
-        log(t('bl_loading.repository_abgleich_abgeschlossen_aktive', { size: state.repoRkeys.size }), 'info');
+        log(t('bl_loading.repository_abgleich_abgeschlossen_aktive', { size: blocklistState.repoRkeys.size }), 'info');
     } catch (err) {
         log(t('bl_loading.warnung_beim_repository_abgleich_einige', { error: getErrorMessage(err) }), 'warning');
     }

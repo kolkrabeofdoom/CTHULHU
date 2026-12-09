@@ -3,6 +3,7 @@ import { executeImportFlow, parseListContent } from './list-backup.js';
 import { fetchMyLists } from './list-loading.js';
 import { renderListMembers, updateListsStats } from './list-view.js';
 import { batchSafety } from '../safety/safety-ui.js';
+import { listsState } from './lists-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
@@ -14,7 +15,7 @@ import { t } from '../../shared/i18n.js';
 // --- NEW FUNCTIONS FOR C.T.H.U.L.H.U. LISTEN-MANAGER EXTENSIONS ---
 
 export function startListBatch(type) {
-    return batchSafety.preview(type, state.selectedListMembers.filter(u => u.selected));
+    return batchSafety.preview(type, listsState.members.filter(u => u.selected));
 }
 function updateListsProgressUI(done, total, text) {
     if (DOM.listsProgressBar) {
@@ -26,25 +27,25 @@ function updateListsProgressUI(done, total, text) {
     }
 }
 export function pauseListBatch() {
-    if (!state.isListsProcessing || state.isListsPaused) return;
-    state.isListsPaused = true;
+    if (!listsState.isProcessing || listsState.isPaused) return;
+    listsState.isPaused = true;
     if (DOM.btnListsPause) DOM.btnListsPause.classList.add('hidden');
     if (DOM.btnListsResume) DOM.btnListsResume.classList.remove('hidden');
     log(t('lists_tools.massenaktion_pausiert'), 'warning');
 }
 export function resumeListBatch() {
-    if (!state.isListsProcessing || !state.isListsPaused) return;
-    state.isListsPaused = false;
+    if (!listsState.isProcessing || !listsState.isPaused) return;
+    listsState.isPaused = false;
     if (DOM.btnListsPause) DOM.btnListsPause.classList.remove('hidden');
     if (DOM.btnListsResume) DOM.btnListsResume.classList.add('hidden');
     log(t('lists_tools.massenaktion_fortgesetzt'), 'system');
     processListsQueue();
 }
 export function cancelListBatch() {
-    if (!state.isListsProcessing) return;
-    state.isListsProcessing = false;
-    state.isListsPaused = false;
-    state.listsQueue = [];
+    if (!listsState.isProcessing) return;
+    listsState.isProcessing = false;
+    listsState.isPaused = false;
+    listsState.queue = [];
     if (DOM.listsProgressContainer) DOM.listsProgressContainer.classList.add('hidden');
     log(t('lists_tools.massenaktion_abgebrochen'), 'error');
     
@@ -59,24 +60,24 @@ async function processListsQueue() {
     const isMock = state.session && state.session.did === 'did:plc:testuser123';
 
     const worker = async () => {
-        while (state.listsQueue.length > 0 && state.isListsProcessing && !state.isListsPaused) {
-            const currentItem = state.listsQueue.shift();
+        while (listsState.queue.length > 0 && listsState.isProcessing && !listsState.isPaused) {
+            const currentItem = listsState.queue.shift();
             if (!currentItem) continue;
 
-            const member = state.selectedListMembers.find(m => m.did === currentItem.did);
+            const member = listsState.members.find(m => m.did === currentItem.did);
             if (member) {
                 member.status = 'processing';
                 renderListMembers();
             }
 
-            const doneCount = state.listsRunTotal - state.listsQueue.length;
-            updateListsProgressUI(doneCount, state.listsRunTotal, t('lists_tools.verarbeite_von', { doneCount, listsRunTotal: state.listsRunTotal }));
+            const doneCount = listsState.runTotal - listsState.queue.length;
+            updateListsProgressUI(doneCount, listsState.runTotal, t('lists_tools.verarbeite_von', { doneCount, listsRunTotal: listsState.runTotal }));
 
             try {
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
 
-                if (!state.isListsProcessing || state.isListsPaused) {
-                    state.listsQueue.unshift(currentItem);
+                if (!listsState.isProcessing || listsState.isPaused) {
+                    listsState.queue.unshift(currentItem);
                     if (member) {
                         member.status = 'idle';
                         renderListMembers();
@@ -86,9 +87,9 @@ async function processListsQueue() {
 
                 if (isMock) {
                     await new Promise(resolve => setTimeout(resolve, 200));
-                    log(`[Mock] Massenaktion (${state.listsOperationType}) erfolgreich für @${currentItem.handle}`, 'success');
+                    log(t('lists_tools.mock_massenaktion_erfolgreich', { action: listsState.operationType, handle: currentItem.handle }), 'success');
                 } else {
-                    if (state.listsOperationType === 'block') {
+                    if (listsState.operationType === 'block') {
                         await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
                             method: 'POST',
                             body: JSON.stringify({
@@ -102,13 +103,13 @@ async function processListsQueue() {
                             })
                         });
                         log(t('lists_tools.blockiert', { handle: currentItem.handle }), 'success');
-                    } else if (state.listsOperationType === 'mute') {
+                    } else if (listsState.operationType === 'mute') {
                         await apiFetch(`${state.session.serverUrl}/xrpc/app.bsky.graph.muteActor`, {
                             method: 'POST',
                             body: JSON.stringify({ actor: currentItem.did })
                         });
                         log(t('lists_tools.stummgeschaltet', { handle: currentItem.handle }), 'success');
-                    } else if (state.listsOperationType === 'unfollow') {
+                    } else if (listsState.operationType === 'unfollow') {
                         let rkey = state.myFollowsRkeys.get(currentItem.did);
                         if (!rkey) {
                             const res = await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.listRecords?repo=${state.session.did}&collection=app.bsky.graph.follow&limit=50`);
@@ -133,9 +134,9 @@ async function processListsQueue() {
                 }
 
                 if (member) {
-                    if (state.listsOperationType === 'block') {
+                    if (listsState.operationType === 'block') {
                         member.relation = 'blocked';
-                    } else if (state.listsOperationType === 'unfollow') {
+                    } else if (listsState.operationType === 'unfollow') {
                         if (member.relation === 'mutual') member.relation = 'follower';
                         else if (member.relation === 'following') member.relation = 'none';
                     }
@@ -160,13 +161,13 @@ async function processListsQueue() {
 
     await Promise.all(workers);
 
-    if (state.listsQueue.length === 0 && state.isListsProcessing && !state.isListsPaused) {
-        state.isListsProcessing = false;
+    if (listsState.queue.length === 0 && listsState.isProcessing && !listsState.isPaused) {
+        listsState.isProcessing = false;
         if (DOM.listsProgressContainer) DOM.listsProgressContainer.classList.add('hidden');
         log(t('lists_tools.massenaktion_erfolgreich_beendet'), 'success');
         alert(t('lists_tools.massenaktion_erfolgreich_fuer_alle_ausge'));
         
-        if (state.listsOperationType === 'unfollow') {
+        if (listsState.operationType === 'unfollow') {
             fetchMyFollowsAndFollowers();
         }
         
@@ -218,10 +219,10 @@ export async function compareSelectedLists() {
             });
         }
 
-        const primaryMap = new Map(state.selectedListMembers.map(m => [m.did, m]));
+        const primaryMap = new Map(listsState.members.map(m => [m.did, m]));
         const compareDids = new Set(compareItems.map(m => m.did));
 
-        state.selectedListMembers.forEach(m => {
+        listsState.members.forEach(m => {
             if (!compareDids.has(m.did)) {
                 m.diffStatus = 'removed';
             } else {
@@ -241,7 +242,7 @@ export async function compareSelectedLists() {
 
                 const isProtected = state.whitelist.has(item.did) || relation === 'mutual' || relation === 'following';
 
-                state.selectedListMembers.push({
+                listsState.members.push({
                     did: item.did,
                     handle: item.handle,
                     displayName: item.displayName,
@@ -256,7 +257,7 @@ export async function compareSelectedLists() {
             }
         });
 
-        log(t('lists_tools.vergleich_abgeschlossen_gefunden_hinzuge', { count: state.selectedListMembers.filter(m => m.diffStatus === 'added').length, count2: state.selectedListMembers.filter(m => m.diffStatus === 'removed').length }), 'success');
+        log(t('lists_tools.vergleich_abgeschlossen_gefunden_hinzuge', { count: listsState.members.filter(m => m.diffStatus === 'added').length, count2: listsState.members.filter(m => m.diffStatus === 'removed').length }), 'success');
         
         renderListMembers();
         updateListsStats();

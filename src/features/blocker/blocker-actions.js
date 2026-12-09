@@ -2,6 +2,7 @@
 import { addActionToHistory } from '../history/history.js';
 import { batchSafety } from '../safety/safety-ui.js';
 import { renderBlockerCandidates, updateBlockerStats } from './blocker-view.js';
+import { blockerState } from './blocker-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -17,11 +18,11 @@ export async function processBlockerQueue() {
     const workers = [];
     
     const worker = async () => {
-        while (state.blockerQueue.length > 0 && state.isBlockerProcessing && !state.isBlockerPaused) {
-            const currentDid = state.blockerQueue.shift();
+        while (blockerState.queue.length > 0 && blockerState.isProcessing && !blockerState.isPaused) {
+            const currentDid = blockerState.queue.shift();
             if (!currentDid) continue;
             
-            const user = state.blockerCandidates.find(u => u.did === currentDid);
+            const user = blockerState.candidates.find(u => u.did === currentDid);
             if (!user) continue;
             
             if (user.relation === 'mutual' || user.relation === 'follower') {
@@ -41,8 +42,8 @@ export async function processBlockerQueue() {
             try {
                 await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
                 
-                if (!state.isBlockerProcessing || state.isBlockerPaused) {
-                    state.blockerQueue.unshift(currentDid);
+                if (!blockerState.isProcessing || blockerState.isPaused) {
+                    blockerState.queue.unshift(currentDid);
                     user.status = 'idle';
                     renderBlockerCandidates();
                     updateBlockerProgress();
@@ -87,22 +88,22 @@ export async function processBlockerQueue() {
         }
     };
     
-    for (let i = 0; i < Math.min(CONCURRENCY, state.blockerQueue.length); i++) {
+    for (let i = 0; i < Math.min(CONCURRENCY, blockerState.queue.length); i++) {
         workers.push(worker());
     }
     
     await Promise.all(workers);
     
-    if (state.blockerQueue.length === 0 && state.isBlockerProcessing && !state.isBlockerPaused) {
+    if (blockerState.queue.length === 0 && blockerState.isProcessing && !blockerState.isPaused) {
         log(t('bk_actions.blockier_aktionen_abgeschlossen'), 'success');
         
-        const blockedUsers = state.blockerCandidates.filter(u => u.status === 'blocked');
+        const blockedUsers = blockerState.candidates.filter(u => u.status === 'blocked');
         if (blockedUsers.length > 0) {
             const targets = blockedUsers.map(u => ({ did: u.did, handle: u.handle }));
             addActionToHistory('block', t('bk_actions.massen_block_accounts_blockiert', { count: blockedUsers.length }), targets);
         }
         
-        state.isBlockerProcessing = false;
+        blockerState.isProcessing = false;
         
         DOM.blockerProgressContainer.classList.add('hidden');
         DOM.blockerExecutionControls.classList.add('hidden');
@@ -116,32 +117,32 @@ export async function processBlockerQueue() {
     }
 }
 export function updateBlockerProgress() {
-    if (state.blockerRunTotal === 0) return;
-    const processed = state.blockerRunTotal - state.blockerQueue.length;
-    const pct = Math.round((processed / state.blockerRunTotal) * 100);
+    if (blockerState.runTotal === 0) return;
+    const processed = blockerState.runTotal - blockerState.queue.length;
+    const pct = Math.round((processed / blockerState.runTotal) * 100);
     DOM.blockerProgressBar.style.width = `${pct}%`;
-    DOM.blockerProgressText.textContent = t('bk_actions.fortschritt_verarbeitet', { processed, blockerRunTotal: state.blockerRunTotal, pct });
+    DOM.blockerProgressText.textContent = t('bk_actions.fortschritt_verarbeitet', { processed, blockerRunTotal: blockerState.runTotal, pct });
 }
 export function pauseBlockerFlow() {
-    if (!state.isBlockerProcessing || state.isBlockerPaused) return;
-    state.isBlockerPaused = true;
+    if (!blockerState.isProcessing || blockerState.isPaused) return;
+    blockerState.isPaused = true;
     DOM.btnBlockerPause.classList.add('hidden');
     DOM.btnBlockerResume.classList.remove('hidden');
     log(t('bk_actions.blockier_vorgang_pausiert'), 'warning');
 }
 export function resumeBlockerFlow() {
-    if (!state.isBlockerProcessing || !state.isBlockerPaused) return;
-    state.isBlockerPaused = false;
+    if (!blockerState.isProcessing || !blockerState.isPaused) return;
+    blockerState.isPaused = false;
     DOM.btnBlockerPause.classList.remove('hidden');
     DOM.btnBlockerResume.classList.add('hidden');
     log(t('bk_actions.blockier_vorgang_fortgesetzt'), 'info');
     processBlockerQueue();
 }
 export function cancelBlockerFlow() {
-    if (!state.isBlockerProcessing) return;
-    state.isBlockerProcessing = false;
-    state.isBlockerPaused = false;
-    state.blockerQueue = [];
+    if (!blockerState.isProcessing) return;
+    blockerState.isProcessing = false;
+    blockerState.isPaused = false;
+    blockerState.queue = [];
     DOM.blockerProgressContainer.classList.add('hidden');
     DOM.blockerExecutionControls.classList.add('hidden');
     

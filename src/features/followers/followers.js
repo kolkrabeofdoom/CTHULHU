@@ -4,21 +4,21 @@ import { fetchMyFollowsDetailed, fetchTargetFollowers, loadAllTargetFollowers } 
 import { addSelectedToList, exportFollowersCSV, exportFollowersJSON, handleFollowerImport, importFollowersCustom } from './follower-transfer.js';
 import { getFilteredTargetFollowers, renderTargetFollowers, updateFollowerStats } from './follower-view.js';
 import { initNewTabs, setupTabs } from '../../app/tabs.js';
+import { followersState } from './followers-state.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
-import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
 export function switchFollowerMode(mode) {
-    if (state.isFollowProcessing) {
+    if (followersState.isProcessing) {
         alert(t('fol_mode.aktion_laeuft_gerade_bitte_warten'));
         return;
     }
     
-    state.followerMode = mode;
-    state.targetFollowers = [];
-    state.targetCursor = '';
+    followersState.mode = mode;
+    followersState.targetFollowers = [];
+    followersState.targetCursor = '';
     DOM.followerListGrid.innerHTML = '';
     
     if (mode === 'copy') {
@@ -78,7 +78,7 @@ export function initFollowerCopier() {
     DOM.btnFollowerSelectAll.addEventListener('click', () => {
         const filtered = getFilteredTargetFollowers();
         filtered.forEach(f => {
-            if (state.followerMode === 'copy') {
+            if (followersState.mode === 'copy') {
                 if (f.relation !== 'following' && f.relation !== 'mutual' && f.relation !== 'blocked' && f.status !== 'followed') {
                     f.selected = true;
                 }
@@ -93,7 +93,7 @@ export function initFollowerCopier() {
     });
     
     DOM.btnFollowerDeselectAll.addEventListener('click', () => {
-        state.targetFollowers.forEach(f => f.selected = false);
+        followersState.targetFollowers.forEach(f => f.selected = false);
         updateFollowerStats();
         renderTargetFollowers();
     });
@@ -112,20 +112,20 @@ export function initFollowerCopier() {
     
     // Follow controls event listeners
     DOM.btnFollowPause.addEventListener('click', () => {
-        if (!state.isFollowProcessing || state.isFollowPaused) return;
-        state.isFollowPaused = true;
+        if (!followersState.isProcessing || followersState.isPaused) return;
+        followersState.isPaused = true;
         log(t('fol_mode.aktion_pausiert_aktuelle_abrufe_werden'), 'warning');
         DOM.btnFollowPause.classList.add('hidden');
         DOM.btnFollowResume.classList.remove('hidden');
     });
 
     DOM.btnFollowResume.addEventListener('click', () => {
-        if (!state.isFollowProcessing || !state.isFollowPaused) return;
-        state.isFollowPaused = false;
+        if (!followersState.isProcessing || !followersState.isPaused) return;
+        followersState.isPaused = false;
         log(t('fol_mode.aktion_fortgesetzt'), 'system');
         DOM.btnFollowPause.classList.remove('hidden');
         DOM.btnFollowResume.classList.add('hidden');
-        if (state.followerMode === 'clean') {
+        if (followersState.mode === 'clean') {
             processUnfollowQueue();
         } else {
             processFollowQueue();
@@ -135,8 +135,8 @@ export function initFollowerCopier() {
     DOM.btnFollowCancel.addEventListener('click', () => {
         if (confirm(t('fol_mode.moechtest_du_den_vorgang_abbrechen'))) {
             log(t('fol_mode.aktion_abgebrochen'), 'warning');
-            state.followQueue = [];
-            state.targetFollowers.forEach(f => {
+            followersState.queue = [];
+            followersState.targetFollowers.forEach(f => {
                 if (f.status === 'processing') {
                     f.status = 'idle';
                 }

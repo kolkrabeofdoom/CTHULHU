@@ -1238,5 +1238,8 @@ export default {
     "whitelist.schutz_aufheben": "Schutz aufheben",
 
     // Seitenweises Laden
-    "paginate.wiederholte_seite": "Der Server lieferte wiederholt dieselbe Seite. Die Liste ist unvollständig, bitte erneut versuchen."
+    "paginate.wiederholte_seite": "Der Server lieferte wiederholt dieselbe Seite. Die Liste ist unvollständig, bitte erneut versuchen.",
+
+    // Listen-Werkzeuge (Demo)
+    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Massenaktion ({action}) erfolgreich für @{handle}"
 };

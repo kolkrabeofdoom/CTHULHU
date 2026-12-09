@@ -1,5 +1,8 @@
 // Whitelist und Smart-Whitelist.
 import { renderBlocklist, updateStats } from '../blocklist/blocklist-view.js';
+import { ghostsState } from '../ghosts/ghosts-state.js';
+import { listsState } from '../lists/lists-state.js';
+import { overlapState } from '../overlap/overlap-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
@@ -175,9 +178,9 @@ export function renderWhitelist() {
         
         let handle = did;
         const user = state.blockedUsers.find(u => u.did === did) || 
-                     state.overlapFollowers.find(u => u.did === did) || 
-                     state.ghostFollowers.find(u => u.did === did) ||
-                     state.selectedListMembers.find(u => u.did === did);
+                     overlapState.followers.find(u => u.did === did) || 
+                     ghostsState.followers.find(u => u.did === did) ||
+                     listsState.members.find(u => u.did === did);
                      
         if (user) handle = user.handle;
         else if (did === 'did:plc:protected1') handle = 'protected-user.bsky.social';

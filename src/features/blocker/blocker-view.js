@@ -1,15 +1,17 @@
 // Blocker: Kandidatenkarten und Zähler.
+import { blockerState } from './blocker-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 export function renderBlockerCandidates() {
     DOM.blockerListGrid.innerHTML = '';
     
-    DOM.blockerVisibleCountBadge.textContent = `${state.blockerCandidates.length} geladen`;
+    DOM.blockerVisibleCountBadge.textContent = `${blockerState.candidates.length} geladen`;
     
-    if (state.blockerCandidates.length === 0) {
+    if (blockerState.candidates.length === 0) {
         DOM.blockerListGrid.classList.add('hidden');
         DOM.emptyBlocker.classList.remove('hidden');
         return;
@@ -18,7 +20,7 @@ export function renderBlockerCandidates() {
     DOM.emptyBlocker.classList.add('hidden');
     DOM.blockerListGrid.classList.remove('hidden');
     
-    state.blockerCandidates.forEach(user => {
+    blockerState.candidates.forEach(user => {
         const card = document.createElement('div');
         
         let statusClass = user.status;
@@ -59,7 +61,7 @@ export function renderBlockerCandidates() {
             ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
             : html`<div class="block-avatar avatar-placeholder"></div>`;
             
-        let isInteractive = user.status !== 'blocked' && user.relation !== 'blocked' && !state.isBlockerProcessing;
+        let isInteractive = user.status !== 'blocked' && user.relation !== 'blocked' && !blockerState.isProcessing;
         const disabledAttr = isInteractive ? '' : 'disabled';
         
         const details = state.detailedProfilesMap.get(user.did);
@@ -119,19 +121,22 @@ export function renderBlockerCandidates() {
     });
 }
 export function updateBlockerStats() {
-    const loaded = state.blockerCandidates.length;
-    const selected = state.blockerCandidates.filter(u => u.selected && u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual' && u.relation !== 'follower').length;
-    const success = state.blockerCandidates.filter(u => u.status === 'blocked').length;
-    const error = state.blockerCandidates.filter(u => u.status === 'error').length;
+    const loaded = blockerState.candidates.length;
+    const selected = blockerState.candidates.filter(u => u.selected && u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual' && u.relation !== 'follower').length;
+    const success = blockerState.candidates.filter(u => u.status === 'blocked').length;
+    const error = blockerState.candidates.filter(u => u.status === 'error').length;
     
     DOM.statBlockerLoaded.textContent = loaded;
     DOM.statBlockerSelected.textContent = selected;
     DOM.statBlockerSuccess.textContent = success;
     DOM.statBlockerError.textContent = error;
     
-    const hasSelectable = state.blockerCandidates.some(u => u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual' && u.relation !== 'follower');
-    DOM.btnBlockerSelectAll.disabled = !hasSelectable || state.isBlockerProcessing;
-    DOM.btnBlockerDeselectAll.disabled = !hasSelectable || state.isBlockerProcessing;
-    DOM.btnBlockerBlockSelected.disabled = selected === 0 || state.isBlockerProcessing;
-    DOM.btnBlockerBlockAll.disabled = !hasSelectable || state.isBlockerProcessing;
+    const hasSelectable = blockerState.candidates.some(u => u.status !== 'blocked' && u.relation !== 'blocked' && u.relation !== 'mutual' && u.relation !== 'follower');
+    DOM.btnBlockerSelectAll.disabled = !hasSelectable || blockerState.isProcessing;
+    DOM.btnBlockerDeselectAll.disabled = !hasSelectable || blockerState.isProcessing;
+    DOM.btnBlockerBlockSelected.disabled = selected === 0 || blockerState.isProcessing;
+    DOM.btnBlockerBlockAll.disabled = !hasSelectable || blockerState.isProcessing;
 }
+
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => { renderBlockerCandidates(); updateBlockerStats(); });

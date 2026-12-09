@@ -16,6 +16,7 @@ import { collectPages } from '../../shared/paginate-core.js';
 import { formatClock } from '../../shared/rate-limit-core.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
+import { accountLists } from '../../shared/store.js';
 import { state } from '../../shared/state.js';
 import { readStoredWhitelist } from '../../shared/whitelist-store.js';
 import { safetyPanel, safetyPanelSlots } from './safety-panel.js';
@@ -136,8 +137,8 @@ export const batchSafety = (() => {
         if (job.simulation && state.session?.did !== 'did:plc:testuser123') return;
         const statuses = { block: 'blocked', unblock: 'unblocked', convert: 'unblocked', follow: 'followed', unfollow: 'unfollowed', softblock: 'unfollowed', mute: 'muted' };
         for (const item of job.items.filter(i => i.status === 'done')) {
-            for (const field of ['blockedUsers', 'targetFollowers', 'overlapFollowers', 'ghostFollowers', 'selectedPostReplies', 'selectedListMembers', 'timelineActors', 'blockerCandidates']) {
-                for (const profile of state[field].filter(p => p.did === item.did)) { profile.status = statuses[job.action] || 'idle'; profile.selected = false; }
+            for (const list of [state.blockedUsers, ...accountLists()]) {
+                for (const profile of list.filter(p => p.did === item.did)) { profile.status = statuses[job.action] || 'idle'; profile.selected = false; }
             }
             if (job.action === 'follow') state.myFollows.add(item.did);
             if (job.action === 'unfollow') { state.myFollows.delete(item.did); state.myFollowsRkeys.delete(item.did); }

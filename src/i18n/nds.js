@@ -1235,5 +1235,8 @@ export default {
     "whitelist.schutz_aufheben": "Schutz wegdoon",
 
     // Sietenwiese Laaden
-    "paginate.wiederholte_seite": "De Server häff wedder dieselbe Siete schickt. De Liste is nich vullständig, versöök dat bitte nochmaol."
+    "paginate.wiederholte_seite": "De Server häff wedder dieselbe Siete schickt. De Liste is nich vullständig, versöök dat bitte nochmaol.",
+
+    // Listen-Warktüüg (Demo)
+    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Massenaktschoon ({action}) hät klappt för @{handle}"
 };

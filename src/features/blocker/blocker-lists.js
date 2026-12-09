@@ -1,5 +1,6 @@
 // Blocker: Kandidaten in Listen übernehmen.
 import { fetchMyLists } from '../lists/list-loading.js';
+import { blockerState } from './blocker-state.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
@@ -24,7 +25,7 @@ export function populateBlockerListsDropdown() {
     });
 }
 export async function addBlockerCandidatesToList(existingListUri = null, newListName = null) {
-    const listToExport = state.blockerCandidates.filter(u => u.status !== 'blocked');
+    const listToExport = blockerState.candidates.filter(u => u.status !== 'blocked');
     if (listToExport.length === 0) {
         alert(t('bk_lists.keine_kandidaten_zum_hinzufuegen_geladen'));
         return;

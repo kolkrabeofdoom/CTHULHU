@@ -1,6 +1,7 @@
 // Listen-Manager: eigene Listen und Mitglieder laden.
 import { populateBlockerListsDropdown } from '../blocker/blocker-lists.js';
 import { renderListMembers, updateListsStats } from './list-view.js';
+import { listsState } from './lists-state.js';
 import { getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
@@ -146,7 +147,7 @@ export async function fetchListMembers() {
     DOM.listMembersTitle.textContent = selectedList ? t('lists_loading.mitglieder_der_liste', { name: selectedList.name }) : t('lists_loading.mitglieder_der_liste_2');
     
     try {
-        state.selectedListMembers = [];
+        listsState.members = [];
         
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
         if (isMock) {
@@ -164,7 +165,7 @@ export async function fetchListMembers() {
                 ];
             }
             
-            state.selectedListMembers = mockMembers.map(m => {
+            listsState.members = mockMembers.map(m => {
                 if (!state.detailedProfilesMap.has(m.did)) {
                     state.detailedProfilesMap.set(m.did, {
                         did: m.did,
@@ -196,7 +197,7 @@ export async function fetchListMembers() {
             
             const blockedDids = new Set(state.blockedUsers.filter(u => u.status !== 'unblocked').map(u => u.did));
             
-            state.selectedListMembers = items.map(item => {
+            listsState.members = items.map(item => {
                 const p = profiles.find(profile => profile.did === item.subject.did) || item.subject;
                 
                 let relation = 'none';

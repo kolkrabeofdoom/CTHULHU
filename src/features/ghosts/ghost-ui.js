@@ -1,4 +1,5 @@
 import { GhostAnalysis } from './ghost-analysis.js';
+import { ghostsState } from './ghosts-state.js';
 import { DOM } from '../../shared/dom.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
@@ -51,24 +52,24 @@ export const ghostAuditUI = (() => {
     }
     function filtered() {
         sync(); const query = DOM.ghostsSearchInput.value.trim().toLowerCase();
-        return state.ghostFollowers.filter(user => {
+        return ghostsState.followers.filter(user => {
             const details = state.detailedProfilesMap.get(user.did) || {}, analysis = result(user);
             return [user.handle, user.displayName, details.description].some(v => (v || '').toLowerCase().includes(query)) &&
                 (filter.value === 'all' || filter.value === 'flagged' && analysis.flagged || filter.value === 'reviewed' && analysis.reviewed || filter.value === 'unknown' && analysis.notes.some(t => t.includes('unvollständig') || t.includes('unbekannt')));
         });
     }
     function stats() {
-        sync(); const analyses = state.ghostFollowers.map(result);
+        sync(); const analyses = ghostsState.followers.map(result);
         DOM.statGhostsBots.textContent = analyses.filter(r => r.flagged).length;
         DOM.statGhostsZombies.textContent = analyses.filter(r => r.reviewed).length;
         DOM.statGhostsInactive.textContent = analyses.filter(r => !r.reviewed && r.findings.some(f => f.code === 'activity')).length;
-        DOM.statGhostsSelected.textContent = state.ghostFollowers.filter(u => u.selected && !result(u).reviewed).length;
+        DOM.statGhostsSelected.textContent = ghostsState.followers.filter(u => u.selected && !result(u).reviewed).length;
     }
     function render() {
         sync(); DOM.ghostsListGrid.replaceChildren(); const users = filtered();
-        DOM.ghostsVisibleCountBadge.textContent = t('ghosts_ui.angezeigt', { shown: users.length, total: state.ghostFollowers.length }) + (state.ghostAuditPartial ? ' ' + t('ghosts_ui.teilanalyse_abrufgrenze_erreicht') : '');
+        DOM.ghostsVisibleCountBadge.textContent = t('ghosts_ui.angezeigt', { shown: users.length, total: ghostsState.followers.length }) + (ghostsState.auditPartial ? ' ' + t('ghosts_ui.teilanalyse_abrufgrenze_erreicht') : '');
         DOM.ghostsListGrid.classList.toggle('hidden', !users.length); DOM.emptyGhosts.classList.toggle('hidden', !!users.length);
-        DOM.emptyGhosts.textContent = state.ghostFollowers.length ? t('ghosts_ui.keine_konten_passen_zum_aktuellen') : t('ghosts_ui.starte_ein_audit_um_deine');
+        DOM.emptyGhosts.textContent = ghostsState.followers.length ? t('ghosts_ui.keine_konten_passen_zum_aktuellen') : t('ghosts_ui.starte_ein_audit_um_deine');
         for (const user of users) {
             const analysis = result(user), details = state.detailedProfilesMap.get(user.did) || {};
             if (analysis.reviewed) user.selected = false;
@@ -92,12 +93,12 @@ export const ghostAuditUI = (() => {
     function refresh() { render(); stats(); }
     form.addEventListener('submit', event => {
         event.preventDefault();
-        try { sync(); const next = GhostAnalysis.validate({ ...Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, Number(input.value)])), sparseProfile: sparse.checked }); write('rules', next); config = next; state.ghostFollowers.forEach(u => { u.selected = false; }); refresh(); message.textContent = t('ghosts_ui.kriterien_gespeichert_und_geladene_konte'); }
+        try { sync(); const next = GhostAnalysis.validate({ ...Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, Number(input.value)])), sparseProfile: sparse.checked }); write('rules', next); config = next; ghostsState.followers.forEach(u => { u.selected = false; }); refresh(); message.textContent = t('ghosts_ui.kriterien_gespeichert_und_geladene_konte'); }
         catch (error) { message.textContent = error.message; }
     });
     filter.addEventListener('change', refresh); DOM.checkboxGhostsInactivity.addEventListener('change', refresh);
     window.addEventListener('storage', event => { if (event.key?.startsWith('cthulhu_audit_v1_')) { currentScope = null; refresh(); } });
-    setInterval(() => { if (currentScope !== storageKey('rules')) { state.ghostFollowers = []; refresh(); } }, 500);
+    setInterval(() => { if (currentScope !== storageKey('rules')) { ghostsState.followers = []; refresh(); } }, 500);
     sync();
     return { render, stats, filtered, isReviewed: user => result(user).reviewed };
 })();

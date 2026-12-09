@@ -1,5 +1,6 @@
 // Follower-Abgleich: Export, Import und Übernahme in Listen.
 import { renderTargetFollowers, updateFollowerStats } from './follower-view.js';
+import { followersState } from './followers-state.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
@@ -7,14 +8,14 @@ import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
 export function exportFollowersCSV() {
-    if (state.targetFollowers.length === 0) {
+    if (followersState.targetFollowers.length === 0) {
         alert(t('fol_transfer.keine_geladenen_accounts_zum_exportieren'));
         return;
     }
     
     let csvContent = 'DID,Handle,Name,Beziehung,Posts,Followers,Bio\n';
     
-    state.targetFollowers.forEach(f => {
+    followersState.targetFollowers.forEach(f => {
         const details = state.detailedProfilesMap.get(f.did) || {};
         const name = (f.displayName || f.handle).replace(/"/g, '""');
         const relation = f.relation;
@@ -37,12 +38,12 @@ export function exportFollowersCSV() {
     log(t('fol_transfer.follower_liste_erfolgreich_als_csv'), 'success');
 }
 export function exportFollowersJSON() {
-    if (state.targetFollowers.length === 0) {
+    if (followersState.targetFollowers.length === 0) {
         alert(t('fol_transfer.keine_geladenen_accounts_zum_exportieren'));
         return;
     }
     
-    const dataToExport = state.targetFollowers.map(f => {
+    const dataToExport = followersState.targetFollowers.map(f => {
         const details = state.detailedProfilesMap.get(f.did) || {};
         return {
             did: f.did,
@@ -220,7 +221,7 @@ export async function handleFollowerImport(e) {
                 
                 user.relation = relation;
                 
-                if (state.followerMode === 'copy') {
+                if (followersState.mode === 'copy') {
                     user.selected = relation !== 'following' && relation !== 'mutual' && relation !== 'blocked';
                 } else {
                     user.selected = relation === 'following' || relation === 'mutual';
@@ -238,8 +239,8 @@ export async function handleFollowerImport(e) {
                 resolvedCount++;
             }
             
-            state.targetFollowers = updatedFollowers;
-            state.targetCursor = '';
+            followersState.targetFollowers = updatedFollowers;
+            followersState.targetCursor = '';
             
             updateFollowerStats();
             renderTargetFollowers();
@@ -269,7 +270,7 @@ export async function addSelectedToList() {
         return;
     }
     
-    const listToExport = state.targetFollowers.filter(f => f.selected && f.relation !== 'blocked');
+    const listToExport = followersState.targetFollowers.filter(f => f.selected && f.relation !== 'blocked');
     if (listToExport.length === 0) {
         alert(t('fol_transfer.bitte_waehle_mindestens_einen_account'));
         return;

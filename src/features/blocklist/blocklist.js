@@ -5,6 +5,7 @@ import { exportBlocksCSV, exportBlocksJSON, handleBlockImport } from './blocklis
 import { fetchAllBlocks } from './blocklist-loading.js';
 import { renderBlocklist, setActionButtonsDisabled, updateStats } from './blocklist-view.js';
 import { generateBlocklistChart } from './chart.js';
+import { blocklistState } from './blocklist-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
@@ -69,7 +70,7 @@ DOM.btnSelect48h.addEventListener('click', () => selectBlocksByTimeframe(48));
 DOM.btnSelectPhantoms.addEventListener('click', () => {
     let count = 0;
     state.blockedUsers.forEach(user => {
-        const isPhantom = !state.repoRkeys.has(user.rkey);
+        const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
         const isWhitelisted = state.whitelist && state.whitelist.has(user.did);
         if (user.status === 'blocked' && isPhantom && !isWhitelisted) {
             user.selected = true;
@@ -126,9 +127,9 @@ DOM.btnMuteSelected.addEventListener('click', () => {
 
 // Pause Execution
 DOM.btnPause.addEventListener('click', () => {
-    if (!state.isProcessing || state.isPaused) return;
+    if (!blocklistState.isProcessing || blocklistState.isPaused) return;
     
-    state.isPaused = true;
+    blocklistState.isPaused = true;
     log(t('bl_wiring.ausfuehrung_pausiert_aktuelle_api_aufruf'), 'warning');
     
     DOM.btnPause.classList.add('hidden');
@@ -136,24 +137,24 @@ DOM.btnPause.addEventListener('click', () => {
 });
 // Resume Execution
 DOM.btnResume.addEventListener('click', () => {
-    if (!state.isProcessing || !state.isPaused) return;
+    if (!blocklistState.isProcessing || !blocklistState.isPaused) return;
     
-    state.isPaused = false;
+    blocklistState.isPaused = false;
     log(t('bl_wiring.ausfuehrung_fortgesetzt'), 'system');
     
     DOM.btnPause.classList.remove('hidden');
     DOM.btnResume.classList.add('hidden');
     
     // Spawn workers again
-    if (state.activeWorker) {
-        state.activeWorker();
+    if (blocklistState.activeWorker) {
+        blocklistState.activeWorker();
     } else {
         processQueue();
     }
 });
 // Cancel/Abort Execution
 DOM.btnCancel.addEventListener('click', () => {
-    const isRestore = (state.activeWorker === processRestoreQueue);
+    const isRestore = (blocklistState.activeWorker === processRestoreQueue);
     const confirmMsg = isRestore 
         ? t('bl_wiring.moechtest_du_den_import_vorgang')
         : t('bl_wiring.moechtest_du_den_gesamten_unblock');
@@ -166,15 +167,15 @@ DOM.btnCancel.addEventListener('click', () => {
         if (state.abortController) {
             state.abortController.abort();
         }
-        state.queue = [];
-        state.isProcessing = false;
+        blocklistState.queue = [];
+        blocklistState.isProcessing = false;
         DOM.progressContainer.classList.add('hidden');
         DOM.executionControls.classList.add('hidden');
         setActionButtonsDisabled(false);
         
         // Log action in history
-        if (state.restoreStats.successfullyBlocked.length > 0) {
-            const targets = state.restoreStats.successfullyBlocked.map(u => ({
+        if (blocklistState.restoreStats.successfullyBlocked.length > 0) {
+            const targets = blocklistState.restoreStats.successfullyBlocked.map(u => ({
                 did: u.did,
                 handle: u.handle,
                 rkey: u.rkey
@@ -189,7 +190,7 @@ DOM.btnCancel.addEventListener('click', () => {
         if (state.abortController) {
             state.abortController.abort();
         }
-        state.queue = [];
+        blocklistState.queue = [];
         state.blockedUsers.forEach(u => {
             if (u.status === 'processing') {
                 u.status = 'blocked';
@@ -210,11 +211,11 @@ DOM.btnImportJson.addEventListener('click', () => {
 
 // Rescan Blocklist Handlers
 DOM.btnRescan.addEventListener('click', () => {
-    if (state.isProcessing) return;
+    if (blocklistState.isProcessing) return;
     fetchAllBlocks();
 });
 DOM.btnRescanFinished.addEventListener('click', () => {
-    if (state.isProcessing) return;
+    if (blocklistState.isProcessing) return;
     DOM.finishedControls.classList.add('hidden');
     fetchAllBlocks();
 });

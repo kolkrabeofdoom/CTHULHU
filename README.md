@@ -476,7 +476,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **92 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **96 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination samt Seitenlimit und Schutz vor endlos wiederholten Seiten,
@@ -507,11 +507,12 @@ Zusätzlich prüft `npm run check:dom`, ob alle von JavaScript angesprochenen DO
 npm run test:ui
 ```
 
-15 Klicktests mit [Playwright](https://playwright.dev) bedienen die App im Demo-Modus (`?test`) wie ein Mensch, ohne echten Bluesky-Account:
+16 Klicktests mit [Playwright](https://playwright.dev) bedienen die App im Demo-Modus (`?test`) wie ein Mensch, ohne echten Bluesky-Account:
 
 - Start, alle Arbeitsbereiche, Sprachwechsel und Ansichtseinstellungen samt Neuladen,
 - Block-Entferner: Phantom-Blocks auswählen, Schutz geschützter Konten, Vorschau im Schutzcenter und Ausführen, Simulationsmodus,
-- Blocker, Follower-Abgleich, Überlappungs-Finder, Geister-Auditor, Interaktions-Auditor, Timeline-Filter, Listen-Manager und Whitelist.
+- Blocker, Follower-Abgleich, Überlappungs-Finder, Geister-Auditor, Interaktions-Auditor, Timeline-Filter, Listen-Manager und Whitelist,
+- Abmelden: Kein Arbeitsbereich behält Daten des vorigen Kontos.
 
 Jeder Test schlägt außerdem fehl, sobald im Browser ein Fehler in der Konsole oder eine unbehandelte Ausnahme auftritt. Lokal nutzt Playwright das installierte Edge (Windows) oder Chrome, ein eigener Browser-Download ist nicht nötig. Auf GitHub laufen die Tests als eigener Job; bei Fehlern liegen dort Spuren (`test-results/`) zum Nachvollziehen bereit.
 
@@ -530,14 +531,15 @@ C.T.H.U.L.H.U./
 │   │   └── desktop.js          # Anpassungen für die Desktop-App
 │   ├── i18n/                   # Wörterbücher: de, en, nds (Plattdüütsk)
 │   ├── shared/                 # gemeinsame Infrastruktur ohne Abhängigkeit zu Modulen
-│   │   ├── state.js, dom.js    # Zustand und DOM-Referenzen
+│   │   ├── state.js, dom.js    # gemeinsamer Zustand (Sitzung, eigene Kontakte) und DOM-Referenzen
+│   │   ├── store.js            # Zustand je Bereich: defineStore, Zurücksetzen beim Abmelden
 │   │   ├── api.js              # apiFetch und Sitzungs-Client
 │   │   ├── session-core.js     # Token-Erneuerung, Token nur an den eigenen PDS
 │   │   ├── html.js             # html`...`-Template mit automatischem Escaping
 │   │   ├── platform.js         # Browser oder Desktop: Tresor, Links, Downloads
 │   │   ├── contacts.js, profiles.js, identity.js, whitelist-store.js, log.js
 │   │   └── avatar-fallback.js
-│   ├── features/               # ein Ordner je Modul
+│   ├── features/               # ein Ordner je Modul, eigener Zustand in *-state.js
 │   │   ├── auth/               # Anmeldung, gespeicherte Profile
 │   │   ├── blocklist/          # Block-Entferner, Diagramm, Listenwerkzeuge
 │   │   ├── blocker/  followers/  overlap/  interactions/  timeline/

@@ -1,11 +1,13 @@
 // Timeline-Filter.
 import { batchSafety } from '../safety/safety-ui.js';
+import { timelineState } from './timeline-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 // --- 3. TIMELINE SIFTER LOGIC ---
@@ -25,7 +27,7 @@ export function initTimelineTab() {
     });
     
     DOM.btnTimelineDeselectAll.addEventListener('click', () => {
-        state.timelineActors.forEach(a => a.selected = false);
+        timelineState.actors.forEach(a => a.selected = false);
         updateTimelineStats();
         renderTimelineActors();
     });
@@ -44,7 +46,7 @@ export async function fetchTimelineFeed() {
     log(t('timeline.lade_timeline_beitraege_zur_analyse'), 'system');
     
     try {
-        state.timelineActors = [];
+        timelineState.actors = [];
         
         const isMock = state.session.did === 'did:plc:testuser123';
         const source = DOM.selectFeedSource.value;
@@ -59,13 +61,13 @@ export async function fetchTimelineFeed() {
                 { did: 'did:plc:protected1', handle: 'protected-user.bsky.social', displayName: 'Protected Friend', avatar: '', postsCount: 8, repostCount: 0, quoteCount: 0, relation: 'following' }
             ];
             
-            state.timelineActors = mockActors.map(a => ({
+            timelineState.actors = mockActors.map(a => ({
                 ...a,
                 status: 'idle',
                 selected: (a.repostCount / a.postsCount) >= 0.5
             }));
             
-            state.timelineActors.forEach(a => {
+            timelineState.actors.forEach(a => {
                 state.detailedProfilesMap.set(a.did, {
                     did: a.did,
                     description: 'Timeline actor description.',
@@ -119,7 +121,7 @@ export async function fetchTimelineFeed() {
             
             const actors = Array.from(actorMap.values());
             if (actors.length === 0) {
-                state.timelineActors = [];
+                timelineState.actors = [];
             } else {
                 const uniqueDids = actors.map(a => a.did);
                 log(t('timeline.lade_profile_fuer_timeline_benutzer', { count: actors.length }), 'info');
@@ -127,7 +129,7 @@ export async function fetchTimelineFeed() {
                 
                 const blockedDids = new Set(state.blockedUsers.filter(u => u.status !== 'unblocked').map(u => u.did));
                 
-                state.timelineActors = actors.map(a => {
+                timelineState.actors = actors.map(a => {
                     const p = profiles.find(profile => profile.did === a.did);
                     
                     let relation = 'none';
@@ -177,7 +179,7 @@ export async function fetchTimelineFeed() {
 }
 function getFilteredTimelineActors() {
     const filter = DOM.selectTimelineFilter.value;
-    return state.timelineActors.filter(a => {
+    return timelineState.actors.filter(a => {
         if (filter === 'heavy-reposts') return (a.repostCount / a.postsCount) >= 0.5;
         if (filter === 'quotes') return a.quoteCount > 0;
         return true;
@@ -188,7 +190,7 @@ function updateTimelineStats() {
     let totalPosts = 0;
     let heavyReposts = 0;
     
-    state.timelineActors.forEach(a => {
+    timelineState.actors.forEach(a => {
         totalPosts += a.postsCount;
         totalReposts += a.repostCount;
         if ((a.repostCount / a.postsCount) >= 0.5) {
@@ -199,12 +201,12 @@ function updateTimelineStats() {
     const percentageStr = totalPosts > 0 ? Math.round((totalReposts / totalPosts) * 100) + '%' : '0%';
     DOM.statTimelineReposts.textContent = percentageStr;
     DOM.statTimelineHeavyReposters.textContent = heavyReposts;
-    DOM.statTimelineSelected.textContent = state.timelineActors.filter(a => a.selected).length;
+    DOM.statTimelineSelected.textContent = timelineState.actors.filter(a => a.selected).length;
 }
 export function renderTimelineActors() {
     DOM.timelineListGrid.innerHTML = '';
     const filtered = getFilteredTimelineActors();
-    DOM.timelineVisibleCountBadge.textContent = `${filtered.length} von ${state.timelineActors.length} angezeigt`;
+    DOM.timelineVisibleCountBadge.textContent = `${filtered.length} von ${timelineState.actors.length} angezeigt`;
     
     if (filtered.length === 0) {
         DOM.timelineListGrid.classList.add('hidden');
@@ -280,5 +282,8 @@ export function renderTimelineActors() {
     });
 }
 async function startTimelineMuteFlow() {
-    return batchSafety.preview('mute', state.timelineActors.filter(u => u.selected && u.status !== 'muted'));
+    return batchSafety.preview('mute', timelineState.actors.filter(u => u.selected && u.status !== 'muted'));
 }
+
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => renderTimelineActors());

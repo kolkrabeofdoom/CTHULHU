@@ -1,12 +1,14 @@
 // Geister-Auditor: Daten laden und Soft-Blocks.
 import { ghostAuditUI } from './ghost-ui.js';
 import { batchSafety } from '../safety/safety-ui.js';
+import { ghostsState } from './ghosts-state.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { fetchPages } from '../../shared/paginate.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { onStoresReset } from '../../shared/store.js';
 import { t } from '../../shared/i18n.js';
 
 // --- TAB 4: GHOST AUDITOR LOGIC ---
@@ -28,7 +30,7 @@ export function initGhostsTab() {
     });
     
     DOM.btnGhostsDeselectAll.addEventListener('click', () => {
-        state.ghostFollowers.forEach(f => f.selected = false);
+        ghostsState.followers.forEach(f => f.selected = false);
         updateGhostsStats();
         renderGhostFollowers();
     });
@@ -95,8 +97,8 @@ async function runGhostsAudit() {
     log(t('ghosts_ui.starte_follower_audit'), 'system');
     
     try {
-        state.ghostFollowers = [];
-        state.ghostAuditPartial = false;
+        ghostsState.followers = [];
+        ghostsState.auditPartial = false;
         
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
         if (isMock) {
@@ -110,7 +112,7 @@ async function runGhostsAudit() {
                 { did: 'did:plc:zombie1', handle: 'zombie-spammer.bsky.social', displayName: 'Profil mit vielen Follows', relation: 'follower' }
             ];
             
-            state.ghostFollowers = mockAudited.map(f => {
+            ghostsState.followers = mockAudited.map(f => {
                 let posts = 45;
                 let followers = 5;
                 let follows = 10;
@@ -178,7 +180,7 @@ async function runGhostsAudit() {
                     });
                 }
             } });
-            state.ghostAuditPartial = truncated; // Report the existing 3000-account limit.
+            ghostsState.auditPartial = truncated; // Report the existing 3000-account limit.
             
             log(t('ghosts_ui.follower_gefunden_lade_profildetails', { count: followerDids.length }), 'info');
             
@@ -225,7 +227,7 @@ async function runGhostsAudit() {
                 if (blockedDids.has(did)) relation = 'blocked';
                 else if (state.myFollows.has(did)) relation = 'mutual';
                 
-                state.ghostFollowers.push({
+                ghostsState.followers.push({
                     did: did,
                     handle: profile.handle,
                     displayName: profile.displayName || profile.handle,
@@ -260,6 +262,8 @@ export function renderGhostFollowers() {
     return ghostAuditUI.render();
 }
 function startSoftBlockingFlow() {
-    return batchSafety.preview('softblock', state.ghostFollowers.filter(u => u.selected && u.status !== 'unfollowed' && !ghostAuditUI.isReviewed(u)));
+    return batchSafety.preview('softblock', ghostsState.followers.filter(u => u.selected && u.status !== 'unfollowed' && !ghostAuditUI.isReviewed(u)));
 }
 
+// Nach dem Abmelden leere Ansicht zeigen.
+onStoresReset(() => renderGhostFollowers());

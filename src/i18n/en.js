@@ -1234,5 +1234,8 @@ export default {
     "whitelist.schutz_aufheben": "Remove protection",
 
     // Paging
-    "paginate.wiederholte_seite": "The server returned the same page again. The list is incomplete, please try again."
+    "paginate.wiederholte_seite": "The server returned the same page again. The list is incomplete, please try again.",
+
+    // List tools (demo)
+    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Bulk action ({action}) succeeded for @{handle}"
 };

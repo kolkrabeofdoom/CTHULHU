@@ -15,7 +15,7 @@
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows-und-linux)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-62%20passing-10b981.svg)](#-tests--qualitätssicherung)
+[![Tests](https://img.shields.io/badge/tests-74%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 
@@ -301,6 +301,17 @@ Die gemeinsame Queue gilt für Blockieren, Block-Import, Entblocken, Folgen, Ent
 
 Jeder Eintrag speichert eine eigene technische Kennung. Bereits vorhandene Records werden nicht doppelt erstellt; bereits entfernte Records werden nicht erneut gelöscht. Nach einer verlorenen Serverantwort prüft die Wiederaufnahme den tatsächlichen Repository-Stand. Pro Konto verhindert die Web-Locks-API konkurrierende Queues in mehreren Tabs.
 
+### Ratenlimits
+
+Bluesky begrenzt Schreibzugriffe pro Konto, beim offiziellen Server derzeit auf 5.000 Punkte pro Stunde und 35.000 pro Tag; ein Block oder Follow kostet 3 Punkte, das Löschen 1. Große Massenaktionen stoßen deshalb früher oder später an diese Grenze. C.T.H.U.L.H.U. geht damit so um:
+
+- **Vorab bremsen:** Meldet der Server ein fast aufgebrauchtes Kontingent, wartet der nächste Schreibzugriff bis zur Freigabe, statt in einen Fehler zu laufen.
+- **Abwarten statt abbrechen:** Antwortet der Server mit HTTP 429, wartet die App bis zur angegebenen Freigabe (ohne Zeitangabe schrittweise 1, 2, 5, 10 und 15 Minuten) und wiederholt die Anfrage. Ein abgelehnter Aufruf wurde vom Server nicht ausgeführt, die Wiederholung ist also sicher.
+- **Sichtbar und abbrechbar:** Protokoll und Schutzcenter nennen die Uhrzeit, zu der es weitergeht. *Pausieren* bricht das Warten ab; der Auftrag bleibt wiederaufnehmbar.
+- **Tageslimit:** Liegt die Freigabe mehr als etwa eine Stunde entfernt, pausiert der Auftrag mit Uhrzeit, statt die App stundenlang blockiert zu lassen.
+
+Die Kontingente gelten je Server getrennt. Die Zeitüberschreitung von 30 Sekunden gilt je Versuch, Wartezeiten zählen nicht dazu.
+
 Die lokale Warteschlange enthält DIDs, Handles, Aktionsart und Fortschritt, jedoch keine Zugangsdaten. Ein Speicherfehler stoppt vor weiteren Kontoänderungen. Eine Simulation kann nicht als echte Aktion fortgesetzt werden.
 
 ---
@@ -455,7 +466,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **58 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **70 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination,
@@ -463,6 +474,7 @@ Die derzeit **58 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 - sichere Soft-Block-Phasen und bestehende Blocks,
 - Speicherfehler vor Kontoänderungen,
 - Simulation ohne API-Aufrufe,
+- Ratenlimits: Abwarten, Vorab-Bremse, Tageslimit und Abbruch,
 - erklärbare Audit-Schwellen und unbekannte Daten,
 - Snapshots und Änderungen abonnierter Moderationslisten,
 - zeitlich begrenzte Stummschaltungen,

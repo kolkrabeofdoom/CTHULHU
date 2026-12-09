@@ -11,7 +11,8 @@ import { renderOverlapFollowers } from '../overlap/overlap.js';
 import { SafetyCore } from './safety-core.js';
 import { timedMuteUI } from '../timed-mute/timed-mute-ui.js';
 import { renderTimelineActors } from '../timeline/timeline.js';
-import { sessionFetch } from '../../shared/api.js';
+import { sessionFetch, cancelRateLimitWait } from '../../shared/api.js';
+import { formatClock } from '../../shared/rate-limit-core.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
 import { state } from '../../shared/state.js';
@@ -49,7 +50,7 @@ export const batchSafety = (() => {
         return async (method, data, write = false) => {
             assertOwner(owner);
             const response = await sessionFetch(session.serverUrl + '/xrpc/' + method + (write ? '' : '?' + new URLSearchParams(data)), {
-                method: write ? 'POST' : 'GET', signal: AbortSignal.timeout(30000), headers: { 'Content-Type': 'application/json' },
+                method: write ? 'POST' : 'GET', timeoutMs: 30000, headers: { 'Content-Type': 'application/json' },
                 ...(write ? { body: JSON.stringify(data) } : {})
             });
             if (!response.ok) throw new Error('Kontoabfrage/Aktion fehlgeschlagen (HTTP ' + response.status + '). Sitzung und Verbindung prüfen, dann fortsetzen.');
@@ -112,7 +113,7 @@ export const batchSafety = (() => {
         const label = { running: 'Läuft', paused: 'Pausiert / wiederherstellbar', complete: 'Abgeschlossen', cancelled: 'Abgebrochen' }[job.status] || 'Unterbrochen';
         jobView.append(el('p', `${job.simulation ? 'Simulation · ' : ''}${SafetyCore.labels[job.action]} · ${label} · ${done}/${job.items.length} erledigt · ${skipped} geschützt übersprungen`));
         if (job.error) jobView.append(el('p', job.error, 'safety-error'));
-        if (runner?.running) controls.append(button('Nach aktuellem Konto pausieren', () => { runner.pause(); notice('Pause angefordert. Der laufende Eintrag wird noch abgeschlossen.'); }));
+        if (runner?.running) controls.append(button('Nach aktuellem Konto pausieren', () => { runner.pause(); notice(cancelRateLimitWait() ? 'Warten auf das Ratenlimit abgebrochen. Die Aktion ist pausiert.' : 'Pause angefordert. Der laufende Eintrag wird noch abgeschlossen.'); }));
         else if (!['complete', 'cancelled'].includes(job.status)) {
             controls.append(button('Abgleichen & fortsetzen', () => resume(job)));
             controls.append(button('Restliche Aktion abbrechen', () => withLock(async () => {
@@ -291,6 +292,7 @@ export const batchSafety = (() => {
         lastScope = current; activeJob = null;
         if (previous) {
             runner?.pause();
+            if (runner?.running) cancelRateLimitWait();
             document.querySelector('.safety-dialog')?.close();
         }
         if (!current) return;
@@ -298,6 +300,11 @@ export const batchSafety = (() => {
         catch (error) { notice('Lokale Schutzdaten konnten nicht gelesen werden: ' + error.message); }
     }
     syncScope();
+    window.addEventListener('cthulhu:ratelimit', event => {
+        if (!runner?.running) return;
+        const info = event.detail;
+        notice(info ? `Ratenlimit des Servers erreicht. Die Aktion wartet und läuft um ${formatClock(info.until)} automatisch weiter. „Pausieren“ bricht das Warten ab.` : 'Ratenlimit freigegeben. Die Aktion läuft weiter.');
+    });
     setInterval(syncScope, 500);
     window.addEventListener('beforeunload', event => { if (runner?.running) { event.preventDefault(); event.returnValue = ''; } });
     return { preview };

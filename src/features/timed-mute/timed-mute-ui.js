@@ -40,7 +40,7 @@ export const timedMuteUI = (() => {
     async function request(method, body) {
         const session = { ...state.session };
         const response = await sessionFetch(`${session.serverUrl}/xrpc/${method}`, {
-            method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(30000),
+            method: body ? 'POST' : 'GET', timeoutMs: 30000,
             headers: { 'Content-Type': 'application/json' },
             ...(body ? { body: JSON.stringify(body) } : {})
         });
@@ -51,7 +51,7 @@ export const timedMuteUI = (() => {
         if (state.session.did === 'did:plc:testuser123') return true;
         const session = state.session;
         const response = await sessionFetch(`${session.serverUrl}/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(did)}`, {
-            signal: AbortSignal.timeout(30000)
+            timeoutMs: 30000
         });
         if (!response.ok) throw new Error(`Profilabgleich fehlgeschlagen (HTTP ${response.status})`);
         return !!(await response.json()).viewer?.muted;

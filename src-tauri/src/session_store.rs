@@ -2,14 +2,16 @@
 //!
 //! Gespeichert wird nur, was für eine Wiederanmeldung nötig ist: Server, DID,
 //! Handle und der Refresh-Token. Das App-Passwort verlässt nie das Login-Formular.
-//! Unter Windows landet der Eintrag im Anmeldeinformations-Manager und ist damit
-//! an das Windows-Konto gebunden.
+//! Unter Windows landet der Eintrag im Anmeldeinformations-Manager, unter Linux
+//! im Secret Service der Desktop-Umgebung (GNOME Schlüsselbund, KWallet, KeePassXC).
+//! Er ist damit jeweils an das Benutzerkonto gebunden.
 
 use serde::{Deserialize, Serialize};
 
 const SERVICE: &str = "de.kolkrabeofdoom.cthulhu";
 const ACCOUNT: &str = "bluesky-session";
-// Windows begrenzt Anmeldeinformationen auf 2560 Byte.
+// Windows begrenzt Anmeldeinformationen auf 2560 Byte; die Grenze gilt überall,
+// damit sich die Plattformen gleich verhalten.
 const MAX_BYTES: usize = 2400;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,7 +47,7 @@ impl StoredSession {
         self.validate()?;
         let raw = serde_json::to_string(self).map_err(|e| e.to_string())?;
         if raw.len() > MAX_BYTES {
-            return Err("Sitzungsdaten sind zu groß für den Windows-Tresor.".into());
+            return Err("Sitzungsdaten sind zu groß für den Tresor des Betriebssystems.".into());
         }
         Ok(raw)
     }

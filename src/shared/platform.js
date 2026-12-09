@@ -6,7 +6,8 @@ import { invoke } from '@tauri-apps/api/core';
 
 export const isDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
-// Bluesky-Sitzung im Betriebssystem-Tresor (Windows: Anmeldeinformations-Manager).
+// Bluesky-Sitzung im Betriebssystem-Tresor (Windows: Anmeldeinformations-Manager,
+// Linux: Secret Service wie GNOME Schlüsselbund oder KWallet).
 // Gespeichert werden Server, DID, Handle und Refresh-Token – nie das Passwort.
 export const secureSession = {
     available: isDesktop,

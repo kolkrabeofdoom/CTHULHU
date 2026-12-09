@@ -8,12 +8,12 @@
 
 ### **C**leanup **T**ool for **H**eavy **U**nblocks, **L**ist **H**andling & **U**ser-**S**ifting
 
-*Eine lokale Suite zur selbstbestimmten Verwaltung von Bluesky-Konten – als Windows-App oder im Browser*
+*Eine lokale Suite zur selbstbestimmten Verwaltung von Bluesky-Konten – als Desktop-App für Windows und Linux oder im Browser*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.0-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
-[![Desktop](https://img.shields.io/badge/desktop-Windows%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows)
+[![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows-und-linux)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
 [![Tests](https://img.shields.io/badge/tests-62%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
@@ -45,8 +45,8 @@ Alle Konto-Massenaktionen laufen seit Version 2.3.0 durch eine gemeinsame Vorsch
 
 ## 🐙 Neu in Version 3.0.0
 
-- **Windows-App:** C.T.H.U.L.H.U. läuft als eigenständiges Programm mit Installer (Tauri 2). Kein Node.js, kein Terminal, kein Browser-Tab.
-- **Angemeldet bleiben, ohne Passwort zu speichern:** Die Desktop-App legt auf Wunsch nur die Sitzung im Windows-Anmeldeinformations-Manager ab und meldet sich beim nächsten Start selbst an.
+- **Desktop-App für Windows und Linux:** C.T.H.U.L.H.U. läuft als eigenständiges Programm mit Installer bzw. Paket (Tauri 2). Kein Node.js, kein Terminal, kein Browser-Tab.
+- **Angemeldet bleiben, ohne Passwort zu speichern:** Die Desktop-App legt auf Wunsch nur die Sitzung im Anmeldetresor des Systems ab (Windows-Anmeldeinformations-Manager bzw. GNOME Schlüsselbund oder KWallet) und meldet sich beim nächsten Start selbst an.
 - **Umzug in die App:** Whitelist, Verlauf, Bewertungen und Einstellungen lassen sich als Datei sichern und in der App (oder auf einem anderen Rechner) wieder einlesen.
 - **Sicherheit:** Fremde Anzeigenamen, Profiltexte und Antworten können kein Markup mehr einschleusen. Gespeicherte Profile enthalten keine Passwörter mehr; Altbestände werden automatisch bereinigt. Abgelaufene Tokens werden erneuert, eine Content-Security-Policy sperrt fremde Skripte.
 - **Aufgeräumter Unterbau:** Die frühere 8.000-Zeilen-Datei ist in Module je Arbeitsbereich zerlegt, mit Vite-Build, ESLint und lokal eingebundenen Schriften. Dabei sind zwei alte Fehler aufgefallen und behoben: Massen-Entfolgen im Listen-Manager brach am Ende ab, und neu geschützte Konten blieben ausgewählt.
@@ -334,17 +334,31 @@ Die Einstellungen sind bereits vor der Anmeldung erreichbar und bleiben lokal im
 
 ---
 
-## 🖥️ Desktop-App für Windows
+## 🖥️ Desktop-App für Windows und Linux
 
 ### Installieren
 
-Den aktuellen Installer gibt es unter [Releases](https://github.com/kolkrabeofdoom/CTHULHU/releases): `CTHULHU_x.y.z_x64-setup.exe` installiert ohne Administratorrechte für das eigene Benutzerkonto, die `.msi` eignet sich für verwaltete Umgebungen. Windows 10 und 11 bringen die benötigte WebView2-Laufzeit mit.
+Alle Pakete gibt es unter [Releases](https://github.com/kolkrabeofdoom/CTHULHU/releases).
+
+**Windows:** `CTHULHU_x.y.z_x64-setup.exe` installiert ohne Administratorrechte für das eigene Benutzerkonto, die `.msi` eignet sich für verwaltete Umgebungen. Windows 10 und 11 bringen die benötigte WebView2-Laufzeit mit.
 
 > ℹ️ Der Installer ist (noch) nicht signiert. Windows SmartScreen zeigt deshalb beim ersten Start einen Hinweis; über *Weitere Informationen → Trotzdem ausführen* geht es weiter. Wer dem nicht traut, baut die App selbst – das ist der Sinn von Open Source.
 
+**Linux** (x86_64):
+
+| Paket | Für | Installation |
+|---|---|---|
+| `CTHULHU_x.y.z_amd64.deb` | Debian, Ubuntu, Linux Mint | `sudo apt install ./CTHULHU_x.y.z_amd64.deb` |
+| `CTHULHU-x.y.z-1.x86_64.rpm` | Fedora, openSUSE | `sudo dnf install ./CTHULHU-x.y.z-1.x86_64.rpm` |
+| `CTHULHU_x.y.z_amd64.AppImage` | alle anderen, ohne Installation | `chmod +x CTHULHU_*.AppImage` und starten |
+
+`.deb` und `.rpm` ziehen WebKitGTK als Abhängigkeit automatisch nach; das AppImage bringt alles mit. Gebaut wird auf Ubuntu 22.04, die Pakete laufen also auch auf etwas älteren Distributionen.
+
+> ℹ️ Für *Angemeldet bleiben* braucht Linux einen Secret-Service-Tresor. GNOME und KDE bringen ihn mit (GNOME Schlüsselbund bzw. KWallet), unter schlanken Fenstermanagern hilft `gnome-keyring` oder KeePassXC mit aktivierter Secret-Service-Integration. Ohne Tresor funktioniert die App normal, man meldet sich nur bei jedem Start neu an.
+
 ### Was anders ist als im Browser
 
-- **Angemeldet bleiben:** Optional wird die Sitzung (Server, DID, Handle, Refresh-Token) im Windows-Anmeldeinformations-Manager abgelegt, nie das App-Passwort. Abmelden löscht den Eintrag und beendet die Sitzung auch beim Server. Unter *Windows-Anmeldeinformationen → de.kolkrabeofdoom.cthulhu* lässt sich der Eintrag jederzeit von Hand entfernen.
+- **Angemeldet bleiben:** Optional wird die Sitzung (Server, DID, Handle, Refresh-Token) im Anmeldetresor des Systems abgelegt, nie das App-Passwort. Abmelden löscht den Eintrag und beendet die Sitzung auch beim Server. Von Hand entfernen lässt er sich unter Windows über *Windows-Anmeldeinformationen → de.kolkrabeofdoom.cthulhu*, unter Linux etwa in *Seahorse* (Passwörter und Schlüssel) oder im KWallet-Manager.
 - **Eigener Datenspeicher:** Die App sieht die Daten der Browser-Version nicht. Zum Umziehen in der Browser-Version auf dem Anmeldebildschirm *Lokale Daten sichern & übernehmen → Sicherung speichern* wählen und die Datei in der App unter *Daten aus der Browser-Version übernehmen* einlesen.
 - **Exporte** (JSON, CSV) landen im Download-Ordner; der Pfad erscheint im Protokoll.
 - **Links** zu Bluesky-Profilen öffnen sich im Standardbrowser.
@@ -352,7 +366,10 @@ Den aktuellen Installer gibt es unter [Releases](https://github.com/kolkrabeofdo
 
 ### Selbst bauen
 
-Voraussetzungen: [Node.js](https://nodejs.org/) 20+, [Rust](https://rustup.rs/) und die [Visual Studio Build Tools](https://visualstudio.microsoft.com/de/visual-cpp-build-tools/) mit „Desktopentwicklung mit C++“.
+Voraussetzungen: [Node.js](https://nodejs.org/) 20+ und [Rust](https://rustup.rs/), dazu
+
+- **Windows:** die [Visual Studio Build Tools](https://visualstudio.microsoft.com/de/visual-cpp-build-tools/) mit „Desktopentwicklung mit C++“,
+- **Linux (Debian/Ubuntu):** `sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev build-essential file patchelf`.
 
 ```bash
 npm install
@@ -360,7 +377,7 @@ npm run desktop:build     # Installer in src-tauri/target/release/bundle/
 npm run desktop:dev       # App mit Hot Reload während der Entwicklung
 ```
 
-Bei jedem Tag `v*` baut GitHub Actions die Installer automatisch und legt einen Release-Entwurf an.
+Gebaut werden jeweils die Pakete des eigenen Systems. Bei jedem Tag `v*` baut GitHub Actions die Windows- und Linux-Pakete automatisch und legt einen Release-Entwurf an.
 
 ---
 
@@ -456,7 +473,7 @@ Die derzeit **58 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 - den lokalen Server gegen Pfad-Ausbrüche, versteckte Dateien und fremde Host-Header,
 - Sicherung und Übernahme lokaler Daten einschließlich Rückabwicklung bei vollem Speicher,
 - die Übereinstimmung der CSP zwischen Browser- und Desktop-Version sowie die Minimalrechte der App,
-- die Prüfung der Sitzungsdaten im Windows-Tresor (`cargo test` in `src-tauri`).
+- die Prüfung der Sitzungsdaten für den Tresor des Betriebssystems (`cargo test` in `src-tauri`).
 
 Zusätzlich prüft `npm run check:dom`, ob alle von JavaScript angesprochenen DOM-IDs existieren, und `npm run lint` meldet unter anderem jede nicht definierte Variable. `npm run check` fasst alles samt Build zusammen.
 
@@ -492,14 +509,14 @@ C.T.H.U.L.H.U./
 │   │   ├── backup/             # Sicherung und Übernahme lokaler Daten
 │   │   ├── timed-mute/  a11y/  test-lab/
 │   └── styles/                 # style.css plus components.css (Hilfsklassen)
-├── src-tauri/                  # Windows-App (Tauri 2): Fenster, Sitzungstresor, Rechte, Icons
+├── src-tauri/                  # Desktop-App (Tauri 2): Fenster, Sitzungstresor, Rechte, Icons
 ├── public/                     # unveränderte statische Dateien (Logo)
 ├── tests/                      # Node-Test-Suite
 ├── scripts/check-dom-ids.js    # prüft alle getElementById-Aufrufe gegen das HTML
 ├── server.js                   # lokaler Server für den Build in dist/
 ├── csp.config.js               # Content-Security-Policy für Browser und App
 ├── vite.config.js, eslint.config.js
-├── .github/workflows/          # Prüfung und Windows-Installer per GitHub Actions
+├── .github/workflows/          # Prüfung, Windows- und Linux-Pakete per GitHub Actions
 └── run.bat                     # Windows-Start: installieren, bauen, starten
 ```
 

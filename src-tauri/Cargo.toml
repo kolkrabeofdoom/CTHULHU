@@ -21,10 +21,10 @@ tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# Windows: Anmeldeinformations-Manager (dauerhaft), macOS: Schlüsselbund.
-# Linux: Kernel-Keyring der Sitzung – überlebt keinen Neustart; für eine echte
-# Linux-Version auf das Feature "sync-secret-service" umstellen.
-keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+# Windows: Anmeldeinformations-Manager, macOS: Schlüsselbund,
+# Linux: Secret Service (GNOME Schlüsselbund, KWallet, KeePassXC) – überall dauerhaft.
+# "crypto-rust" verschlüsselt die D-Bus-Übertragung ohne OpenSSL-Abhängigkeit.
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust"] }
 
 [profile.release]
 codegen-units = 1

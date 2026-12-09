@@ -7,6 +7,7 @@ import { resolveHandleOrDid } from '../../shared/identity.js';
 import { log } from '../../shared/log.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
+import { t } from '../../shared/i18n.js';
 
 // --- TAB 3: OVERLAP ANALYZER LOGIC ---
 
@@ -42,7 +43,7 @@ async function fetchOverlapFollowers() {
     const handle3 = DOM.overlapTarget3.value.trim();
     
     if (!handle1 || !handle2) {
-        alert('Bitte gib mindestens zwei Ziel-Accounts an!');
+        alert(t('overlap.bitte_gib_mindestens_zwei_ziel'));
         return;
     }
     
@@ -52,7 +53,7 @@ async function fetchOverlapFollowers() {
     DOM.emptyOverlap.classList.add('hidden');
     DOM.overlapListGrid.classList.add('hidden');
     
-    log('Berechne Schnittmenge der Follower...', 'system');
+    log(t('overlap.berechne_schnittmenge_der_follower'), 'system');
     
     try {
         let did1, did2, did3;
@@ -99,20 +100,20 @@ async function fetchOverlapFollowers() {
             did2 = await resolveHandleOrDid(handle2);
             if (handle3) did3 = await resolveHandleOrDid(handle3);
             
-            log(`Hole Follower von @${handle1}...`, 'info');
+            log(t('overlap.hole_follower_von', { handle1 }), 'info');
             const followers1 = await getActorFollowersList(did1);
-            log(`Hole Follower von @${handle2}...`, 'info');
+            log(t('overlap.hole_follower_von_2', { handle2 }), 'info');
             const followers2 = await getActorFollowersList(did2);
             
             let intersectedDids = followers1.filter(did => followers2.includes(did));
             
             if (handle3 && did3) {
-                log(`Hole Follower von @${handle3}...`, 'info');
+                log(t('overlap.hole_follower_von_3', { handle3 }), 'info');
                 const followers3 = await getActorFollowersList(did3);
                 intersectedDids = intersectedDids.filter(did => followers3.includes(did));
             }
             
-            log(`Schnittmenge berechnet: ${intersectedDids.length} gemeinsame Profile.`, 'success');
+            log(t('overlap.schnittmenge_berechnet_gemeinsame_profil', { count: intersectedDids.length }), 'success');
             
             if (intersectedDids.length === 0) {
                 state.overlapFollowers = [];
@@ -157,8 +158,8 @@ async function fetchOverlapFollowers() {
         renderOverlapFollowers();
         
     } catch (err) {
-        log(`Fehler bei Überlappungs-Abfrage: ${getErrorMessage(err)}`, 'error');
-        alert(`Fehler: ${getErrorMessage(err)}`);
+        log(t('overlap.fehler_bei_ueberlappungs_abfrage', { error: getErrorMessage(err) }), 'error');
+        alert(t('overlap.fehler', { error: getErrorMessage(err) }));
     } finally {
         DOM.btnLoadOverlap.disabled = false;
         DOM.btnLoadOverlap.querySelector('.spinner').classList.add('hidden');
@@ -206,9 +207,9 @@ export function renderOverlapFollowers() {
         DOM.overlapListGrid.classList.add('hidden');
         DOM.emptyOverlap.classList.remove('hidden');
         if (state.overlapFollowers.length > 0) {
-            DOM.emptyOverlap.querySelector('p').textContent = 'Keine Profile entsprechen deiner Filterung.';
+            DOM.emptyOverlap.querySelector('p').textContent = t('overlap.keine_profile_entsprechen_deiner_filteru');
         } else {
-            DOM.emptyOverlap.querySelector('p').textContent = 'Gib mindestens zwei Ziel-Accounts ein und klicke auf "Schnittmenge laden".';
+            DOM.emptyOverlap.querySelector('p').textContent = t('overlap.gib_mindestens_zwei_ziel_accounts');
         }
         return;
     }
@@ -222,19 +223,19 @@ export function renderOverlapFollowers() {
         if (user.status === 'followed') statusClass = 'success';
         card.className = `block-item fade-in ${statusClass} ${user.relation === 'blocked' ? 'error' : ''}`;
         
-        let relationLabel = 'Keine';
+        let relationLabel = t('overlap.keine');
         let badgeClass = 'block-status-badge none';
         if (user.relation === 'blocked') {
-            relationLabel = 'Blockiert';
+            relationLabel = t('overlap.blockiert');
             badgeClass = 'block-status-badge blocked';
         } else if (user.relation === 'mutual') {
-            relationLabel = 'Mutual';
+            relationLabel = t('overlap.mutual');
             badgeClass = 'block-status-badge mutual';
         } else if (user.relation === 'following') {
-            relationLabel = 'Folge ich';
+            relationLabel = t('overlap.folge_ich');
             badgeClass = 'block-status-badge following';
         } else if (user.relation === 'follower') {
-            relationLabel = 'Folgt mir';
+            relationLabel = t('overlap.folgt_mir');
             badgeClass = 'block-status-badge follower';
         }
         
@@ -242,7 +243,7 @@ export function renderOverlapFollowers() {
             relationLabel = 'Folge...';
             badgeClass = 'block-status-badge processing';
         } else if (user.status === 'followed') {
-            relationLabel = 'Gefolgt ✓';
+            relationLabel = t('overlap.gefolgt');
             badgeClass = 'block-status-badge mutual';
         }
         
@@ -257,13 +258,13 @@ export function renderOverlapFollowers() {
         const bioHtml = details.description ? html`<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
         const statsHtml = html`
             <div class="follower-stats">
-                <span>📝 ${details.postsCount || 0} Posts</span>
-                <span>👤 ${details.followersCount || 0} Follower</span>
+                <span>${t('fol_view.posts', { count: details.postsCount || 0 })}</span>
+                <span>${t('fol_view.follower', { count: details.followersCount || 0 })}</span>
             </div>
         `;
         
-        const targetString = user.targetsFollowed.map(t => `@${t.split('.')[0]}`).join(' & ');
-        const targetBadge = html`<span class="block-status-badge" style="background: rgba(139, 92, 246, 0.15); color: #c084fc; border-color: rgba(139, 92, 246, 0.3); margin-top: 3px;">👥 Folgt ${targetString}</span>`;
+        const targetString = user.targetsFollowed.map(target => `@${target.split('.')[0]}`).join(' & ');
+        const targetBadge = html`<span class="block-status-badge" style="background: rgba(139, 92, 246, 0.15); color: #c084fc; border-color: rgba(139, 92, 246, 0.3); margin-top: 3px;">${t('overlap.folgt_zielen', { targets: targetString })}</span>`;
         
         card.innerHTML = html`
             <label class="checkbox-container">

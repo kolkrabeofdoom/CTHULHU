@@ -11,6 +11,7 @@ import { state } from '../../shared/state.js';
 import { loadWhitelist } from '../../shared/whitelist-store.js';
 import { secureSession } from '../../shared/platform.js';
 import { forgetRememberedSession, persistRememberedSession } from '../../shared/session-persistence.js';
+import { t } from '../../shared/i18n.js';
 
 // --- UI UPDATERS ---
 
@@ -28,7 +29,7 @@ DOM.togglePasswordBtn.addEventListener('click', () => {
 // --- LOGGING OUT ---
 DOM.btnLogout.addEventListener('click', logout);
 function logout() {
-    log('Verbindung getrennt.', 'system');
+    log(t('login.verbindung_getrennt'), 'system');
     // Refresh-Token serverseitig ungültig machen (best effort, blockiert die Abmeldung nicht)
     const endingSession = state.session;
     forgetRememberedSession();
@@ -60,22 +61,22 @@ function logout() {
     state.isFollowPaused = false;
     
     DOM.targetIdentifierInput.value = '';
-    DOM.ownDataStatusText.textContent = 'Nicht geladen';
+    DOM.ownDataStatusText.textContent = t('login.nicht_geladen');
     DOM.followerSearchInput.value = '';
     DOM.selectRelationshipFilter.value = 'all';
     DOM.followerListGrid.innerHTML = '';
     DOM.emptyFollowers.classList.remove('hidden');
-    DOM.emptyFollowers.querySelector('p').textContent = 'Gib einen Ziel-Account ein und klicke auf "Follower laden".';
+    DOM.emptyFollowers.querySelector('p').textContent = t('login.gib_einen_ziel_account_ein');
     if (DOM.btnLoadMoreTarget) DOM.btnLoadMoreTarget.classList.add('hidden');
     if (DOM.btnLoadAllTarget) DOM.btnLoadAllTarget.classList.add('hidden');
     
     // Clear lists state
     state.userLists = [];
     state.selectedListMembers = [];
-    DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled selected>Listen werden geladen...</option>`;
-    DOM.selectUserListsSecondary.innerHTML = html`<option value="" disabled selected>Wähle zweite Liste...</option>`;
+    DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled selected>${t('login.listen_werden_geladen')}</option>`;
+    DOM.selectUserListsSecondary.innerHTML = html`<option value="" disabled selected>${t('login.waehle_zweite_liste')}</option>`;
     if (DOM.blockerListSelect) {
-        DOM.blockerListSelect.innerHTML = html`<option value="" disabled selected>Wähle Liste...</option>`;
+        DOM.blockerListSelect.innerHTML = html`<option value="" disabled selected>${t('login.waehle_liste')}</option>`;
     }
     
     // Switch to blocklist tab by default for next login
@@ -91,7 +92,7 @@ function logout() {
     // Clear analysis panel state
     DOM.analysisContent.classList.add('hidden');
     DOM.analysisArrow.style.transform = 'rotate(0deg)';
-    DOM.chartContainer.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted);">Keine Daten zum Analysieren geladen.</div>`;
+    DOM.chartContainer.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted);">${t('login.keine_daten_zum_analysieren')}</div>`;
     
     // Clear list
     DOM.blockListGrid.innerHTML = '';
@@ -109,7 +110,7 @@ async function enterWorkspace(profileIdentifier = null) {
         state.session.displayName = profileData.displayName || handle;
         state.session.avatar = profileData.avatar || '';
     } catch (profileError) {
-        log('Profilinformationen konnten nicht vollständig geladen werden, verwende Standardwerte.', 'warning');
+        log(t('login.profilinformationen_konnten_nicht_vollst'), 'warning');
     }
 
     DOM.userDisplayName.textContent = state.session.displayName;
@@ -140,7 +141,7 @@ async function enterWorkspace(profileIdentifier = null) {
     try {
         await fetchMyLists();
     } catch (listErr) {
-        log(`Konnte Listen nicht laden: ${getErrorMessage(listErr)}`, 'warning');
+        log(t('login.konnte_listen_nicht_laden', { error: getErrorMessage(listErr) }), 'warning');
     }
 }
 
@@ -168,7 +169,7 @@ DOM.loginForm.addEventListener('submit', async (e) => {
 
     setLoginBusy(true);
     DOM.loginError.classList.add('hidden');
-    log(`Verbinde mit ${serverUrl}...`, 'system');
+    log(t('login.verbinde_mit', { serverUrl }), 'system');
 
     try {
         state.abortController = new AbortController();
@@ -190,13 +191,13 @@ DOM.loginForm.addEventListener('submit', async (e) => {
         };
 
         DOM.passwordInput.value = '';
-        log(`Erfolgreich angemeldet als ${sessionData.handle}`, 'success');
+        log(t('login.erfolgreich_angemeldet_als', { handle: sessionData.handle }), 'success');
         if (state.session.remember) await persistRememberedSession();
 
         await enterWorkspace(identifier);
     } catch (err) {
-        log(`Verbindungsfehler: ${getErrorMessage(err)}`, 'error');
-        showLoginError(`Verbindung fehlgeschlagen: ${getErrorMessage(err)}`);
+        log(t('login.verbindungsfehler', { error: getErrorMessage(err) }), 'error');
+        showLoginError(t('login.verbindung_fehlgeschlagen', { error: getErrorMessage(err) }));
     } finally {
         setLoginBusy(false);
         state.abortController = null;
@@ -210,12 +211,12 @@ export async function resumeStoredSession() {
     try {
         stored = await secureSession.load();
     } catch (error) {
-        log(`Gespeicherte Sitzung konnte nicht gelesen werden: ${error}`, 'warning');
+        log(t('login.gespeicherte_sitzung_konnte_nicht_gelese', { error }), 'warning');
         return false;
     }
     if (!stored) return false;
 
-    log(`Stelle gespeicherte Sitzung für @${stored.handle} wieder her...`, 'system');
+    log(t('login.stelle_gespeicherte_sitzung_fuer_wieder', { handle: stored.handle }), 'system');
     setLoginBusy(true);
     state.session = {
         serverUrl: stored.serverUrl,
@@ -230,7 +231,7 @@ export async function resumeStoredSession() {
     try {
         state.abortController = new AbortController();
         await refreshSessionTokens();
-        log(`Wieder angemeldet als ${stored.handle}`, 'success');
+        log(t('login.wieder_angemeldet_als', { handle: stored.handle }), 'success');
         await enterWorkspace();
         return true;
     } catch (err) {
@@ -238,8 +239,8 @@ export async function resumeStoredSession() {
         await forgetRememberedSession();
         DOM.serverUrlInput.value = stored.serverUrl;
         DOM.identifierInput.value = stored.handle;
-        showLoginError('Die gespeicherte Sitzung ist abgelaufen. Bitte melde dich erneut an.');
-        log(`Gespeicherte Sitzung nicht mehr gültig: ${getErrorMessage(err)}`, 'warning');
+        showLoginError(t('login.die_gespeicherte_sitzung_ist_abgelaufen'));
+        log(t('login.gespeicherte_sitzung_nicht_mehr_gueltig', { error: getErrorMessage(err) }), 'warning');
         return false;
     } finally {
         setLoginBusy(false);

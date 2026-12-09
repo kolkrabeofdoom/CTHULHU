@@ -67,11 +67,14 @@ jobs:
           # Bei einem erneuten Lauf den vorhandenen Entwurf weiterverwenden.
           id="$(find_draft)"
           # Tags mit Bindestrich (etwa v3.0.0-rc.1) werden Vorabversionen: nicht "Latest", also auch kein Update-Angebot.
-          pre=""
-          case "$TAG" in *-*) pre="--prerelease" ;; esac
+          pre=false
+          case "$TAG" in *-*) pre=true ;; esac
           if [ -z "$id" ]; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft $pre --verify-tag --title "C.T.H.U.L.H.U. $TAG" --notes 'Windows: Installer (.exe) und MSI-Paket. Linux: .deb (Debian/Ubuntu), .rpm (Fedora/openSUSE) und AppImage. Details siehe README.'
-            id="$(find_draft)"
+            # Die ID direkt aus der Antwort nehmen: frisch angelegte Entwürfe tauchen in der Liste erst verzögert auf.
+            id="$(gh api "repos/$GITHUB_REPOSITORY/releases" -X POST \
+              -f tag_name="$TAG" -f name="C.T.H.U.L.H.U. $TAG" -F draft=true -F prerelease="$pre" \
+              -f body='Windows: Installer (.exe) und MSI-Paket. Linux: .deb (Debian/Ubuntu), .rpm (Fedora/openSUSE) und AppImage. Details siehe README.' \
+              --jq .id)"
           fi
           test -n "$id"
           echo "id=$id" >> "$GITHUB_OUTPUT"

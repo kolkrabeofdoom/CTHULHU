@@ -2,7 +2,7 @@
 
 <img src="screenshots/logo.jpg" alt="C.T.H.U.L.H.U. Logo" width="160" style="border-radius: 50%;" />
 <p>...</p>
-<img src="screenshots/CthulhuforBluesky.png" alt="C.T.H.U.L.H.U. Funktionsübersicht" width="500" style="border-radius: 50%;" />
+<img src="screenshots/cthulhu-3.0.0-banner.webp" alt="C.T.H.U.L.H.U. Version 3.0.0 – Das Chaos hat einen neuen Gegner. Dein Bluesky-Toolkit aus der Tiefe." width="800" />
 
 # C.T.H.U.L.H.U.
 
@@ -15,7 +15,7 @@
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows-und-linux)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-87%20passing-10b981.svg)](#-tests--qualitätssicherung)
+[![Tests](https://img.shields.io/badge/tests-168%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 

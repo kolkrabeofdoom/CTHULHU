@@ -3,6 +3,10 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 
+# Oberflächentests
+test-results/
+playwright-report/
+
 # Test- und Diagnoseskripte mit Zugangsdaten
 /test-*.js
 /*.local.js

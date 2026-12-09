@@ -1,7 +1,7 @@
 // Listen-Manager: Laden, Klonen, Verschmelzen, Import/Export, Starter Packs.
 import { populateBlockerListsDropdown } from '../blocker/blocker.js';
 import { cancelListBatch, compareSelectedLists, handleSubscription, handleUnsubscribe, importListFromUrl, pauseListBatch, resumeListBatch, startListBatch } from './list-tools.js';
-import { apiFetch, getErrorMessage } from '../../shared/api.js';
+import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
@@ -128,25 +128,7 @@ async function createStarterpackFromSelectedList() {
             const newListUri = createListRes.uri;
             log(`Referenzliste erstellt: ${newListUri}. Füge Mitglieder hinzu...`, 'info');
             
-            let count = 0;
-            for (const item of members) {
-                await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        repo: state.session.did,
-                        collection: 'app.bsky.graph.listitem',
-                        record: {
-                            $type: 'app.bsky.graph.listitem',
-                            subject: item.did,
-                            list: newListUri,
-                            createdAt: new Date().toISOString()
-                        }
-                    })
-                });
-                count++;
-                log(`Füge hinzu (${count}/${members.length}): @${item.handle}`, 'success');
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
+            await addListItems(newListUri, members);
             
             log('Schritt 3: Erstelle Starter-Pack-Eintrag...', 'info');
             await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
@@ -931,29 +913,7 @@ export async function executeImportFlow(validEntries, defaultListName) {
     
     log(`Füge ${toAdd.length} Konten zu "${listName}" hinzu...`, 'info');
     
-    let successCount = 0;
-    for (const item of toAdd) {
-        try {
-            await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    repo: state.session.did,
-                    collection: 'app.bsky.graph.listitem',
-                    record: {
-                        $type: 'app.bsky.graph.listitem',
-                        subject: item.did,
-                        list: listUri,
-                        createdAt: new Date().toISOString()
-                    }
-                })
-            });
-            log(`Hinzugefügt zu Liste: @${item.handle || item.did}`, 'success');
-            successCount++;
-            await new Promise(resolve => setTimeout(resolve, 100));
-        } catch (itemErr) {
-            log(`Fehler beim Hinzufügen von @${item.handle || item.did}: ${getErrorMessage(itemErr)}`, 'error');
-        }
-    }
+    const successCount = await addListItems(listUri, toAdd, { continueOnError: true });
     
     log(`Import erfolgreich beendet! ${successCount} von ${toAdd.length} Konten der Liste hinzugefügt.`, 'success');
     alert(`${successCount} Konten wurden erfolgreich der Liste "${listName}" hinzugefügt.`);
@@ -1036,23 +996,7 @@ async function cloneSelectedList() {
             const newListUri = createListRes.uri;
             log(`Neue Liste erstellt: ${newListUri}. Füge Mitglieder hinzu...`, 'info');
             
-            for (const item of members) {
-                await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        repo: state.session.did,
-                        collection: 'app.bsky.graph.listitem',
-                        record: {
-                            $type: 'app.bsky.graph.listitem',
-                            subject: item.did,
-                            list: newListUri,
-                            createdAt: new Date().toISOString()
-                        }
-                    })
-                });
-                log(`Füge hinzu: @${item.handle}`, 'success');
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
+            await addListItems(newListUri, members);
             
             log(`Liste erfolgreich geklont!`, 'success');
             alert(`Liste "${newName}" wurde erfolgreich mit ${members.length} Mitgliedern geklont.`);
@@ -1147,23 +1091,7 @@ async function mergeSelectedLists() {
             const newListUri = createListRes.uri;
             log(`Neue Liste erstellt: ${newListUri}. Füge Mitglieder hinzu...`, 'info');
             
-            for (const item of membersToMerge) {
-                await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        repo: state.session.did,
-                        collection: 'app.bsky.graph.listitem',
-                        record: {
-                            $type: 'app.bsky.graph.listitem',
-                            subject: item.did,
-                            list: newListUri,
-                            createdAt: new Date().toISOString()
-                        }
-                    })
-                });
-                log(`Füge hinzu: @${item.handle}`, 'success');
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
+            await addListItems(newListUri, membersToMerge);
             
             log(`Listen erfolgreich zusammengeführt!`, 'success');
             alert(`Liste "${newName}" wurde erfolgreich mit ${membersToMerge.length} Mitgliedern zusammengeführt.`);

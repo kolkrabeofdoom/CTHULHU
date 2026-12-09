@@ -15,7 +15,7 @@
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
 [![Desktop](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux%20(Tauri%202)-5eead4.svg)](#-desktop-app-für-windows-und-linux)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-green.svg)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-74%20passing-10b981.svg)](#-tests--qualitätssicherung)
+[![Tests](https://img.shields.io/badge/tests-82%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 
@@ -297,7 +297,7 @@ Das Schutzcenter steht nach der Anmeldung oberhalb der Module:
 4. Den Auftrag sofort ausführen oder dauerhaft speichern und später starten.
 5. Bei einer Unterbrechung **Abgleichen & fortsetzen** wählen. C.T.H.U.L.H.U. lädt Block- und Follow-Datensätze neu, bevor weitere Änderungen erfolgen.
 
-Die gemeinsame Queue gilt für Blockieren, Block-Import, Entblocken, Folgen, Entfolgen, Soft-Block, Stummschalten, Aufheben einer Stummschaltung und die Umwandlung von Blocks in Mutes. Sie arbeitet Konten bewusst nacheinander ab. Das ist langsamer als ungezügelte Parallelität, lässt sich aber sicher speichern, prüfen und wiederaufnehmen.
+Die gemeinsame Queue gilt für Blockieren, Block-Import, Entblocken, Folgen, Entfolgen, Soft-Block, Stummschalten, Aufheben einer Stummschaltung und die Umwandlung von Blocks in Mutes. Blockieren, Entblocken, Folgen und Entfolgen gehen in **Bündeln von bis zu 50 Konten** über `com.atproto.repo.applyWrites` an den Server, statt jedes Konto einzeln zu senden. Der Server führt ein Bündel ganz oder gar nicht aus. Schutzregeln werden vorher je Konto geprüft, Pausieren greift zwischen zwei Bündeln. Stummschaltungen und Soft-Blocks laufen weiter Konto für Konto, weil sie keine Repository-Einträge sind beziehungsweise zwei getrennt gesicherte Schritte brauchen. Alles bleibt speicher-, prüf- und wiederaufnehmbar.
 
 Jeder Eintrag speichert eine eigene technische Kennung. Bereits vorhandene Records werden nicht doppelt erstellt; bereits entfernte Records werden nicht erneut gelöscht. Nach einer verlorenen Serverantwort prüft die Wiederaufnahme den tatsächlichen Repository-Stand. Pro Konto verhindert die Web-Locks-API konkurrierende Queues in mehreren Tabs.
 
@@ -310,7 +310,7 @@ Bluesky begrenzt Schreibzugriffe pro Konto, beim offiziellen Server derzeit auf 
 - **Sichtbar und abbrechbar:** Protokoll und Schutzcenter nennen die Uhrzeit, zu der es weitergeht. *Pausieren* bricht das Warten ab; der Auftrag bleibt wiederaufnehmbar.
 - **Tageslimit:** Liegt die Freigabe mehr als etwa eine Stunde entfernt, pausiert der Auftrag mit Uhrzeit, statt die App stundenlang blockiert zu lassen.
 
-Die Kontingente gelten je Server getrennt. Die Zeitüberschreitung von 30 Sekunden gilt je Versuch, Wartezeiten zählen nicht dazu.
+Bündel zählen mit ihrer vollen Punktzahl: Ein Bündel aus 50 Blocks kostet 150 Punkte, die Vorab-Bremse wartet also, bis das ganze Bündel ins Kontingent passt. Auch das Befüllen von Listen (Import, Klonen, Zusammenführen, Starter Packs, Kandidaten- und Mute-Listen) läuft gebündelt statt mit vier parallelen Einzelanfragen. Die Kontingente gelten je Server getrennt. Die Zeitüberschreitung von 30 Sekunden gilt je Versuch, Wartezeiten zählen nicht dazu.
 
 Die lokale Warteschlange enthält DIDs, Handles, Aktionsart und Fortschritt, jedoch keine Zugangsdaten. Ein Speicherfehler stoppt vor weiteren Kontoänderungen. Eine Simulation kann nicht als echte Aktion fortgesetzt werden.
 
@@ -466,7 +466,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **70 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **78 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination,
@@ -475,6 +475,7 @@ Die derzeit **70 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 - Speicherfehler vor Kontoänderungen,
 - Simulation ohne API-Aufrufe,
 - Ratenlimits: Abwarten, Vorab-Bremse, Tageslimit und Abbruch,
+- gebündelte Schreibzugriffe: Bündelgröße, Kosten, Schutz, Teilabbruch und Wiederaufnahme ohne Duplikate,
 - erklärbare Audit-Schwellen und unbekannte Daten,
 - Snapshots und Änderungen abonnierter Moderationslisten,
 - zeitlich begrenzte Stummschaltungen,

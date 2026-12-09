@@ -136,11 +136,12 @@ export function createRateGate({
     }
 
     // Vor Schreibzugriffen: knappes Kontingent abwarten statt in 429 zu laufen.
-    async function beforeWrite(url, signal) {
+    // cost: Punkte dieser Anfrage (ein Bündel aus applyWrites kostet mehr als einer).
+    async function beforeWrite(url, signal, cost = 1) {
         const server = stateFor(url);
         if (server.remaining === null || server.resetAt === null) return;
         if (server.resetAt <= now()) { server.remaining = null; return; }
-        if (server.remaining > reserve) return;
+        if (server.remaining >= cost + reserve) return;
         await wait(url, server.resetAt, 'Kontingent fast aufgebraucht', signal);
         server.remaining = null;
     }

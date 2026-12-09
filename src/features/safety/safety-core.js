@@ -1,6 +1,10 @@
+import { MAX_BATCH, createWrite, deleteWrite, writeCost } from '../../shared/batch-writes-core.js';
 
 /* Shared, durable execution for account batch actions. No credentials are persisted. */
 export const SafetyCore = (() => {
+    // Record-based actions go out in bundles via applyWrites; mutes and soft-blocks stay per account.
+    const BATCHED = { block: 'app.bsky.graph.block', unblock: 'app.bsky.graph.block', follow: 'app.bsky.graph.follow', unfollow: 'app.bsky.graph.follow' };
+    const rkeyOf = record => record.uri.split('/').pop();
     const labels = { block: 'Blockieren', unblock: 'Entblocken', mute: 'Stummschalten', unmute: 'Stummschaltung aufheben', follow: 'Folgen', unfollow: 'Entfolgen', softblock: 'Soft-Block', convert: 'Block in Stummschaltung umwandeln' };
     const defaults = () => Object.fromEntries(Object.keys(labels).map(action => [action, {
         whitelist: action !== 'follow', mutual: ['block', 'unfollow', 'softblock'].includes(action),
@@ -25,8 +29,8 @@ export const SafetyCore = (() => {
                 status: 'pending', key: 'cth-' + crypto.randomUUID(), phase: 'initial' })) };
     }
     class Runner {
-        constructor({ request, save, protect, beforeItem = async () => {}, onChange = () => {}, onDone = () => {} }) {
-            Object.assign(this, { request, save, protect, beforeItem, onChange, onDone });
+        constructor({ request, save, protect, beforeItem = async () => {}, onChange = () => {}, onDone = () => {}, batchSize = MAX_BATCH }) {
+            Object.assign(this, { request, save, protect, beforeItem, onChange, onDone, batchSize });
             this.running = false;
         }
         persist(job) { this.save(job); this.onChange(job); }
@@ -95,13 +99,60 @@ export const SafetyCore = (() => {
                 await this.remove(block, item, this.blocks, item.key);
             }
         }
+        // One bundle: check protection and test hooks per account, then send all changes at once.
+        // A failing hook ends the bundle early; accounts before it are still sent.
+        async runBatch(job) {
+            const action = job.action, collection = BATCHED[action];
+            const records = collection.endsWith('.block') ? this.blocks : this.follows;
+            const creating = action === 'block' || action === 'follow';
+            const batch = [], writes = [];
+            let failure = null;
+            for (const item of job.items) {
+                if (batch.length >= this.batchSize) break;
+                if (['done', 'skipped'].includes(item.status)) continue;
+                const protectedBy = await this.protect(action, item.did);
+                if (protectedBy.length) { item.status = 'skipped'; item.error = protectedBy.join(', '); continue; }
+                try { await this.beforeItem(job, item); } catch (error) { failure = { item, error }; break; }
+                const ops = creating
+                    ? (records.some(r => r.value.subject === item.did) ? [] : [createWrite(collection, { $type: collection, subject: item.did, createdAt: job.createdAt }, item.key)])
+                    : records.filter(r => r.value.subject === item.did).map(r => deleteWrite(collection, rkeyOf(r)));
+                if (ops.length) { item.changes ||= []; if (!item.changes.includes(action)) item.changes.push(action); }
+                item.status = 'running'; item.error = '';
+                batch.push(item); writes.push(...ops);
+            }
+            if (!batch.length && !failure) { this.persist(job); return false; }
+            this.persist(job); // Planned changes are durable before anything is sent.
+            if (writes.length) {
+                try {
+                    await this.request('com.atproto.repo.applyWrites', { repo: job.owner, writes }, true, { rateCost: writeCost(writes) });
+                } catch (error) {
+                    for (const item of batch) { item.status = 'error'; item.error = error.message; }
+                    this.persist(job);
+                    throw error; // Uncertain: resume reconciles with the repository first.
+                }
+                for (const write of writes) {
+                    if (write.$type.endsWith('#create')) records.push({ uri: `at://${job.owner}/${collection}/${write.rkey}`, value: write.value });
+                    else records.splice(records.findIndex(r => rkeyOf(r) === write.rkey), 1);
+                }
+            }
+            for (const item of batch) item.status = 'done';
+            this.persist(job);
+            if (failure) {
+                failure.item.status = 'error'; failure.item.error = failure.error.message; this.persist(job);
+                throw failure.error;
+            }
+            return true;
+        }
         async run(job) {
             if (this.running) return;
             this.running = true; this.job = job; this.pauseRequested = false;
             try {
                 job.status = 'running'; job.error = ''; this.persist(job);
                 if (!job.simulation) await this.refresh();
-                for (const item of job.items) {
+                if (!job.simulation && BATCHED[job.action]) {
+                    while (!this.pauseRequested && await this.runBatch(job)) { /* next bundle */ }
+                }
+                else for (const item of job.items) {
                     if (this.pauseRequested) break;
                     if (['done', 'skipped'].includes(item.status)) continue;
                     const protectedBy = await this.protect(job.action, item.did);
@@ -131,5 +182,5 @@ export const SafetyCore = (() => {
         }
         pause() { this.pauseRequested = true; }
     }
-    return { labels, defaults, reasons, createJob, Runner };
+    return { labels, defaults, reasons, createJob, Runner, BATCHED };
 })();

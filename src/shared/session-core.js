@@ -6,6 +6,7 @@
  * - bündelt parallele Erneuerungen zu einer einzigen Anfrage
  * - wartet bei Ratenlimits (HTTP 429) bis zur Freigabe und wiederholt (rateGate)
  * - timeoutMs gilt je Versuch, damit Wartezeiten nicht als Zeitüberschreitung enden
+ * - rateCost: Punkte der Anfrage für die Vorab-Bremse (Bündel aus applyWrites)
  *
  * Reine Logik ohne DOM, damit sie in Node getestet werden kann.
  */
@@ -26,7 +27,7 @@ export function createSessionClient({ fetchImpl, getSession, onTokens, rateGate 
         return target !== null && target === originOf(session.serverUrl);
     }
 
-    function send(url, { timeoutMs, ...init }) {
+    function send(url, { timeoutMs, rateCost, ...init }) {
         const headers = new Headers(init.headers || {});
         const session = getSession();
         if (session && session.accessJwt && belongsToSession(url)) {
@@ -81,7 +82,7 @@ export function createSessionClient({ fetchImpl, getSession, onTokens, rateGate 
     async function request(url, init = {}) {
         const isWrite = (init.method || 'GET').toUpperCase() !== 'GET';
         for (let tries = 0; ; tries++) {
-            if (rateGate && isWrite) await rateGate.beforeWrite(url, init.signal);
+            if (rateGate && isWrite) await rateGate.beforeWrite(url, init.signal, init.rateCost || 1);
             const response = await attempt(url, init);
             if (!rateGate) return response;
             rateGate.observe(url, response);

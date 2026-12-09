@@ -1,16 +1,23 @@
 // Listen-Manager: Export, Import und Wiederherstellen von Listen.
 import { fetchMyLists } from './list-loading.js';
-import { listsState } from './lists-state.js';
+import { csvCell, isValidDid, parseListContent } from './list-backup-core.js';
+import { realMembers } from './lists-state.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
+import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
 import { fetchAllPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
+// Der Parser liegt in list-backup-core.js (testbar); list-tools.js bezieht ihn von hier.
+export { parseListContent };
+
 export function exportListJSON() {
     const listUri = DOM.selectUserListsPrimary.value;
-    if (!listUri || listsState.members.length === 0) {
+    // Nur echte Mitglieder, nicht die per Vergleich eingeblendeten Konten
+    const members = realMembers();
+    if (!listUri || members.length === 0) {
         alert(t('lists_backup.keine_mitglieder_geladen_oder_keine'));
         return;
     }
@@ -18,7 +25,7 @@ export function exportListJSON() {
     const selectedList = state.userLists.find(l => l.uri === listUri);
     const listName = selectedList ? selectedList.name : 'liste';
     
-    const dataToExport = listsState.members.map(m => ({
+    const dataToExport = members.map(m => ({
         did: m.did,
         handle: m.handle,
         displayName: m.displayName
@@ -40,7 +47,8 @@ export function exportListJSON() {
 }
 export function exportListCSV() {
     const listUri = DOM.selectUserListsPrimary.value;
-    if (!listUri || listsState.members.length === 0) {
+    const members = realMembers();
+    if (!listUri || members.length === 0) {
         alert(t('lists_backup.keine_mitglieder_geladen_oder_keine'));
         return;
     }
@@ -48,12 +56,10 @@ export function exportListCSV() {
     const selectedList = state.userLists.find(l => l.uri === listUri);
     const listName = selectedList ? selectedList.name : 'liste';
     
+    // Zeilenumbrüche in Anzeigenamen würden beim Wiederherstellen neue Zeilen erzeugen
     let csvContent = 'did,handle,displayName\n';
-    listsState.members.forEach(m => {
-        const did = m.did || '';
-        const handle = m.handle || '';
-        const displayName = (m.displayName || '').replace(/"/g, '""');
-        csvContent += `"${did}","${handle}","${displayName}"\n`;
+    members.forEach(m => {
+        csvContent += `${csvCell(m.did)},${csvCell(m.handle)},${csvCell(m.displayName)}\n`;
     });
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -68,111 +74,7 @@ export function exportListCSV() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
-    log(t('lists_backup.liste_mit_mitgliedern_erfolgreich_als_2', { listName, count: listsState.members.length }), 'success');
-}
-export function parseListContent(content, format) {
-    let validEntries = [];
-    if (format === 'json') {
-        const imported = JSON.parse(content);
-        if (!Array.isArray(imported)) {
-            throw new Error(t('lists_backup.ungueltiges_dateiformat_backup_muss_ein'));
-        }
-        validEntries = imported
-            .filter(u => u && typeof u === 'object')
-            .map(u => ({
-                did: u.did || '',
-                handle: u.handle || '',
-                displayName: u.displayName || u.handle || ''
-            }))
-            .filter(u => u.did || u.handle);
-    } else if (format === 'csv') {
-        const lines = content.split(/\r?\n/);
-        if (lines.length > 1) {
-            const hasHeader = lines[0].toLowerCase().includes('did') || lines[0].toLowerCase().includes('handle');
-            const startIdx = hasHeader ? 1 : 0;
-            
-            for (let i = startIdx; i < lines.length; i++) {
-                const line = lines[i].trim();
-                if (!line) continue;
-                
-                const parts = [];
-                let inQuotes = false;
-                let current = '';
-                for (let c = 0; c < line.length; c++) {
-                    const char = line[c];
-                    if (char === '"') {
-                        if (inQuotes && line[c + 1] === '"') {
-                            current += '"';
-                            c++;
-                        } else {
-                            inQuotes = !inQuotes;
-                        }
-                    } else if ((char === ',' || char === ';') && !inQuotes) {
-                        parts.push(current.trim());
-                        current = '';
-                    } else {
-                        current += char;
-                    }
-                }
-                parts.push(current.trim());
-                
-                if (parts.length > 0) {
-                    let did = '';
-                    let handle = '';
-                    let displayName = '';
-                    
-                    for (const part of parts) {
-                        if (part.startsWith('did:')) {
-                            did = part;
-                        } else if (part.includes('.') && !part.includes(' ') && !handle) {
-                            handle = part.replace(/^@/, '');
-                        } else if (part && !displayName && part !== did && part !== handle) {
-                            displayName = part;
-                        }
-                    }
-                    
-                    if (!did && !handle) {
-                        if (parts[0].startsWith('did:')) {
-                            did = parts[0];
-                            handle = parts[1] || '';
-                        } else {
-                            handle = parts[0].replace(/^@/, '');
-                            did = parts[1] && parts[1].startsWith('did:') ? parts[1] : '';
-                        }
-                    }
-                    
-                    if (did || handle) {
-                        validEntries.push({
-                            did: did,
-                            handle: handle || did,
-                            displayName: displayName || handle || did
-                        });
-                    }
-                }
-            }
-        }
-    } else {
-        const lines = content.split(/\r?\n/);
-        for (let line of lines) {
-            line = line.trim();
-            if (!line) continue;
-            
-            let did = '';
-            let handle = '';
-            if (line.startsWith('did:')) {
-                did = line;
-            } else {
-                handle = line.replace(/^@/, '');
-            }
-            
-            validEntries.push({
-                did: did,
-                handle: handle || did,
-                displayName: handle || did
-            });
-        }
-    }
-    return validEntries;
+    log(t('lists_backup.liste_mit_mitgliedern_erfolgreich_als_2', { listName, count: members.length }), 'success');
 }
 export async function executeImportFlow(validEntries, defaultListName) {
     if (validEntries.length === 0) {
@@ -211,11 +113,30 @@ export async function executeImportFlow(validEntries, defaultListName) {
     } else {
         entriesToProcess.push(...validEntries);
     }
-    
+
+    // Ungültige DIDs vor dem Schreiben aussortieren: ein einziger ungültiger
+    // Eintrag ließe sonst das ganze applyWrites-Paket (bis zu 50 Einträge) scheitern.
+    for (let i = entriesToProcess.length - 1; i >= 0; i--) {
+        const entry = entriesToProcess[i];
+        if (!isValidDid(entry.did)) {
+            log(t('lists_backup.ungueltige_did_uebersprungen', { handle: entry.handle || '?', did: entry.did }), 'warning');
+            entriesToProcess.splice(i, 1);
+        }
+    }
+
     if (entriesToProcess.length === 0) {
         throw new Error(t('lists_backup.keine_gueltigen_eintraege_mit_aufloesbar'));
     }
-    
+
+    // Der Schutz-Check braucht vollständige eigene Follows/Follower
+    if (!state.myFollowsLoaded || !state.myFollowersLoaded) {
+        const complete = await fetchMyFollowsAndFollowers();
+        if (!complete && !confirm(t('lists_backup.schutzpruefung_unvollstaendig_fortfahren'))) {
+            log(t('lists_backup.import_abgebrochen_durch_den_benutzer'), 'warning');
+            return;
+        }
+    }
+
     // Check Vampirpflock protection for imported items
     let protectedCount = 0;
     const itemsToVerifyProtection = entriesToProcess.map(e => {

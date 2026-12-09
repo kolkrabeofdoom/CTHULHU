@@ -8,8 +8,17 @@ import { fetchPages } from './paginate.js';
 import { state } from './state.js';
 import { t } from './i18n.js';
 
+/**
+ * Lädt eigene Follows und Follower neu. Wirft nie (auch nicht beim Aufruf ohne await).
+ * @returns {Promise<boolean>} true nur, wenn beide Richtungen vollständig geladen sind.
+ *   myFollowsLoaded/myFollowersLoaded sind genau dann true; bei Fehler oder Abbruch an der
+ *   Seitengrenze bleiben sie false, damit kein Teilstand als vollständiger Schutz gilt.
+ */
 export async function fetchMyFollowsAndFollowers() {
-    if (!state.session) return;
+    if (!state.session) return false;
+    // Neu laden: bis zum vollständigen Erfolg gilt nichts als geladen.
+    state.myFollowsLoaded = false;
+    state.myFollowersLoaded = false;
     DOM.btnReloadOwnData.disabled = true;
     DOM.ownDataStatusText.textContent = 'Lade...';
     log(t('contacts.lade_eigene_follows_follower_fuer'), 'system');
@@ -33,7 +42,7 @@ export async function fetchMyFollowsAndFollowers() {
             recalculateRelationships();
             renderTargetFollowers();
         }
-        return;
+        return true;
     }
     
     try {
@@ -43,7 +52,7 @@ export async function fetchMyFollowsAndFollowers() {
         
         // 1. Fetch Follows
         // Sicherheitsgrenze: 200 Seiten, also 20.000 Konten je Richtung.
-        await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollows?actor=${state.session.did}&limit=100`, { maxPages: 200, onPage: data => {
+        const follows = await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollows?actor=${state.session.did}&limit=100`, { maxPages: 200, onPage: data => {
             (data.follows || []).forEach(f => {
                 state.myFollows.add(f.did);
                 if (f.viewer && f.viewer.following) {
@@ -52,26 +61,35 @@ export async function fetchMyFollowsAndFollowers() {
                 }
             });
         } });
-        state.myFollowsLoaded = true;
         log(t('contacts.eigene_follows_geladen_accounts', { size: state.myFollows.size }), 'success');
-        
+
         // 2. Fetch Followers
-        await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${state.session.did}&limit=100`, { maxPages: 200, onPage: data => {
+        const followers = await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${state.session.did}&limit=100`, { maxPages: 200, onPage: data => {
             (data.followers || []).forEach(f => state.myFollowers.add(f.did));
         } });
-        state.myFollowersLoaded = true;
         log(t('contacts.eigene_follower_geladen_accounts', { size: state.myFollowers.size }), 'success');
-        
-        DOM.ownDataStatusText.textContent = t('contacts.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
-        
+
+        // Seitengrenze erreicht: Teilstand nie als vollständig ausgeben.
+        const complete = !follows.truncated && !followers.truncated;
+        state.myFollowsLoaded = complete;
+        state.myFollowersLoaded = complete;
+        if (complete) {
+            DOM.ownDataStatusText.textContent = t('contacts.bereit', { size: state.myFollowers.size, size2: state.myFollows.size });
+        } else {
+            log(t('contacts.eigene_follow_daten_unvollstaendig'), 'warning');
+            DOM.ownDataStatusText.textContent = t('contacts.unvollstaendig');
+        }
+
         // Re-evaluate target followers relationship if loaded
         if (followersState.targetFollowers.length > 0) {
             recalculateRelationships();
             renderTargetFollowers();
         }
+        return complete;
     } catch (err) {
         log(t('contacts.fehler_beim_laden_der_eigenen', { error: getErrorMessage(err) }), 'error');
         DOM.ownDataStatusText.textContent = t('contacts.fehler_beim_laden');
+        return false;
     } finally {
         DOM.btnReloadOwnData.disabled = false;
     }

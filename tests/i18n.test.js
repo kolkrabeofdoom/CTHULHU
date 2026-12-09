@@ -84,3 +84,10 @@ test('Sprachwahl: gespeichert vor Browser, Deutsch für deutschsprachige, sonst 
     assert.equal(pickLanguage('klingonisch', ['fr-FR']), 'en');
     assert.equal(pickLanguage(null, []), 'de');
 });
+
+test('keine Übersetzung enthält ein wörtliches \\n statt eines Zeilenumbruchs', () => {
+    for (const [code, dict] of Object.entries(dictionaries)) {
+        const bad = Object.keys(dict).filter(k => dict[k].includes('\\n'));
+        assert.deepEqual(bad, [], `${code}: doppelt maskierte Zeilenumbrüche`);
+    }
+});

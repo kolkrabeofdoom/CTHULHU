@@ -139,3 +139,55 @@ test('timeoutMs gilt je Versuch und landet nicht im fetch-Aufruf', async () => {
     assert.equal('timeoutMs' in calls[0].init, false);
     assert.ok(calls[0].init.signal instanceof AbortSignal);
 });
+
+test('mehrere gleichzeitige Wartezeiten: cancelWait bricht alle ab, Ende erst nach der letzten', async () => {
+    const reset = String(Math.floor(NOW / 1000) + 300);
+    const waits = [];
+    const releases = [];
+    const gate = createRateGate({
+        now: () => NOW,
+        onWait: info => waits.push(info),
+        sleep: (ms, signal) => new Promise((resolve, reject) => { releases.push(resolve); signal.addEventListener('abort', () => reject(signal.reason)); })
+    });
+    const blocked = { headers: new Headers({ 'ratelimit-reset': reset }) };
+    const first = gate.afterLimited(url, blocked, 0);
+    const second = gate.afterLimited(url, blocked, 0);
+    releases[0]();
+    await first;
+    assert.equal(gate.isWaiting(), true, 'die zweite wartet noch');
+    assert.equal(waits.includes(null), false, 'kein Ende gemeldet, solange noch gewartet wird');
+    const third = gate.afterLimited(url, blocked, 0);
+    assert.equal(gate.cancelWait(), true);
+    await assert.rejects(second, RateLimitError);
+    await assert.rejects(third, RateLimitError);
+    assert.equal(gate.isWaiting(), false);
+    assert.equal(waits.at(-1), null);
+    assert.equal(waits.filter(info => info === null).length, 1);
+    assert.equal(gate.cancelWait(), false);
+});
+
+test('Anmeldung wird nicht vom Schreibkontingent gebremst und zählt nicht dazu', async () => {
+    const reset = String(Math.floor(NOW / 1000) + 600);
+    const { client, time, gate } = setup({ replies: [
+        () => response(200, { 'ratelimit-remaining': '0', 'ratelimit-reset': reset }),
+        () => response(200, { 'ratelimit-remaining': '2', 'ratelimit-reset': reset }),
+        () => response(200)
+    ] });
+    await client.request(url, write);
+    await client.request(PDS + '/xrpc/com.atproto.server.createSession', write);
+    assert.deepEqual(time.sleeps, [], 'Anmeldung wartet nicht');
+    assert.equal(gate.snapshot(url).remaining, 0, 'Header der Anmeldung ändern das Kontingent nicht');
+    gate.reset();
+    assert.equal(gate.snapshot(url).remaining, null, 'reset vergisst die Kontingente');
+    await client.request(url, write);
+    assert.deepEqual(time.sleeps, []);
+});
+
+test('HTTP 429 bei der Anmeldung wartet nicht, sondern meldet die Freigabe', async () => {
+    const reset = String(Math.floor(NOW / 1000) + 300);
+    const { client, calls, time, gate } = setup({ replies: [() => response(429, { 'ratelimit-reset': reset })] });
+    await assert.rejects(client.request(PDS + '/xrpc/com.atproto.server.createSession', write), RateLimitError);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(time.sleeps, []);
+    assert.equal(gate.snapshot(url).remaining, null);
+});

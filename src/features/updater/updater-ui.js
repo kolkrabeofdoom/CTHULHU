@@ -53,7 +53,11 @@ export function initUpdater() {
         confirmInstall: version => confirm(t('updater.installieren_bestaetigen', { version }))
     });
 
-    install.addEventListener('click', () => { install.disabled = true; updater.install(); });
+    install.addEventListener('click', async () => {
+        install.disabled = true;
+        // Abgebrochene Bestätigung: install() liefert false ohne show(), also wieder freigeben.
+        if (!await updater.install()) install.disabled = false;
+    });
     manual.addEventListener('click', () => openExternal(RELEASES));
     later.addEventListener('click', () => bar.classList.add('hidden'));
 

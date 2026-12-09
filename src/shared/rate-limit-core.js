@@ -36,6 +36,18 @@ function originOf(url) {
     try { return new URL(url).origin; } catch (_) { return ''; }
 }
 
+// Anmeldung, Sitzungserneuerung und Abmeldung zählen nicht zum Schreibkontingent.
+const AUTH_ENDPOINTS = ['com.atproto.server.createSession', 'com.atproto.server.refreshSession', 'com.atproto.server.deleteSession'];
+
+export function isAuthEndpoint(url) {
+    try {
+        const { pathname } = new URL(url);
+        return AUTH_ENDPOINTS.some(method => pathname.endsWith('/xrpc/' + method));
+    } catch (_) {
+        return false;
+    }
+}
+
 // RateLimit-Reset ist bei atproto ein Unix-Zeitpunkt in Sekunden, nach dem
 // IETF-Entwurf dagegen eine Restdauer in Sekunden. Beides wird erkannt.
 function resetToMs(value, now) {
@@ -97,7 +109,8 @@ export function createRateGate({
     maxRetries = 5
 } = {}) {
     const servers = new Map();
-    let waitController = null;
+    // Ein AbortController je laufender Wartezeit; cancelWait bricht alle ab.
+    const waitControllers = new Set();
 
     function stateFor(url) {
         const key = originOf(url);
@@ -106,6 +119,8 @@ export function createRateGate({
     }
 
     function observe(url, response) {
+        // Anmelde-Endpunkte haben eigene, kleine Limits: nicht ins Schreibkontingent übernehmen.
+        if (isAuthEndpoint(url)) return;
         const info = readLimit(response?.headers, now());
         if (!info) return;
         const server = stateFor(url);
@@ -122,23 +137,27 @@ export function createRateGate({
                 until
             );
         }
-        waitController = new AbortController();
+        const controller = new AbortController();
+        waitControllers.add(controller);
         onWait({ server: originOf(url), until, ms, reason });
         try {
-            await sleep(ms, anySignal([signal, waitController.signal]));
+            await sleep(ms, anySignal([signal, controller.signal]));
         } catch (error) {
-            throw waitController.signal.aborted
+            throw controller.signal.aborted
                 ? new RateLimitError(t('ratelimit.warten_auf_das_ratenlimit_abgebrochen'), until)
                 : error;
         } finally {
-            waitController = null;
-            onWait(null);
+            waitControllers.delete(controller);
+            // Ende erst melden, wenn keine andere Anfrage mehr wartet.
+            if (waitControllers.size === 0) onWait(null);
         }
     }
 
     // Vor Schreibzugriffen: knappes Kontingent abwarten statt in 429 zu laufen.
     // cost: Punkte dieser Anfrage (ein Bündel aus applyWrites kostet mehr als einer).
+    // Anmeldung, Erneuerung und Abmeldung werden nie gebremst.
     async function beforeWrite(url, signal, cost = 1) {
+        if (isAuthEndpoint(url)) return;
         const server = stateFor(url);
         if (server.remaining === null || server.resetAt === null) return;
         if (server.resetAt <= now()) { server.remaining = null; return; }
@@ -153,23 +172,38 @@ export function createRateGate({
             throw new RateLimitError(t('ratelimit.ratenlimit_des_servers_wiederholt_erreic'));
         }
         const info = readLimit(response.headers, now());
-        const server = stateFor(url);
-        server.remaining = 0;
         let until = info?.resetAt;
         if (!until || until <= now()) until = now() + backoffMs[Math.min(attempt, backoffMs.length - 1)];
+        // Anmelde-Endpunkte: nicht still warten (die Anmeldung hinge sonst bis zu einer Stunde)
+        // und das Schreibkontingent nicht anfassen.
+        if (isAuthEndpoint(url)) {
+            throw new RateLimitError(t('ratelimit.ratenlimit_des_servers_erreicht_freigabe', { reason: 'HTTP 429', clock: formatClock(until) }), until);
+        }
+        const server = stateFor(url);
+        server.remaining = 0;
         server.resetAt = until;
         await wait(url, until, 'HTTP 429', signal);
         server.remaining = null;
         return true;
     }
 
+    // Bricht alle laufenden Wartezeiten ab. Gibt zurück, ob überhaupt gewartet wurde.
     function cancelWait() {
-        if (!waitController) return false;
-        waitController.abort();
+        if (waitControllers.size === 0) return false;
+        for (const controller of [...waitControllers]) controller.abort();
         return true;
     }
 
-    return { observe, beforeWrite, afterLimited, cancelWait, isWaiting: () => waitController !== null, snapshot: url => ({ ...stateFor(url) }) };
+    // Bei Abmeldung: gemerkte Kontingente gehören zum alten Konto und werden vergessen.
+    function reset() {
+        servers.clear();
+    }
+
+    return {
+        observe, beforeWrite, afterLimited, cancelWait, reset,
+        isWaiting: () => waitControllers.size > 0,
+        snapshot: url => ({ ...stateFor(url) })
+    };
 }
 
 export { anySignal };

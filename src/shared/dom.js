@@ -250,6 +250,7 @@ export const DOM = {
     importModeMerge: document.getElementById('import-mode-merge'),
     importNewNameContainer: document.getElementById('import-new-name-container'),
     importNewListName: document.getElementById('import-new-list-name'),
+    importNewListPurpose: document.getElementById('import-new-list-purpose'),
     importExistingContainer: document.getElementById('import-existing-container'),
     importExistingListSelect: document.getElementById('import-existing-list-select'),
     btnModalCancel: document.getElementById('btn-modal-cancel'),

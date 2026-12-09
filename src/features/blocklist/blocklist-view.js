@@ -1,6 +1,6 @@
 // Block-Entferner: Zähler, Kartenliste und Kartenzustand.
 import { toggleWhitelist } from '../whitelist/whitelist.js';
-import { blocklistState } from './blocklist-state.js';
+import { blocklistState, blockTime, isPhantomBlock } from './blocklist-state.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { state } from '../../shared/state.js';
@@ -51,12 +51,12 @@ export function renderBlocklist() {
     const sortVal = DOM.selectSort.value;
     filtered.sort((a, b) => {
         if (sortVal === 'date-desc') {
-            const dateA = a.indexedAt ? new Date(a.indexedAt) : new Date(0);
-            const dateB = b.indexedAt ? new Date(b.indexedAt) : new Date(0);
+            const dateA = blockTime(a) ? new Date(blockTime(a)) : new Date(0);
+            const dateB = blockTime(b) ? new Date(blockTime(b)) : new Date(0);
             return dateB - dateA;
         } else if (sortVal === 'date-asc') {
-            const dateA = a.indexedAt ? new Date(a.indexedAt) : new Date(0);
-            const dateB = b.indexedAt ? new Date(b.indexedAt) : new Date(0);
+            const dateA = blockTime(a) ? new Date(blockTime(a)) : new Date(0);
+            const dateB = blockTime(b) ? new Date(blockTime(b)) : new Date(0);
             return dateA - dateB;
         } else if (sortVal === 'name-asc') {
             const nameA = (a.displayName || a.handle).toLowerCase();
@@ -90,7 +90,7 @@ export function renderBlocklist() {
     DOM.blockListGrid.classList.remove('hidden');
     
     filtered.forEach(user => {
-        const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
+        const isPhantom = isPhantomBlock(user);
         const isWhitelisted = state.whitelist && state.whitelist.has(user.did);
         const card = document.createElement('div');
         card.className = `block-item fade-in ${user.status} ${isPhantom ? 'phantom' : ''} ${isWhitelisted ? 'whitelisted' : ''}`;
@@ -120,7 +120,7 @@ export function renderBlocklist() {
             ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
             : html`<div class="block-avatar avatar-placeholder"></div>`;
             
-        const blockDate = user.indexedAt ? new Date(user.indexedAt).toLocaleString(t.locale, {
+        const blockDate = blockTime(user) ? new Date(blockTime(user)).toLocaleString(t.locale, {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -177,7 +177,7 @@ export function setActionButtonsDisabled(disabled) {
     DOM.btnSelectAll.disabled = disabled;
     DOM.btnSelect24h.disabled = disabled;
     DOM.btnSelect48h.disabled = disabled;
-    DOM.btnSelectPhantoms.disabled = disabled;
+    DOM.btnSelectPhantoms.disabled = disabled || !blocklistState.repoComplete;
     DOM.btnSelectCustom.disabled = disabled;
     DOM.inputCustomTime.disabled = disabled;
     DOM.selectCustomUnit.disabled = disabled;
@@ -207,7 +207,7 @@ export function updateUserCardUI(user) {
     const safeId = user.did.replace(':', '_');
     const card = document.getElementById(`block-card-${safeId}`);
     if (card) {
-        const isPhantom = !blocklistState.repoRkeys.has(user.rkey);
+        const isPhantom = isPhantomBlock(user);
         card.className = `block-item fade-in ${user.status} ${isPhantom ? 'phantom' : ''}`;
         
         const badge = card.querySelector('.block-status-badge');

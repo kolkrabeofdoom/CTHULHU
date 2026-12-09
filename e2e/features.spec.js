@@ -141,3 +141,14 @@ test('Abmelden leert die Daten aller Arbeitsbereiche', async ({ page, openDemo }
     await expect(page.locator('#stat-blocker-loaded')).toHaveText('0');
     await expect(page.locator('#tab-timeline .tl-post-count')).toHaveCount(0);
 });
+
+test('Listen-Manager importiert eine CSV-Sicherung als neue Liste', async ({ page, openDemo }) => {
+    await openDemo();
+    await openTab(page, 'lists');
+    const csv = 'did,handle,displayName\n"did:plc:import1","import-one.bsky.social","did:plc:falsch"\n"did:plc:import2","import-two.bsky.social","Zwei"\n';
+    await page.locator('#input-lists-import-file').setInputFiles({ name: 'meine-liste.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await expect(page.locator('#list-import-modal')).toBeVisible();
+    await page.locator('#btn-modal-confirm').click();
+    await expect.poll(() => lastLogs(page, 10)).toMatch(/Erstelle neue Liste "meine liste" mit 2 Mitgliedern/);
+    expect(await lastLogs(page, 10)).not.toMatch(/Fehler beim (Listen-Backup-)?Import/);
+});

@@ -11,9 +11,10 @@ import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
+// Liefert true, wenn eine Seite geladen wurde, sonst false (leeres Ziel, Fehler).
 export async function fetchTargetFollowers(append = false) {
     const target = DOM.targetIdentifierInput.value.trim();
-    if (!target) return;
+    if (!target) return false;
     
     if (!append) {
         followersState.targetFollowers = [];
@@ -79,7 +80,7 @@ export async function fetchTargetFollowers(append = false) {
         DOM.btnLoadTarget.querySelector('.spinner').classList.add('hidden');
         DOM.loadingFollowers.classList.add('hidden');
         log(t('fol_loading.mock_follower_fuer_erfolgreich_geladen', { target }), 'success');
-        return;
+        return true;
     }
     
     let cleanTarget = target;
@@ -154,12 +155,14 @@ export async function fetchTargetFollowers(append = false) {
             DOM.btnLoadAllTarget.classList.add('hidden');
             log(t('fol_loading.alle_follower_von_wurden_vollstaendig', { target }), 'success');
         }
+        return true;
     } catch (err) {
         log(t('fol_loading.fehler_beim_laden_der_follower', { target, error: getErrorMessage(err) }), 'error');
         if (!append) {
             DOM.emptyFollowers.classList.remove('hidden');
             DOM.emptyFollowers.querySelector('p').textContent = t('fol_loading.fehler_beim_laden', { error: getErrorMessage(err) });
         }
+        return false;
     } finally {
         DOM.btnLoadTarget.disabled = false;
         DOM.btnLoadTarget.querySelector('span').classList.remove('hidden');
@@ -224,7 +227,8 @@ export async function fetchMyFollowsDetailed() {
     
     try {
         if (!state.myFollowsLoaded || !state.myFollowersLoaded) {
-            await fetchMyFollowsAndFollowers();
+            // Ohne vollständige Kontakte würden Mutuals als einseitig gelten und zum Entfolgen vorausgewählt.
+            if (!(await fetchMyFollowsAndFollowers())) throw new Error(t('fol_loading.kontakte_unvollstaendig_analyse_abgebrochen'));
         }
         
         // MOCK check
@@ -319,12 +323,18 @@ export async function loadAllTargetFollowers() {
     DOM.btnLoadMoreTarget.disabled = true;
     
     log(t('fol_loading.lade_alle_verbleibenden_follower_automat'), 'system');
-    while (followersState.targetCursor) {
-        await fetchTargetFollowers(true);
-        // Delay to prevent hitting rate limits
-        await new Promise(resolve => setTimeout(resolve, 300));
+    try {
+        while (followersState.targetCursor) {
+            const cursorBefore = followersState.targetCursor;
+            const ok = await fetchTargetFollowers(true);
+            // Abbrechen, wenn der Abruf scheiterte oder der Cursor nicht weiterrückte,
+            // sonst läuft die Schleife endlos.
+            if (!ok || followersState.targetCursor === cursorBefore) break;
+            // Delay to prevent hitting rate limits
+            await new Promise(resolve => setTimeout(resolve, 300));
+        }
+    } finally {
+        DOM.btnLoadAllTarget.disabled = false;
+        DOM.btnLoadMoreTarget.disabled = false;
     }
-    
-    DOM.btnLoadAllTarget.disabled = false;
-    DOM.btnLoadMoreTarget.disabled = false;
 }

@@ -1010,7 +1010,7 @@ export default {
     "bl_backup.keine_gueltigen_block_eintraege_mit": "Kiene gültigen Block-Iendrääge met DIDs, de sik oplösen laot.",
     "bl_backup.alle_konten_aus_der_import": "Alle {count} Konten ut de Import-Datei sind al blockt! Nix to doon.",
     "bl_backup.import_abgleich_abgeschlossen_keine_fehl": "Import afgliekt: Kiene fehlenden Blocks funnen.",
-    "bl_backup.import_enthaelt_konten_davon_fehlen": "In'n Import sind {count} Konten. Dorvan fehlt {count2} op dien aktuellet Konto.\\n\\nWuss du de {count3} Konten nu blocken?",
+    "bl_backup.import_enthaelt_konten_davon_fehlen": "In'n Import sind {count} Konten. Dorvan fehlt {count2} op dien aktuellet Konto.\n\nWuss du de {count3} Konten nu blocken?",
     "bl_backup.fehler_beim_importieren": "Fehler bi't Inliäsen: {error}",
     "bl_backup.fehler_beim_backup_import": "Fehler bi't Inliäsen van de Sicherung: {error}",
 
@@ -1029,7 +1029,7 @@ export default {
     "bl_wiring.blockliste_importiert_abgebrochen_blocki": "Blockliste inliäsen (afbruoken): Blockt: {handlesStr}",
     "bl_wiring.unblock_vorgang_abgebrochen": "Entblocken afbruoken.",
     "bl_wiring.keine_inaktiven_oder_geloeschten_account": "Kiene inaktiven odder wegdaonen Konten to'n Oprüümen funnen (odder alle schützten sind överslaon).",
-    "bl_wiring.es_wurden_inaktive_oder_geloeschte": "{count} inaktive odder wegdaone Konten funnen (t. B. met 'handle.invalid').\\n\\nWuss du de {count2} Blocks nu ophiäben?",
+    "bl_wiring.es_wurden_inaktive_oder_geloeschte": "{count} inaktive odder wegdaone Konten funnen (t. B. met 'handle.invalid').\n\nWuss du de {count2} Blocks nu ophiäben?",
 
     "bl_mutelist.bitte_waehle_mindestens_ein_konto": "Söök bitte tominnst een Konto ut de Liste ut!",
     "bl_mutelist.gib_einen_namen_fuer_die": "Giff en Naomen för de Mute-Liste in:",
@@ -1043,7 +1043,7 @@ export default {
     "bl_mutelist.mute_liste_wurde_erfolgreich_mit": "Mute-Liste \"{listName}\" met {count} Konten is op Bluesky maakt!",
     "bl_mutelist.fehler_beim_erstellen_der_liste": "Fehler bi't Maken van de Liste: {error}",
     "bl_mutelist.fehler_beim_erstellen_der_mute": "Fehler bi't Maken van de Mute-Liste: {error}",
-    "bl_mutelist.gib_den_link_oder_die": "Giff den Link odder de AT-URI van ne Bluesky-Liste in:\\n(t. B. at://did:plc:xxx/app.bsky.graph.list/rkey odder de URL ut de App)",
+    "bl_mutelist.gib_den_link_oder_die": "Giff den Link odder de AT-URI van ne Bluesky-Liste in:\n(t. B. at://did:plc:xxx/app.bsky.graph.list/rkey odder de URL ut de App)",
     "bl_mutelist.loese_profil_fuer_listenaufloesung_auf": "Löse Profil {profileHandleOrDid} för de Liste op...",
     "bl_mutelist.fehler_beim_aufloesen_des_listen": "Fehler bi't Oplösen vant Listen-Profil: {error}",
     "bl_mutelist.ungueltiges_format_bitte_gib_eine": "Dat Format gelt nich! Giff bitte ne gültige AT-URI odder Bluesky-Listen-URL in.",
@@ -1051,9 +1051,9 @@ export default {
     "bl_mutelist.keine_eintraege_in_der_geladenen": "Kiene Iendrääge in de laadene Liste funnen.",
     "bl_mutelist.die_geladene_liste_ist_leer": "De laadene Liste is leeg.",
     "bl_mutelist.liste_geladen_mit_konten": "Liste laaden: \"{name}\" met {count} Konten.",
-    "bl_mutelist.liste_importiert_konten_wurden_in": "Liste \"{name}\" inliäsen.\\n- {matchedCount} Konten sind in diene Blockliste markeert.",
+    "bl_mutelist.liste_importiert_konten_wurden_in": "Liste \"{name}\" inliäsen.\n- {matchedCount} Konten sind in diene Blockliste markeert.",
     "bl_mutelist.es_gibt_konten_in_dieser": "- In düsse Liste sind {count} Konten, de du jüst NICH blockst.",
-    "bl_mutelist.moechtest_du_diese_konten_jetzt": "{alertMsg}\\n\\nWuss du de {count} Konten nu blocken?",
+    "bl_mutelist.moechtest_du_diese_konten_jetzt": "{alertMsg}\n\nWuss du de {count} Konten nu blocken?",
     "bl_mutelist.fehler_beim_laden_der_liste": "Fehler bi't Laaden van de Liste: {error}",
     "bl_mutelist.fehler_beim_importieren_der_liste": "Fehler bi't Inliäsen van de Liste: {error}",
 
@@ -1256,5 +1256,22 @@ export default {
     "updater.aktuell": "De App is op’n nieesten Stand.",
     "updater.pruefung_fehlgeschlagen": "Söken na Updates hett nich klappt: {error}",
     "updater.installation_fehlgeschlagen": "Dat Update kunn nich installeert wäern: {error}. De nee Version gifft dat ok op de Download-Siet.",
-    "updater.installieren_bestaetigen": "Version {version} nu installeren? De App start dorna nee. En lopen Massenakschoon warrt ünnerbraken un lett sik dorna in’t Schuttzentrum afglieken un wiedermaken."
+    "updater.installieren_bestaetigen": "Version {version} nu installeren? De App start dorna nee. En lopen Massenakschoon warrt ünnerbraken un lett sik dorna in’t Schuttzentrum afglieken un wiedermaken.",
+
+    // Verbetterungen nao dat Review
+    "bk_lists.bestaetigen_hinzufuegen": "{count} utwählte Kandidaten to de Moderatschoonslist \"{displayName}\" tofögen? De List is för all to sehn. {excluded} schuulte Konten (Whitelist, gegensiedig, ik folg, folgt mi) warrt utlaten.",
+    "bk_lists.keine_kandidaten_ausgewaehlt": "Keen Kandidaten utwählt!",
+    "bk_lists.nur_geschuetzte_kandidaten_ausgewaehlt": "All {excluded} utwählten Kandidaten sünd schuult (Whitelist, gegensiedig, ik folg, folgt mi) un warrt nich to de List tofögt.",
+    "bl_loading.repository_abgleich_unvollstaendig_keine_phantome": "Repository-Afgliek nich vullstännig – Phantom-Blocks warrt nich markeert un köönt nich utwählt warrn.",
+    "contacts.eigene_follow_daten_unvollstaendig": "Eegen Follows/Follower blots deelwies laadt (Grenz vun 20.000 Konten nahmen). Se gellt nich as vullstännig laadt.",
+    "contacts.unvollstaendig": "Nich vullstännig",
+    "fol_loading.kontakte_unvollstaendig_analyse_abgebrochen": "Eegene Follows/Follower kunnen nich vullstännig laden wärn. Analyse afbruoken, dormet kiene Mutuals tom Entfolgen vörutwählt wärt.",
+    "listmonitor_ui.kontakte_unvollstaendig_scan_abgebrochen": "Eegene Follows/Follower kunnen nich vullstännig laden wärn. Prööfung afbruoken; de Vergliekbasis is nich ännert wuorn.",
+    "lists_backup.schutzpruefung_unvollstaendig_fortfahren": "Diene eegenen Follows/Follower kunnen nich vullstännig laden wärn. De Schutzprööfung (Vampirpflock) is darüm unvullstännig – schützte Kontakte wärt villicht nich erkannt.\n\nTrotzdem mit'n Import wiedermaken?",
+    "lists_backup.ungueltige_did_uebersprungen": "Översprungen: @{handle} hett kiene gültige DID ({did}).",
+    "lists_tools.block_abo_besteht_bereits": "De List {listUri} is all as Blockeerlist abonneert – kien wiedert Abo anleggt.",
+    "login.gespeicherte_sitzung_derzeit_nicht_erneuerbar": "De spiekerte Sitzung kunn jüst nich vernieet warrn ({error}). Se blifft spiekert; versöök dat later noch mal oder mell di nee an.",
+    "safety.konto_nicht_verfuegbar_uebersprungen": "Konto nich verfögbor ({reason}) – översprungen",
+    "session.konto_gewechselt_anfrage_verworfen": "Anfraag verworpen: Dat Konto is in de Twüschentied afmellt oder wesselt worrn.",
+    "timedmute_ui.endgueltig_fehlgeschlagen": "· endgüllig scheift na {attempts} Versöök – bitte nakieken oder Tietplan wegmaken"
 };

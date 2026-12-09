@@ -84,3 +84,43 @@ test('große Werte jenseits der localStorage-Grenze sind kein Problem', async ()
     await kv.set(HISTORY, big);
     assert.equal((await kv.get(HISTORY)).length, big.length);
 });
+
+test('zeitgesteuerte Stummschaltungen liegen in der großen Ablage', () => {
+    assert.equal(isLargeKey('cthulhu_timed_mutes_v1_bsky%7Cdid%3Aplc%3Ame'), true);
+});
+
+test('ein Schreibzugriff während des Umzugs wird nicht von der alten Kopie überschrieben', async () => {
+    const legacy = fakeStorage({ [HISTORY]: '["alt"]' });
+    const backend = memoryBackend();
+    const kv = createKvStore({ backend, legacy });
+    const migration = kv.migrate();
+    const write = kv.set(HISTORY, '["neu"]');
+    await Promise.all([migration, write]);
+    assert.equal(backend.map.get(HISTORY), '["neu"]');
+    assert.equal(await kv.get(HISTORY), '["neu"]');
+    assert.equal(legacy.getItem(HISTORY), null);
+});
+
+test('get zieht keinen alten Wert über einen inzwischen geschriebenen', async () => {
+    const legacy = fakeStorage({ [MONITOR]: '"alt"' });
+    const backend = memoryBackend();
+    const kv = createKvStore({ backend, legacy });
+    const read = kv.get(MONITOR);
+    const write = kv.set(MONITOR, '"neu"');
+    const [value] = await Promise.all([read, write]);
+    assert.equal(value, '"neu"');
+    assert.equal(backend.map.get(MONITOR), '"neu"');
+    assert.equal(legacy.getItem(MONITOR), null);
+});
+
+test('ein gescheiterter Umzug blockiert spätere Zugriffe nicht', async () => {
+    const legacy = fakeStorage({ [JOB]: '{"id":1}' });
+    const backend = memoryBackend();
+    const set = backend.set;
+    backend.set = async () => { throw new Error('Datenträger voll'); };
+    const kv = createKvStore({ backend, legacy });
+    await assert.rejects(kv.migrate(), /Datenträger voll/);
+    backend.set = set;
+    await kv.set(HISTORY, '[]');
+    assert.equal(await kv.get(HISTORY), '[]');
+});

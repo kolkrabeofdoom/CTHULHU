@@ -5,10 +5,29 @@ import { log } from '../../shared/log.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
+const STORAGE_KEY = 'unblocker_saved_profiles';
+
+// Testmodus (?test): Beispielprofile nur anzeigen, nie in den Speicher schreiben,
+// sonst ersetzen sie die echten gespeicherten Profile.
+let showingDemoProfiles = false;
+
+export function showDemoProfiles(profiles) {
+    showingDemoProfiles = true;
+    state.savedProfiles = profiles;
+    renderSavedProfilesWidget();
+}
+
+function storeSavedProfiles() {
+    if (showingDemoProfiles) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedProfiles));
+}
+
 // Multi-Account Saved Profiles Logic
+// Lädt die echten Profile aus dem Speicher (auch nach dem Testmodus).
 export function loadSavedProfiles() {
+    showingDemoProfiles = false;
     try {
-        state.savedProfiles = JSON.parse(localStorage.getItem('unblocker_saved_profiles') || '[]');
+        state.savedProfiles = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     } catch (_) {
         state.savedProfiles = [];
     }
@@ -17,7 +36,7 @@ export function loadSavedProfiles() {
     if (state.savedProfiles.some(p => p && Object.prototype.hasOwnProperty.call(p, 'password'))) {
         state.savedProfiles = state.savedProfiles.map(({ password, ...rest }) => rest);
         try {
-            localStorage.setItem('unblocker_saved_profiles', JSON.stringify(state.savedProfiles));
+            storeSavedProfiles();
             log(t('profiles.gespeicherte_app_passwoerter_aus_aeltere'), 'warning');
         } catch (_) { /* Speicher nicht verfügbar: nichts zu tun */ }
     }
@@ -63,7 +82,7 @@ export function renderSavedProfilesWidget() {
         item.querySelector('.saved-profile-remove').addEventListener('click', (e) => {
             e.stopPropagation();
             state.savedProfiles.splice(index, 1);
-            localStorage.setItem('unblocker_saved_profiles', JSON.stringify(state.savedProfiles));
+            storeSavedProfiles();
             renderSavedProfilesWidget();
         });
         
@@ -86,6 +105,6 @@ export function saveProfileOnLogin(serverUrl, handle, profileData) {
     state.savedProfiles.unshift(newProfile);
     state.savedProfiles = state.savedProfiles.slice(0, 5); // Limit 5
     
-    localStorage.setItem('unblocker_saved_profiles', JSON.stringify(state.savedProfiles));
+    storeSavedProfiles();
     renderSavedProfilesWidget();
 }

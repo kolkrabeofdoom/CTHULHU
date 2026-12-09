@@ -476,10 +476,10 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **83 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **92 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
-- Deduplizierung und vollständige Pagination,
+- Deduplizierung und vollständige Pagination samt Seitenlimit und Schutz vor endlos wiederholten Seiten,
 - Wiederaufnahme nach verlorenen Serverantworten,
 - sichere Soft-Block-Phasen und bestehende Blocks,
 - Speicherfehler vor Kontoänderungen,
@@ -500,6 +500,20 @@ Die derzeit **83 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 - die Prüfung der Sitzungsdaten für den Tresor des Betriebssystems (`cargo test` in `src-tauri`).
 
 Zusätzlich prüft `npm run check:dom`, ob alle von JavaScript angesprochenen DOM-IDs existieren, und `npm run lint` meldet unter anderem jede nicht definierte Variable. `npm run check` fasst alles samt Build zusammen.
+
+### Oberflächentests
+
+```bash
+npm run test:ui
+```
+
+15 Klicktests mit [Playwright](https://playwright.dev) bedienen die App im Demo-Modus (`?test`) wie ein Mensch, ohne echten Bluesky-Account:
+
+- Start, alle Arbeitsbereiche, Sprachwechsel und Ansichtseinstellungen samt Neuladen,
+- Block-Entferner: Phantom-Blocks auswählen, Schutz geschützter Konten, Vorschau im Schutzcenter und Ausführen, Simulationsmodus,
+- Blocker, Follower-Abgleich, Überlappungs-Finder, Geister-Auditor, Interaktions-Auditor, Timeline-Filter, Listen-Manager und Whitelist.
+
+Jeder Test schlägt außerdem fehl, sobald im Browser ein Fehler in der Konsole oder eine unbehandelte Ausnahme auftritt. Lokal nutzt Playwright das installierte Edge (Windows) oder Chrome, ein eigener Browser-Download ist nicht nötig. Auf GitHub laufen die Tests als eigener Job; bei Fehlern liegen dort Spuren (`test-results/`) zum Nachvollziehen bereit.
 
 ---
 
@@ -553,6 +567,7 @@ Jedes Modul ist ein ES-Modul mit expliziten Imports. Die rein logischen Kerne (`
 npm install        # einmalig: Vite, ESLint, Schriften
 npm run dev        # Entwicklungsserver mit Hot Reload auf http://127.0.0.1:5173
 npm run check      # ESLint, DOM-ID-Prüfung, Tests und Build in einem Rutsch
+npm run test:ui    # Oberflächentests im Demo-Modus (Playwright)
 ```
 
 ## 🤝 Mitwirken

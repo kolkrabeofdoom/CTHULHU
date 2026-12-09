@@ -1,5 +1,5 @@
 // Eigene Follows und Follower laden (Grundlage für Schutzregeln).
-import { recalculateRelationships, renderTargetFollowers } from '../features/followers/followers.js';
+import { recalculateRelationships, renderTargetFollowers } from '../features/followers/follower-view.js';
 import { apiFetch, getErrorMessage, parseRkey } from './api.js';
 import { DOM } from './dom.js';
 import { log } from './log.js';

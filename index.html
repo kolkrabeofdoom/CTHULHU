@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>C.T.H.U.L.H.U. – Cleanup Tool for Heavy Unblocks, List Handling & User-Sifting</title>
     <link rel="stylesheet" href="style.css">
@@ -79,7 +80,7 @@
                     <div class="form-group checkbox-form-group" style="margin-top: 15px; margin-bottom: 20px;">
                         <label class="filter-checkbox-container" style="background: none; border: none; padding: 0; font-size: 0.9rem; justify-content: flex-start; height: auto;">
                             <input type="checkbox" id="chk-save-profile" checked>
-                            <span class="filter-checkbox-label" style="color: var(--text-secondary);">Profil lokal für Schnellwechsel speichern</span>
+                            <span class="filter-checkbox-label" style="color: var(--text-secondary);">Profil lokal für Schnellwechsel speichern (ohne Passwort)</span>
                         </label>
                     </div>
                     
@@ -1324,6 +1325,8 @@
         </div>
     </div>
 
+    <script src="html-safe.js"></script>
+    <script src="session-core.js"></script>
     <script src="safety-core.js"></script>
     <script src="ghost-analysis.js"></script>
     <script src="list-monitor-core.js"></script>

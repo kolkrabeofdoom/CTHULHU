@@ -28,8 +28,8 @@ const batchSafety = (() => {
         const session = { ...state.session };
         return async (method, data, write = false) => {
             assertOwner(owner);
-            const response = await fetch(session.serverUrl + '/xrpc/' + method + (write ? '' : '?' + new URLSearchParams(data)), {
-                method: write ? 'POST' : 'GET', signal: AbortSignal.timeout(30000), headers: { Authorization: 'Bearer ' + session.accessJwt, 'Content-Type': 'application/json' },
+            const response = await sessionFetch(session.serverUrl + '/xrpc/' + method + (write ? '' : '?' + new URLSearchParams(data)), {
+                method: write ? 'POST' : 'GET', signal: AbortSignal.timeout(30000), headers: { 'Content-Type': 'application/json' },
                 ...(write ? { body: JSON.stringify(data) } : {})
             });
             if (!response.ok) throw new Error('Kontoabfrage/Aktion fehlgeschlagen (HTTP ' + response.status + '). Sitzung und Verbindung prüfen, dann fortsetzen.');

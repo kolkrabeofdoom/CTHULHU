@@ -11,10 +11,10 @@
 *Eine lokale, browserbasierte Suite zur selbstbestimmten Verwaltung von Bluesky-Konten*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.3.0-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
+[![Version](https://img.shields.io/badge/version-2.3.1-brightgreen.svg)](https://github.com/kolkrabeofdoom/CTHULHU/releases)
 [![Platform](https://img.shields.io/badge/platform-Bluesky%20%2F%20AT%20Protocol-0085ff.svg)](https://bsky.app)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
-[![Tests](https://img.shields.io/badge/tests-38%20passing-10b981.svg)](#-tests--qualitätssicherung)
+[![Tests](https://img.shields.io/badge/tests-51%20passing-10b981.svg)](#-tests--qualitätssicherung)
 
 </div>
 
@@ -338,8 +338,9 @@ Die Einstellungen sind bereits vor der Anmeldung erreichbar und bleiben lokal im
 ```bash
 git clone https://github.com/kolkrabeofdoom/CTHULHU.git
 cd CTHULHU
-npm install
 ```
+
+Es gibt keine Laufzeitabhängigkeiten, `npm install` ist nicht nötig.
 
 ### Server starten
 
@@ -349,7 +350,9 @@ npm start
 
 Unter Windows kann alternativ `run.bat` gestartet werden. Öffne danach [http://localhost:3000](http://localhost:3000).
 
-Die Serveradresse im Login kann für eine eigene PDS-Instanz angepasst werden. Profile lassen sich lokal für den schnelleren Kontowechsel vormerken; Passwörter werden dabei nicht gespeichert.
+Die Serveradresse im Login kann für eine eigene PDS-Instanz angepasst werden. Profile lassen sich lokal für den schnelleren Kontowechsel vormerken. Gespeichert werden nur Handle, Server, Anzeigename und Avatar, nie das Passwort. Ältere Versionen haben das App-Passwort mitgespeichert; diese Einträge werden beim ersten Start automatisch bereinigt.
+
+Der Server lauscht nur auf `127.0.0.1`. Wer ihn bewusst im Netzwerk anbieten will, setzt `CTHULHU_HOST=0.0.0.0` und weiß hoffentlich, was er tut.
 
 ### Demo- & Testmodus
 
@@ -371,7 +374,11 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 ## 🔐 Privatsphäre & Sicherheit
 
 - Die Anwendung wird lokal bereitgestellt und enthält keine Tracker, Analytics oder Telemetrie.
-- Anmeldedaten und Sitzungstoken liegen ausschließlich im `sessionStorage` des Tabs und werden nicht dauerhaft gespeichert.
+- Das App-Passwort wird nur für die Anmeldung verwendet und danach aus dem Formular entfernt. Sitzungstoken liegen ausschließlich im Arbeitsspeicher des Tabs; ein Neuladen meldet ab.
+- Abgelaufene Access-Tokens werden automatisch über den Refresh-Token erneuert. Beim Abmelden wird die Sitzung auch serverseitig beendet.
+- Der Access-Token wird ausschließlich an den Server gesendet, an dem die Anmeldung erfolgte.
+- Fremde Inhalte (Anzeigenamen, Profiltexte, Antworten) werden grundsätzlich escaped. Eine Content-Security-Policy erlaubt nur eigene Skripte; Inline-Skripte und Inline-Eventhandler sind gesperrt.
+- Der lokale Server liefert nur die Dateien aus, die `index.html` einbindet, lauscht nur auf localhost und lehnt fremde Host-Header ab.
 - API-Anfragen gehen direkt an den gewählten PDS beziehungsweise die von Bluesky verwendeten XRPC-Dienste.
 - Der optionale URL-Import ruft ausschließlich die von der nutzenden Person angegebene Adresse ab.
 - Whitelist, Bewertungen, Warteschlange, Listen-Snapshots, Ablaufzeiten, Ansichtseinstellungen und Verlauf liegen im `localStorage` beziehungsweise `sessionStorage` des Browsers.
@@ -387,7 +394,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **38 Tests** prüfen unter anderem:
+Die derzeit **51 Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination,
@@ -399,7 +406,10 @@ Die derzeit **38 Tests** prüfen unter anderem:
 - Snapshots und Änderungen abonnierter Moderationslisten,
 - zeitlich begrenzte Stummschaltungen,
 - Tastaturnavigation und Ansichtseinstellungen,
-- einmalige Fehlerszenarien im Testlabor.
+- einmalige Fehlerszenarien im Testlabor,
+- Escaping fremder Profildaten und das Verbot ungeschützter `innerHTML`-Zuweisungen,
+- Token-Erneuerung und Token-Versand nur an den eigenen PDS,
+- den lokalen Server gegen Pfad-Ausbrüche, versteckte Dateien und fremde Host-Header.
 
 Zusätzlich prüft `node check-dom-ids.js`, ob alle von JavaScript referenzierten DOM-IDs im HTML vorhanden sind.
 

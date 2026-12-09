@@ -1,6 +1,6 @@
 {
   "name": "cthulhu",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Lokale Bluesky-Suite für Moderation, Listen, Audits und sichere Massenaktionen",
   "main": "server.js",
   "scripts": {

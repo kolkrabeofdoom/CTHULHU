@@ -422,6 +422,16 @@ function log(message, type = 'info') {
     DOM.logTerminal.scrollTop = DOM.logTerminal.scrollHeight;
 }
 
+// Avatare, die nicht laden, durch den Platzhalter ersetzen (ersetzt frühere Inline-onerror-Handler, CSP-tauglich)
+document.addEventListener('error', (event) => {
+    const img = event.target;
+    if (img && img.tagName === 'IMG' && img.dataset.fallback === 'avatar') {
+        delete img.dataset.fallback;
+        img.removeAttribute('src');
+        img.className = 'avatar-placeholder';
+    }
+}, true);
+
 // Format error messages nicely
 function getErrorMessage(error) {
     if (error && error.message) {
@@ -431,15 +441,24 @@ function getErrorMessage(error) {
 }
 
 // Helper for making API calls with AbortController
+// Gemeinsamer Sitzungs-Client: Token nur an den eigenen PDS, automatische Erneuerung
+const sessionClient = SessionCore.createSessionClient({
+    fetchImpl: (url, init) => fetch(url, init),
+    getSession: () => state.session,
+    onTokens: (tokens) => {
+        if (state.session) Object.assign(state.session, tokens);
+    }
+});
+
+function sessionFetch(url, init = {}) {
+    return sessionClient.request(url, init);
+}
+
 async function apiFetch(url, options = {}, customHeaders = {}) {
     const headers = {
         'Content-Type': 'application/json',
         ...customHeaders
     };
-    
-    if (state.session && state.session.accessJwt) {
-        headers['Authorization'] = `Bearer ${state.session.accessJwt}`;
-    }
     
     const fetchOptions = {
         ...options,
@@ -450,7 +469,7 @@ async function apiFetch(url, options = {}, customHeaders = {}) {
         fetchOptions.signal = state.abortController.signal;
     }
 
-    const response = await fetch(url, fetchOptions);
+    const response = await sessionFetch(url, fetchOptions);
     
     if (!response.ok) {
         let errData;
@@ -489,9 +508,9 @@ DOM.togglePasswordBtn.addEventListener('click', () => {
     DOM.passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
     const icon = DOM.togglePasswordBtn.querySelector('svg');
     if (isPassword) {
-        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+        icon.innerHTML = html`<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
     } else {
-        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+        icon.innerHTML = html`<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
     }
 });
 
@@ -606,8 +625,8 @@ function renderBlocklist() {
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
-            : `<div class="block-avatar avatar-placeholder"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
+            : html`<div class="block-avatar avatar-placeholder"></div>`;
             
         const blockDate = user.indexedAt ? new Date(user.indexedAt).toLocaleString('de-DE', {
             day: '2-digit',
@@ -617,7 +636,7 @@ function renderBlocklist() {
             minute: '2-digit'
         }) : 'Unbekannt';
             
-        card.innerHTML = `
+        card.innerHTML = html`
             <label class="checkbox-container">
                 <input type="checkbox" ${user.selected ? 'checked' : ''} ${disabledAttr} data-did="${user.did}">
                 <span class="checkmark"></span>
@@ -697,6 +716,14 @@ DOM.btnLogout.addEventListener('click', logout);
 
 function logout() {
     log('Verbindung getrennt.', 'system');
+    // Refresh-Token serverseitig ungültig machen (best effort, blockiert die Abmeldung nicht)
+    const endingSession = state.session;
+    if (endingSession && endingSession.refreshJwt && endingSession.did !== 'did:plc:testuser123') {
+        fetch(`${endingSession.serverUrl}/xrpc/com.atproto.server.deleteSession`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${endingSession.refreshJwt}` }
+        }).catch(() => { /* offline oder Server weg: Token läuft ohnehin ab */ });
+    }
     state.session = null;
     state.blockedUsers = [];
     state.whitelist = new Set();
@@ -731,10 +758,10 @@ function logout() {
     // Clear lists state
     state.userLists = [];
     state.selectedListMembers = [];
-    DOM.selectUserListsPrimary.innerHTML = '<option value="" disabled selected>Listen werden geladen...</option>';
-    DOM.selectUserListsSecondary.innerHTML = '<option value="" disabled selected>Wähle zweite Liste...</option>';
+    DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled selected>Listen werden geladen...</option>`;
+    DOM.selectUserListsSecondary.innerHTML = html`<option value="" disabled selected>Wähle zweite Liste...</option>`;
     if (DOM.blockerListSelect) {
-        DOM.blockerListSelect.innerHTML = '<option value="" disabled selected>Wähle Liste...</option>';
+        DOM.blockerListSelect.innerHTML = html`<option value="" disabled selected>Wähle Liste...</option>`;
     }
     
     // Switch to blocklist tab by default for next login
@@ -750,7 +777,7 @@ function logout() {
     // Clear analysis panel state
     DOM.analysisContent.classList.add('hidden');
     DOM.analysisArrow.style.transform = 'rotate(0deg)';
-    DOM.chartContainer.innerHTML = '<div class="info-text-small" style="color: var(--text-muted);">Keine Daten zum Analysieren geladen.</div>';
+    DOM.chartContainer.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted);">Keine Daten zum Analysieren geladen.</div>`;
     
     // Clear list
     DOM.blockListGrid.innerHTML = '';
@@ -790,11 +817,13 @@ DOM.loginForm.addEventListener('submit', async (e) => {
             serverUrl,
             did: sessionData.did,
             accessJwt: sessionData.accessJwt,
+            refreshJwt: sessionData.refreshJwt,
             handle: sessionData.handle,
             displayName: sessionData.handle, // Fallback
             avatar: ''
         };
         
+        DOM.passwordInput.value = '';
         log(`Erfolgreich angemeldet als ${sessionData.handle}`, 'success');
         
         // 2. Load User Profile details (for avatar/name in header)
@@ -819,7 +848,7 @@ DOM.loginForm.addEventListener('submit', async (e) => {
         }
         
         // Save profile locally if selected
-        saveProfileOnLogin(serverUrl, identifier, password, {
+        saveProfileOnLogin(serverUrl, identifier, {
             did: sessionData.did,
             displayName: state.session.displayName,
             avatar: state.session.avatar
@@ -1511,7 +1540,7 @@ DOM.btnCancel.addEventListener('click', () => {
 
 // Clear Logs Console
 DOM.btnClearLogs.addEventListener('click', () => {
-    DOM.logTerminal.innerHTML = '<div class="log-entry system">[System] Protokoll geleert.</div>';
+    DOM.logTerminal.innerHTML = html`<div class="log-entry system">[System] Protokoll geleert.</div>`;
 });
 
 // JSON Backup Export
@@ -1951,7 +1980,7 @@ function generateBlocklistChart() {
     });
     
     if (!hasDates) {
-        container.innerHTML = `<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">Keine zeitlichen Daten in den Blocks gefunden (Relay liefert keine Indizierungsdaten).</div>`;
+        container.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">Keine zeitlichen Daten in den Blocks gefunden (Relay liefert keine Indizierungsdaten).</div>`;
         return;
     }
     
@@ -1966,7 +1995,7 @@ function generateBlocklistChart() {
     
     const maxVal = Math.max(...data.map(d => d.value), 0);
     if (maxVal === 0) {
-        container.innerHTML = `<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">Keine ausreichenden Blockdaten für eine Analyse vorhanden.</div>`;
+        container.innerHTML = html`<div class="info-text-small" style="color: var(--text-muted); text-align: center; width: 100%;">Keine ausreichenden Blockdaten für eine Analyse vorhanden.</div>`;
         return;
     }
     
@@ -1984,15 +2013,15 @@ function generateBlocklistChart() {
     const gap = (chartW / data.length) - barWidth;
     
     // Draw Y axes ticks
-    const yTicks = 4;
+    const yTicks = Math.min(4, maxVal); // keine doppelten Achsenwerte bei kleinen Zahlen
     let yTickElements = '';
     for (let i = 0; i <= yTicks; i++) {
         const val = Math.round((maxVal / yTicks) * i);
         const y = paddingTop + chartH - (chartH / yTicks) * i;
-        yTickElements += `
+        yTickElements = html`${yTickElements}${html`
             <line x1="${paddingLeft}" y1="${y}" x2="${width - paddingRight}" y2="${y}" class="chart-grid-line" />
             <text x="${paddingLeft - 8}" y="${y + 3}" text-anchor="end" class="chart-label">${val}</text>
-        `;
+        `}`;
     }
     
     // Draw bars & X labels
@@ -2002,15 +2031,15 @@ function generateBlocklistChart() {
         const x = paddingLeft + idx * (barWidth + gap) + gap / 2;
         const y = paddingTop + chartH - barH;
         
-        barsHtml += `
+        barsHtml = html`${barsHtml}${html`
             <g class="chart-bar-group" data-value="${d.value}" data-label="${d.fullLabel}">
                 <rect x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="3" class="chart-bar" />
                 <text x="${x + barWidth / 2}" y="${height - paddingBottom + 12}" text-anchor="middle" class="chart-label">${d.label}</text>
             </g>
-        `;
+        `}`;
     });
     
-    const svgHtml = `
+    const svgHtml = html`
         <svg width="100%" height="100%" viewBox="0 0 ${width} ${height}" style="overflow: visible;">
             <defs>
                 <linearGradient id="barGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -2042,7 +2071,7 @@ function generateBlocklistChart() {
             const dateLabel = group.getAttribute('data-label');
             const rect = group.querySelector('rect');
             
-            tooltip.innerHTML = `<strong>${val} Blocks</strong><br>${dateLabel}`;
+            tooltip.innerHTML = html`<strong>${val} Blocks</strong><br>${dateLabel}`;
             tooltip.classList.remove('hidden');
             
             const containerRect = container.getBoundingClientRect();
@@ -2069,6 +2098,15 @@ function loadSavedProfiles() {
     } catch (_) {
         state.savedProfiles = [];
     }
+    // Ältere Versionen haben das App-Passwort im Klartext mitgespeichert.
+    // Beim ersten Laden wird es entfernt; Handle und Server bleiben erhalten.
+    if (state.savedProfiles.some(p => p && Object.prototype.hasOwnProperty.call(p, 'password'))) {
+        state.savedProfiles = state.savedProfiles.map(({ password, ...rest }) => rest);
+        try {
+            localStorage.setItem('unblocker_saved_profiles', JSON.stringify(state.savedProfiles));
+            log('Gespeicherte App-Passwörter aus älteren Versionen wurden aus dem Browser-Speicher entfernt.', 'warning');
+        } catch (_) { /* Speicher nicht verfügbar: nichts zu tun */ }
+    }
     renderSavedProfilesWidget();
 }
 
@@ -2090,10 +2128,10 @@ function renderSavedProfilesWidget() {
         
         const avatarSrc = profile.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" class="saved-profile-avatar" alt="Avatar">`
-            : `<div class="saved-profile-avatar avatar-placeholder" style="width:36px; height:36px; margin-bottom:6px;"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" class="saved-profile-avatar" alt="Avatar">`
+            : html`<div class="saved-profile-avatar avatar-placeholder" style="width:36px; height:36px; margin-bottom:6px;"></div>`;
             
-        item.innerHTML = `
+        item.innerHTML = html`
             <button type="button" class="saved-profile-remove" title="Profil löschen" data-index="${index}">×</button>
             ${avatarEl}
             <div class="saved-profile-name">${profile.displayName}</div>
@@ -2105,9 +2143,8 @@ function renderSavedProfilesWidget() {
             
             DOM.serverUrlInput.value = profile.serverUrl || 'https://bsky.social';
             DOM.identifierInput.value = profile.handle;
-            DOM.passwordInput.value = profile.password || '';
-            
-            DOM.loginForm.dispatchEvent(new Event('submit'));
+            DOM.passwordInput.value = '';
+            DOM.passwordInput.focus();
         });
         
         item.querySelector('.saved-profile-remove').addEventListener('click', (e) => {
@@ -2121,7 +2158,7 @@ function renderSavedProfilesWidget() {
     });
 }
 
-function saveProfileOnLogin(serverUrl, handle, password, profileData) {
+function saveProfileOnLogin(serverUrl, handle, profileData) {
     const chkSave = document.getElementById('chk-save-profile');
     if (!chkSave || !chkSave.checked) return;
     
@@ -2130,8 +2167,7 @@ function saveProfileOnLogin(serverUrl, handle, password, profileData) {
         handle: handle,
         displayName: profileData.displayName || handle,
         avatar: profileData.avatar || '',
-        serverUrl: serverUrl,
-        password: password
+        serverUrl: serverUrl
     };
     
     state.savedProfiles = state.savedProfiles.filter(p => p.did !== newProfile.did);
@@ -2401,7 +2437,7 @@ async function fetchMyFollowsAndFollowers() {
         ]);
         state.myFollowsLoaded = true;
         state.myFollowersLoaded = true;
-        DOM.ownDataStatusText.innerHTML = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
+        DOM.ownDataStatusText.textContent = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
         log('Mock-eigene Follows & Follower geladen.', 'success');
         DOM.btnReloadOwnData.disabled = false;
         if (state.targetFollowers.length > 0) {
@@ -2454,7 +2490,7 @@ async function fetchMyFollowsAndFollowers() {
         state.myFollowersLoaded = true;
         log(`Eigene Follower geladen: ${state.myFollowers.size} Accounts.`, 'success');
         
-        DOM.ownDataStatusText.innerHTML = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
+        DOM.ownDataStatusText.textContent = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
         
         // Re-evaluate target followers relationship if loaded
         if (state.targetFollowers.length > 0) {
@@ -2974,8 +3010,8 @@ function renderTargetFollowers() {
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
-            : `<div class="block-avatar avatar-placeholder"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
+            : html`<div class="block-avatar avatar-placeholder"></div>`;
             
         // Interactive state check
         let isInteractive = false;
@@ -2997,15 +3033,15 @@ function renderTargetFollowers() {
             const isBot = (details.postsCount === 0 && !user.avatar && !details.description) || 
                           (details.followsCount > 500 && details.followersCount < 50 && (details.followsCount / Math.max(1, details.followersCount)) > 5);
             if (isBot) {
-                qualityBadgeHtml = `<span class="block-status-badge spambot" title="Verdacht auf Spam-Bot">⚠️ Bot?</span>`;
+                qualityBadgeHtml = html`<span class="block-status-badge spambot" title="Verdacht auf Spam-Bot">⚠️ Bot?</span>`;
             } else if (details.postsCount === 0) {
-                qualityBadgeHtml = `<span class="block-status-badge inactive" title="Inaktiver Account (0 Posts)">💤 Inaktiv</span>`;
+                qualityBadgeHtml = html`<span class="block-status-badge inactive" title="Inaktiver Account (0 Posts)">💤 Inaktiv</span>`;
             }
             
             if (details.description) {
-                bioHtml = `<div class="follower-bio" title="${details.description}">${details.description}</div>`;
+                bioHtml = html`<div class="follower-bio" title="${details.description}">${details.description}</div>`;
             }
-            statsHtml = `
+            statsHtml = html`
                 <div class="follower-stats">
                     <span>📝 ${details.postsCount} Posts</span>
                     <span>👤 ${details.followersCount} Follower</span>
@@ -3013,7 +3049,7 @@ function renderTargetFollowers() {
             `;
         }
         
-        card.innerHTML = `
+        card.innerHTML = html`
             <label class="checkbox-container">
                 <input type="checkbox" ${user.selected && isInteractive ? 'checked' : ''} ${disabledAttr} data-did="${user.did}">
                 <span class="checkmark"></span>
@@ -4076,14 +4112,14 @@ function renderOverlapFollowers() {
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
-            : `<div class="block-avatar avatar-placeholder"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
+            : html`<div class="block-avatar avatar-placeholder"></div>`;
             
         const isInteractive = user.relation !== 'following' && user.relation !== 'mutual' && user.relation !== 'blocked' && user.status !== 'followed';
         
         const details = state.detailedProfilesMap.get(user.did) || {};
-        const bioHtml = details.description ? `<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
-        const statsHtml = `
+        const bioHtml = details.description ? html`<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
+        const statsHtml = html`
             <div class="follower-stats">
                 <span>📝 ${details.postsCount || 0} Posts</span>
                 <span>👤 ${details.followersCount || 0} Follower</span>
@@ -4091,9 +4127,9 @@ function renderOverlapFollowers() {
         `;
         
         const targetString = user.targetsFollowed.map(t => `@${t.split('.')[0]}`).join(' & ');
-        const targetBadge = `<span class="block-status-badge" style="background: rgba(139, 92, 246, 0.15); color: #c084fc; border-color: rgba(139, 92, 246, 0.3); margin-top: 3px;">👥 Folgt ${targetString}</span>`;
+        const targetBadge = html`<span class="block-status-badge" style="background: rgba(139, 92, 246, 0.15); color: #c084fc; border-color: rgba(139, 92, 246, 0.3); margin-top: 3px;">👥 Folgt ${targetString}</span>`;
         
-        card.innerHTML = `
+        card.innerHTML = html`
             <label class="checkbox-container">
                 <input type="checkbox" ${user.selected && isInteractive ? 'checked' : ''} ${isInteractive ? '' : 'disabled'} data-did="${user.did}">
                 <span class="checkmark"></span>
@@ -4576,7 +4612,7 @@ function initInteractionsTab() {
 async function fetchMyRecentPosts() {
     if (!state.session) return;
     
-    DOM.selectUserPosts.innerHTML = '<option value="" disabled selected>Beiträge werden geladen...</option>';
+    DOM.selectUserPosts.innerHTML = html`<option value="" disabled selected>Beiträge werden geladen...</option>`;
     
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -4600,7 +4636,7 @@ async function fetchMyRecentPosts() {
         
         DOM.selectUserPosts.innerHTML = '';
         if (state.authorPosts.length === 0) {
-            DOM.selectUserPosts.innerHTML = '<option value="" disabled>Keine eigenen Beiträge gefunden</option>';
+            DOM.selectUserPosts.innerHTML = html`<option value="" disabled>Keine eigenen Beiträge gefunden</option>`;
             return;
         }
         
@@ -4615,7 +4651,7 @@ async function fetchMyRecentPosts() {
         
     } catch (err) {
         log(`Fehler beim Laden deiner Beiträge: ${getErrorMessage(err)}`, 'warning');
-        DOM.selectUserPosts.innerHTML = '<option value="" disabled>Fehler beim Laden</option>';
+        DOM.selectUserPosts.innerHTML = html`<option value="" disabled>Fehler beim Laden</option>`;
     }
 }
 
@@ -4830,16 +4866,16 @@ function renderInteractionReplies() {
         }
         
         const details = state.detailedProfilesMap.get(user.did) || {};
-        let spamBadge = user.isSpam ? `<span class="block-status-badge spambot" style="margin-top: 3px;">👻 Spam-Verdacht</span>` : '';
+        let spamBadge = user.isSpam ? html`<span class="block-status-badge spambot" style="margin-top: 3px;">👻 Spam-Verdacht</span>` : '';
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
-            : `<div class="block-avatar avatar-placeholder"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
+            : html`<div class="block-avatar avatar-placeholder"></div>`;
             
         const isInteractive = user.status !== 'blocked' && user.status !== 'followed';
         
-        card.innerHTML = `
+        card.innerHTML = html`
             <label class="checkbox-container">
                 <input type="checkbox" ${user.selected && isInteractive ? 'checked' : ''} ${isInteractive ? '' : 'disabled'} data-index="${index}">
                 <span class="checkmark"></span>
@@ -5048,8 +5084,8 @@ async function createStarterpackFromSelectedList() {
 async function fetchMyLists() {
     if (!state.session) return;
     
-    DOM.selectUserListsPrimary.innerHTML = '<option value="" disabled selected>Listen werden geladen...</option>';
-    DOM.selectUserListsSecondary.innerHTML = '<option value="" disabled selected>Wähle zweite Liste...</option>';
+    DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled selected>Listen werden geladen...</option>`;
+    DOM.selectUserListsSecondary.innerHTML = html`<option value="" disabled selected>Wähle zweite Liste...</option>`;
     
     try {
         const isMock = state.session && state.session.did === 'did:plc:testuser123';
@@ -5118,13 +5154,13 @@ async function fetchMyLists() {
         }
         
         DOM.selectUserListsPrimary.innerHTML = '';
-        DOM.selectUserListsSecondary.innerHTML = '<option value="" disabled selected>Wähle zweite Liste...</option>';
+        DOM.selectUserListsSecondary.innerHTML = html`<option value="" disabled selected>Wähle zweite Liste...</option>`;
         if (DOM.selectUserListsCompare) {
-            DOM.selectUserListsCompare.innerHTML = '<option value="" disabled selected>Wähle Vergleichsliste...</option>';
+            DOM.selectUserListsCompare.innerHTML = html`<option value="" disabled selected>Wähle Vergleichsliste...</option>`;
         }
         
         if (state.userLists.length === 0) {
-            DOM.selectUserListsPrimary.innerHTML = '<option value="" disabled>Keine Listen auf deinem Konto gefunden</option>';
+            DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled>Keine Listen auf deinem Konto gefunden</option>`;
             return;
         }
         
@@ -5161,16 +5197,16 @@ async function fetchMyLists() {
         }
         
         appendGroupedOptions(DOM.selectUserListsPrimary);
-        appendGroupedOptions(DOM.selectUserListsSecondary, '<option value="" disabled selected>Wähle zweite Liste...</option>');
+        appendGroupedOptions(DOM.selectUserListsSecondary, html`<option value="" disabled selected>Wähle zweite Liste...</option>`);
         if (DOM.selectUserListsCompare) {
-            appendGroupedOptions(DOM.selectUserListsCompare, '<option value="" disabled selected>Wähle Vergleichsliste...</option>');
+            appendGroupedOptions(DOM.selectUserListsCompare, html`<option value="" disabled selected>Wähle Vergleichsliste...</option>`);
         }
         
         populateBlockerListsDropdown();
         window.dispatchEvent(new CustomEvent('cthulhu:lists-loaded'));
     } catch (err) {
         log(`Fehler beim Laden deiner Listen: ${getErrorMessage(err)}`, 'warning');
-        DOM.selectUserListsPrimary.innerHTML = '<option value="" disabled>Fehler beim Laden</option>';
+        DOM.selectUserListsPrimary.innerHTML = html`<option value="" disabled>Fehler beim Laden</option>`;
         populateBlockerListsDropdown();
     }
 }
@@ -5333,14 +5369,14 @@ function renderListMembers() {
         
         if (user.isProtected) {
             cardClass += ' protected';
-            protectedBadge += ` <span class="block-status-badge protected">🔒 Geschützt</span>`;
+            protectedBadge = html`${protectedBadge}${html` <span class="block-status-badge protected">🔒 Geschützt</span>`}`;
         }
         if (user.diffStatus === 'added') {
             cardClass += ' diff-added';
-            protectedBadge += ` <span class="diff-badge added">Neu</span>`;
+            protectedBadge = html`${protectedBadge}${html` <span class="diff-badge added">Neu</span>`}`;
         } else if (user.diffStatus === 'removed') {
             cardClass += ' diff-removed';
-            protectedBadge += ` <span class="diff-badge removed">Entfernt</span>`;
+            protectedBadge = html`${protectedBadge}${html` <span class="diff-badge removed">Entfernt</span>`}`;
         }
         
         let relationLabel = 'Keine';
@@ -5372,8 +5408,8 @@ function renderListMembers() {
         card.className = cardClass;
         
         const details = state.detailedProfilesMap.get(user.did) || {};
-        const bioHtml = details.description ? `<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
-        const statsHtml = `
+        const bioHtml = details.description ? html`<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
+        const statsHtml = html`
             <div class="follower-stats">
                 <span>📝 ${details.postsCount || 0} Posts</span>
                 <span>👤 ${details.followersCount || 0} Follower</span>
@@ -5382,13 +5418,13 @@ function renderListMembers() {
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
-            : `<div class="block-avatar avatar-placeholder"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
+            : html`<div class="block-avatar avatar-placeholder"></div>`;
             
         const isCheckboxDisabled = state.isListsProcessing || user.status === 'processing';
         const disabledAttr = isCheckboxDisabled ? 'disabled' : '';
             
-        card.innerHTML = `
+        card.innerHTML = html`
             <label class="checkbox-container">
                 <input type="checkbox" ${user.selected ? 'checked' : ''} ${disabledAttr} data-index="${index}">
                 <span class="checkmark"></span>
@@ -6578,7 +6614,7 @@ function renderActionHistory() {
         if (action.type === 'softblock') typeBadge = '👻 Soft-Block';
         if (action.type === 'mute') typeBadge = '🔇 Stumm';
         
-        card.innerHTML = `
+        card.innerHTML = html`
             <div class="undo-item-header">
                 <span class="undo-item-title">${typeBadge}</span>
                 <span class="undo-item-time">${dateStr}</span>
@@ -6784,7 +6820,7 @@ function renderWhitelist() {
         if (user) handle = user.handle;
         else if (did === 'did:plc:protected1') handle = 'protected-user.bsky.social';
         
-        item.innerHTML = `
+        item.innerHTML = html`
             <div class="whitelist-item-details">
                 <span class="whitelist-item-handle">@${handle}</span>
                 <span class="whitelist-item-did">${did}</span>
@@ -7152,7 +7188,7 @@ function renderTimelineActors() {
         }
         
         const details = state.detailedProfilesMap.get(user.did) || {};
-        const bioHtml = details.description ? `<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
+        const bioHtml = details.description ? html`<div class="follower-bio" title="${details.description}">${details.description}</div>` : '';
         
         const repostPct = Math.round((user.repostCount / user.postsCount) * 100);
         const repostBarWidth = Math.min(100, repostPct);
@@ -7161,12 +7197,12 @@ function renderTimelineActors() {
         const isInteractive = user.status !== 'muted' && user.relation !== 'blocked';
         
         const quoteInfo = user.quoteCount > 0 
-            ? `<div class="tl-post-count">${user.quoteCount}/${user.postsCount} Quote-Posts</div>` 
-            : `<div class="tl-post-count">${user.repostCount}/${user.postsCount} Posts sind Reposts
+            ? html`<div class="tl-post-count">${user.quoteCount}/${user.postsCount} Quote-Posts</div>` 
+            : html`<div class="tl-post-count">${user.repostCount}/${user.postsCount} Posts sind Reposts
                <span class="tl-repost-pct" style="color:${repostBarColor}">${repostPct}%</span></div>
                <div class="tl-progress-bar-wrap"><div class="tl-progress-bar" style="width:${repostBarWidth}%; background:${repostBarColor}"></div></div>`;
         
-        card.innerHTML = `
+        card.innerHTML = html`
             <div class="tl-card-header">
                 <div class="tl-card-name-block">
                     <div class="tl-card-name">${user.displayName}</div>
@@ -7179,7 +7215,7 @@ function renderTimelineActors() {
             ${quoteInfo}
             <div class="tl-relation-row">
                 <span class="tl-relation-badge tl-relation-${user.relation}">${relationLabel}</span>
-                ${user.status === 'muted' ? '<span class="tl-relation-badge tl-relation-muted">Stumm ✓</span>' : ''}
+                ${user.status === 'muted' ? html`<span class="tl-relation-badge tl-relation-muted">Stumm ✓</span>` : ''}
             </div>
         `;
         
@@ -7691,8 +7727,8 @@ function renderBlockerCandidates() {
         
         const avatarSrc = user.avatar || '';
         const avatarEl = avatarSrc 
-            ? `<img src="${avatarSrc}" alt="Avatar" class="block-avatar" onerror="this.src=''; this.className='avatar-placeholder'">`
-            : `<div class="block-avatar avatar-placeholder"></div>`;
+            ? html`<img src="${safeUrl(avatarSrc)}" alt="Avatar" class="block-avatar" data-fallback="avatar">`
+            : html`<div class="block-avatar avatar-placeholder"></div>`;
             
         let isInteractive = user.status !== 'blocked' && user.relation !== 'blocked' && !state.isBlockerProcessing;
         const disabledAttr = isInteractive ? '' : 'disabled';
@@ -7706,15 +7742,15 @@ function renderBlockerCandidates() {
             const isBot = (details.postsCount === 0 && !user.avatar && !details.description) || 
                           (details.followsCount > 500 && details.followersCount < 50 && (details.followsCount / Math.max(1, details.followersCount)) > 5);
             if (isBot) {
-                qualityBadgeHtml = `<span class="block-status-badge spambot" title="Verdacht auf Spam-Bot">⚠️ Bot?</span>`;
+                qualityBadgeHtml = html`<span class="block-status-badge spambot" title="Verdacht auf Spam-Bot">⚠️ Bot?</span>`;
             } else if (details.postsCount === 0) {
-                qualityBadgeHtml = `<span class="block-status-badge inactive" title="Inaktiver Account (0 Posts)">💤 Inaktiv</span>`;
+                qualityBadgeHtml = html`<span class="block-status-badge inactive" title="Inaktiver Account (0 Posts)">💤 Inaktiv</span>`;
             }
             
             if (details.description) {
-                bioHtml = `<div class="follower-bio" title="${details.description}">${details.description}</div>`;
+                bioHtml = html`<div class="follower-bio" title="${details.description}">${details.description}</div>`;
             }
-            statsHtml = `
+            statsHtml = html`
                 <div class="follower-stats">
                     <span>📝 ${details.postsCount} Posts</span>
                     <span>👤 ${details.followersCount} Follower</span>
@@ -7722,7 +7758,7 @@ function renderBlockerCandidates() {
             `;
         }
         
-        card.innerHTML = `
+        card.innerHTML = html`
             <label class="checkbox-container">
                 <input type="checkbox" ${user.selected && isInteractive ? 'checked' : ''} ${disabledAttr} data-did="${user.did}">
                 <span class="checkmark"></span>
@@ -7927,7 +7963,7 @@ function populateBlockerListsDropdown() {
     DOM.blockerListSelect.innerHTML = '';
     
     if (state.userLists.length === 0) {
-        DOM.blockerListSelect.innerHTML = '<option value="" disabled>Keine Listen gefunden</option>';
+        DOM.blockerListSelect.innerHTML = html`<option value="" disabled>Keine Listen gefunden</option>`;
         return;
     }
     
@@ -8213,7 +8249,7 @@ if (new URLSearchParams(window.location.search).has('test')) {
     DOM.userHandle.textContent = `@${state.session.handle}`;
     
     // Set status text for owns in test mode
-    DOM.ownDataStatusText.innerHTML = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
+    DOM.ownDataStatusText.textContent = `Bereit (👥 ${state.myFollowers.size} / 👤 ${state.myFollows.size})`;
     
     // Load saved profiles mock
     state.savedProfiles = [

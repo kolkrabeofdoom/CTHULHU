@@ -1,6 +1,6 @@
 [package]
 name = "cthulhu"
-version = "3.0.0"
+version = "3.0.0-rc.1"
 description = "C.T.H.U.L.H.U. – lokale Bluesky-Suite für Moderation, Listen und sichere Massenaktionen"
 authors = ["kolkrabeofdoom"]
 license = "MIT"

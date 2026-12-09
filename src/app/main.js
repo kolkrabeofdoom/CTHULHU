@@ -34,6 +34,10 @@ import '../styles/safety.css';
 import '../styles/list-monitor.css';
 import '../styles/a11y.css';
 import '../styles/test-lab.css';
+import '../styles/i18n.css';
+
+// Zuerst die Sprache: übersetzt die Oberfläche, bevor die Module sie verändern.
+import './i18n-boot.js';
 
 import '../shared/avatar-fallback.js';
 import '../features/auth/login.js';

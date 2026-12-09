@@ -463,7 +463,8 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 - Die Desktop-App darf nur drei eigene Befehle aufrufen (Sitzung lesen, speichern, löschen) und Links ausschließlich per `https://` im Standardbrowser öffnen. Dateisystem, Shell und andere Systemfunktionen sind nicht freigegeben.
 - API-Anfragen gehen direkt an den gewählten PDS beziehungsweise die von Bluesky verwendeten XRPC-Dienste.
 - Der optionale URL-Import ruft ausschließlich die von der nutzenden Person angegebene Adresse ab.
-- Whitelist, Bewertungen, Warteschlange, Listen-Snapshots, Ablaufzeiten, Ansichtseinstellungen und Verlauf liegen im `localStorage` beziehungsweise `sessionStorage` des Browsers.
+- Whitelist, Bewertungen, Ablaufzeiten und Ansichtseinstellungen liegen im `localStorage` beziehungsweise `sessionStorage` des Browsers.
+- Große Daten, die mit der Kontogröße wachsen (Schutzcenter-Aufträge, Verlauf, Listen-Snapshots), liegen in **IndexedDB**. Der `localStorage` fasst nur rund 5 Millionen Zeichen und reicht bei großen Konten nicht. Ältere Einträge ziehen beim ersten Start automatisch um; die Sicherung umfasst beide Speicher.
 - Kontobezogene Daten werden nach DID und PDS-Server getrennt gespeichert.
 - Exporte werden lokal im Browser erzeugt.
 - Schutzdaten werden vor Konto-Massenaktionen vollständig geladen; bei unvollständigen Daten oder unsicherem Zustand pausiert die Queue.
@@ -476,7 +477,7 @@ Jedes Szenario wird einmal ausgelöst und danach deaktiviert. So lässt sich die
 npm test
 ```
 
-Die derzeit **96 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
+Die derzeit **105 JavaScript- und 4 Rust-Tests** prüfen unter anderem:
 
 - Schutzregeln und kombinierte Aktionen,
 - Deduplizierung und vollständige Pagination samt Seitenlimit und Schutz vor endlos wiederholten Seiten,
@@ -507,12 +508,13 @@ Zusätzlich prüft `npm run check:dom`, ob alle von JavaScript angesprochenen DO
 npm run test:ui
 ```
 
-16 Klicktests mit [Playwright](https://playwright.dev) bedienen die App im Demo-Modus (`?test`) wie ein Mensch, ohne echten Bluesky-Account:
+19 Klicktests mit [Playwright](https://playwright.dev) bedienen die App im Demo-Modus (`?test`) wie ein Mensch, ohne echten Bluesky-Account:
 
 - Start, alle Arbeitsbereiche, Sprachwechsel und Ansichtseinstellungen samt Neuladen,
 - Block-Entferner: Phantom-Blocks auswählen, Schutz geschützter Konten, Vorschau im Schutzcenter und Ausführen, Simulationsmodus,
 - Blocker, Follower-Abgleich, Überlappungs-Finder, Geister-Auditor, Interaktions-Auditor, Timeline-Filter, Listen-Manager und Whitelist,
-- Abmelden: Kein Arbeitsbereich behält Daten des vorigen Kontos.
+- Abmelden: Kein Arbeitsbereich behält Daten des vorigen Kontos,
+- Speicher: Alte Aufträge ziehen nach IndexedDB um, neue landen dort, und Daten jenseits der `localStorage`-Grenze lassen sich speichern.
 
 Jeder Test schlägt außerdem fehl, sobald im Browser ein Fehler in der Konsole oder eine unbehandelte Ausnahme auftritt. Lokal nutzt Playwright das installierte Edge (Windows) oder Chrome, ein eigener Browser-Download ist nicht nötig. Auf GitHub laufen die Tests als eigener Job; bei Fehlern liegen dort Spuren (`test-results/`) zum Nachvollziehen bereit.
 
@@ -533,6 +535,7 @@ C.T.H.U.L.H.U./
 │   ├── shared/                 # gemeinsame Infrastruktur ohne Abhängigkeit zu Modulen
 │   │   ├── state.js, dom.js    # gemeinsamer Zustand (Sitzung, eigene Kontakte) und DOM-Referenzen
 │   │   ├── store.js            # Zustand je Bereich: defineStore, Zurücksetzen beim Abmelden
+│   │   ├── kv-store.js         # große lokale Daten in IndexedDB, Umzug aus dem localStorage
 │   │   ├── api.js              # apiFetch und Sitzungs-Client
 │   │   ├── session-core.js     # Token-Erneuerung, Token nur an den eigenen PDS
 │   │   ├── html.js             # html`...`-Template mit automatischem Escaping

@@ -1237,5 +1237,10 @@ export default {
     "paginate.wiederholte_seite": "The server returned the same page again. The list is incomplete, please try again.",
 
     // List tools (demo)
-    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Bulk action ({action}) succeeded for @{handle}"
+    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Bulk action ({action}) succeeded for @{handle}",
+
+    // History (storage)
+    "history.verlauf_nicht_gespeichert": "History could not be saved: {error}",
+    "history.verlauf_nicht_geladen": "Saved history could not be loaded: {error}",
+    "history.konten_anzahl": "{count} accounts"
 };

@@ -4,7 +4,7 @@ import { renderBlocklist, updateStats } from '../blocklist/blocklist-view.js';
 import { renderTargetFollowers, updateFollowerStats } from '../followers/follower-view.js';
 import { ghostAuditUI } from '../ghosts/ghost-ui.js';
 import { renderGhostFollowers } from '../ghosts/ghosts.js';
-import { renderActionHistory } from '../history/history.js';
+import { renderActionHistory, saveActionHistory } from '../history/history.js';
 import { renderInteractionReplies } from '../interactions/interactions.js';
 import { renderListMembers } from '../lists/list-view.js';
 import { renderOverlapFollowers } from '../overlap/overlap.js';
@@ -16,6 +16,7 @@ import { collectPages } from '../../shared/paginate-core.js';
 import { formatClock } from '../../shared/rate-limit-core.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
+import { kv } from '../../shared/kv-store.js';
 import { accountLists } from '../../shared/store.js';
 import { state } from '../../shared/state.js';
 import { readStoredWhitelist } from '../../shared/whitelist-store.js';
@@ -35,6 +36,8 @@ export const batchSafety = (() => {
         const value = localStorage.getItem(key(kind));
         return value ? JSON.parse(value) : fallback;
     }
+    // Aufträge liegen in IndexedDB (kv-store), weil sie mit der Kontogröße wachsen.
+    const readJob = () => kv.getJSON(key('job'), null);
     function rules() {
         const result = SafetyCore.defaults(), saved = read('rules', {});
         for (const action of Object.keys(result)) for (const field of Object.keys(result[action])) {
@@ -116,11 +119,11 @@ export const batchSafety = (() => {
         else if (!['complete', 'cancelled'].includes(job.status)) {
             controls.append(button(t('safety_ui.abgleichen_fortsetzen'), () => resume(job)));
             controls.append(button(t('safety_ui.restliche_aktion_abbrechen'), () => withLock(async () => {
-                const current = read('job', null);
+                const current = await readJob();
                 if (!current || current.id !== job.id) return notice(t('safety_ui.die_gespeicherte_aktion_wurde_in'));
                 job = current;
                 if (job.action === 'softblock' && job.items.some(i => i.phase !== 'initial' && !['done', 'skipped'].includes(i.status))) { notice(t('safety_ui.ein_temporaerer_block_koennte_noch')); return; }
-                job.status = 'cancelled'; localStorage.setItem(key('job'), JSON.stringify(job)); timedMuteUI.syncJob(job); showJob(job);
+                job.status = 'cancelled'; await kv.setJSON(key('job'), job); timedMuteUI.syncJob(job); showJob(job);
             })));
         }
         const listDetails = el('details'); listDetails.append(el('summary', t('safety_ui.einzelergebnisse_anzeigen', { value: job.items.length > 100 ? ' (erste 100)' : '' })));
@@ -162,7 +165,7 @@ export const batchSafety = (() => {
             else state.actionHistory.unshift({ id, type, targets, description: t('safety_ui.konten', { value: SafetyCore.labels[type], count: targets.length }), timestamp: job.createdAt });
         }
         state.actionHistory = state.actionHistory.slice(0, 50);
-        localStorage.setItem('cthulhu_action_history_' + state.session.did, JSON.stringify(state.actionHistory));
+        saveActionHistory().catch(error => notice(t('safety_ui.lokaler_verlauf_oder_ablaufzeit_konnte', { error: error.message })));
         renderActionHistory();
         lastHistorySync = syncKey;
     }
@@ -177,7 +180,7 @@ export const batchSafety = (() => {
     }
     async function resume(job) {
         return withLock(async () => {
-            const latest = read('job', null);
+            const latest = await readJob();
             if (!latest || latest.id !== job.id) return notice(t('safety_ui.die_gespeicherte_aktion_wurde_geaendert'));
             if (['complete', 'cancelled'].includes(latest.status)) return showJob(latest);
             await resumeLocked(latest);
@@ -193,7 +196,7 @@ export const batchSafety = (() => {
             notice(t('safety_ui.gleiche_schutzkontakte_und_bereits_ausge'));
             await loadContacts(owner); assertOwner(owner);
             runner = new SafetyCore.Runner({ request: transport(owner),
-                save: data => { localStorage.setItem('cthulhu_safety_v1_job_' + owner, JSON.stringify(data)); },
+                save: data => kv.setJSON('cthulhu_safety_v1_job_' + owner, data),
                 protect: (action, did) => { assertOwner(owner); return [...SafetyCore.reasons(action, did, rules(), contacts()), ...(action === 'softblock' && ghostAuditUI.isReviewed({ did }) ? [t('safety_ui.im_auditor_manuell_unauffaellig')] : [])]; },
                 beforeItem: (job, item) => cthulhuTestLab.beforeItem(job, item),
                 onChange: data => { if (scope() === owner) { showJob(data); try { syncHistory(data); timedMuteUI.syncJob(data); } catch (error) { notice(t('safety_ui.lokaler_verlauf_oder_ablaufzeit_konnte', { error: error.message })); } } },
@@ -211,7 +214,7 @@ export const batchSafety = (() => {
         busy = true;
         const owner = scope();
         try {
-            const old = read('job', null);
+            const old = await readJob();
             if (old && !['complete', 'cancelled'].includes(old.status)) { activeJob = old; showJob(old); throw new Error(t('safety_ui.eine_unterbrochene_aktion_liegt_vor')); }
             notice(t('safety_ui.lade_die_schutzkontakte_fuer_die'));
             await loadContacts(owner); assertOwner(owner);
@@ -260,9 +263,9 @@ export const batchSafety = (() => {
                     }
                     await withLock(async () => {
                         assertOwner(owner);
-                        const latest = read('job', null);
+                        const latest = await readJob();
                         if (latest && !['complete', 'cancelled'].includes(latest.status)) throw new Error(t('safety_ui.eine_andere_aktion_wurde_inzwischen'));
-                        localStorage.setItem(key('job'), JSON.stringify(job)); activeJob = job;
+                        await kv.setJSON(key('job'), job); activeJob = job;
                         previewOpen = false; dialog.close();
                         if (startNow) await resumeLocked(job);
                         else { showJob(job); notice(t('safety_ui.auswahl_gespeichert_du_kannst_sie')); }
@@ -295,8 +298,12 @@ export const batchSafety = (() => {
             document.querySelector('.safety-dialog')?.close();
         }
         if (!current) return;
-        try { settingsView(); activeJob = read('job', null); showJob(activeJob); if (activeJob && !['complete', 'cancelled'].includes(activeJob.status)) notice(t('safety_ui.unterbrochene_aktion_gefunden_abgleichen')); }
-        catch (error) { notice(t('safety_ui.lokale_schutzdaten_konnten_nicht_gelesen', { error: error.message })); }
+        try { settingsView(); } catch (error) { notice(t('safety_ui.lokale_schutzdaten_konnten_nicht_gelesen', { error: error.message })); }
+        readJob().then(job => {
+            if (scope() !== current || activeJob || runner?.running) return; // Konto gewechselt oder schon aktiv
+            activeJob = job; showJob(job);
+            if (job && !['complete', 'cancelled'].includes(job.status)) notice(t('safety_ui.unterbrochene_aktion_gefunden_abgleichen'));
+        }).catch(error => notice(t('safety_ui.lokale_schutzdaten_konnten_nicht_gelesen', { error: error.message })));
     }
     syncScope();
     window.addEventListener('cthulhu:ratelimit', event => {

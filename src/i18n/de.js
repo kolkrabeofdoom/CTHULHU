@@ -1241,5 +1241,10 @@ export default {
     "paginate.wiederholte_seite": "Der Server lieferte wiederholt dieselbe Seite. Die Liste ist unvollständig, bitte erneut versuchen.",
 
     // Listen-Werkzeuge (Demo)
-    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Massenaktion ({action}) erfolgreich für @{handle}"
+    "lists_tools.mock_massenaktion_erfolgreich": "[Mock] Massenaktion ({action}) erfolgreich für @{handle}",
+
+    // Verlauf (Speicher)
+    "history.verlauf_nicht_gespeichert": "Verlauf konnte nicht gespeichert werden: {error}",
+    "history.verlauf_nicht_geladen": "Gespeicherter Verlauf konnte nicht geladen werden: {error}",
+    "history.konten_anzahl": "{count} Konten"
 };

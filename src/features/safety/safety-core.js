@@ -35,7 +35,8 @@ export const SafetyCore = (() => {
             Object.assign(this, { request, save, protect, beforeItem, onChange, onDone, batchSize });
             this.running = false;
         }
-        persist(job) { this.save(job); this.onChange(job); }
+        // Erst dauerhaft speichern, dann melden: Schlägt das Speichern fehl, wird nichts gesendet.
+        async persist(job) { await this.save(job); this.onChange(job); }
         async records(collection) {
             const { items } = await collectPages(
                 cursor => this.request('com.atproto.repo.listRecords', { repo: this.job.owner, collection, limit: 100, ...(cursor ? { cursor } : {}) }),
@@ -49,7 +50,7 @@ export const SafetyCore = (() => {
         }
         async create(collection, item, records) {
             if (records.some(r => r.value.subject === item.did)) return false;
-            this.changed(item, this.job.action === 'softblock' ? 'softblock' : collection.endsWith('.block') ? 'block' : 'follow');
+            await this.changed(item, this.job.action === 'softblock' ? 'softblock' : collection.endsWith('.block') ? 'block' : 'follow');
             const value = { $type: collection, subject: item.did, createdAt: this.job.createdAt };
             const result = await this.request('com.atproto.repo.createRecord', { repo: this.job.owner, collection, rkey: item.key, record: value }, true);
             records.push({ uri: result.uri, value });
@@ -57,14 +58,14 @@ export const SafetyCore = (() => {
         }
         async remove(collection, item, records, onlyKey) {
             for (const record of [...records].filter(r => r.value.subject === item.did && (!onlyKey || r.uri.split('/').pop() === onlyKey))) {
-                if (!onlyKey) this.changed(item, collection.endsWith('.block') ? 'unblock' : 'unfollow');
+                if (!onlyKey) await this.changed(item, collection.endsWith('.block') ? 'unblock' : 'unfollow');
                 await this.request('com.atproto.repo.deleteRecord', { repo: this.job.owner, collection, rkey: record.uri.split('/').pop() }, true);
                 records.splice(records.indexOf(record), 1);
             }
         }
-        changed(item, type) {
+        async changed(item, type) {
             item.changes ||= [];
-            if (!item.changes.includes(type)) { item.changes.push(type); this.persist(this.job); }
+            if (!item.changes.includes(type)) { item.changes.push(type); await this.persist(this.job); }
         }
         async execute(item) {
             const action = this.job.action;
@@ -77,9 +78,9 @@ export const SafetyCore = (() => {
             if (action === 'mute' || action === 'convert' || action === 'unmute') {
                 const profile = await this.request('app.bsky.actor.getProfile', { actor: item.did });
                 if (action === 'unmute') {
-                    if (profile.viewer?.muted) { this.changed(item, 'unmute'); await this.request('app.bsky.graph.unmuteActor', { actor: item.did }, true); }
+                    if (profile.viewer?.muted) { await this.changed(item, 'unmute'); await this.request('app.bsky.graph.unmuteActor', { actor: item.did }, true); }
                 } else if (!profile.viewer?.muted) {
-                    this.changed(item, 'mute'); await this.request('app.bsky.graph.muteActor', { actor: item.did }, true);
+                    await this.changed(item, 'mute'); await this.request('app.bsky.graph.muteActor', { actor: item.did }, true);
                 }
                 if (action === 'convert') await this.remove(block, item, this.blocks);
             }
@@ -87,10 +88,10 @@ export const SafetyCore = (() => {
                 // A pre-existing block belongs to the user; never remove it as a temporary block.
                 const existing = this.blocks.filter(r => r.value.subject === item.did);
                 if (existing.some(r => r.uri.split('/').pop() !== item.key)) throw new Error(t('safety.bereits_blockiert_bestehenden_block_unve'));
-                if (item.phase === 'initial') { item.phase = 'creating'; this.persist(this.job); }
+                if (item.phase === 'initial') { item.phase = 'creating'; await this.persist(this.job); }
                 if (item.phase === 'creating') {
                     await this.create(block, item, this.blocks);
-                    item.phase = 'deleting'; this.persist(this.job);
+                    item.phase = 'deleting'; await this.persist(this.job);
                 }
                 await this.remove(block, item, this.blocks, item.key);
             }
@@ -116,14 +117,14 @@ export const SafetyCore = (() => {
                 item.status = 'running'; item.error = '';
                 batch.push(item); writes.push(...ops);
             }
-            if (!batch.length && !failure) { this.persist(job); return false; }
-            this.persist(job); // Planned changes are durable before anything is sent.
+            if (!batch.length && !failure) { await this.persist(job); return false; }
+            await this.persist(job); // Planned changes are durable before anything is sent.
             if (writes.length) {
                 try {
                     await this.request('com.atproto.repo.applyWrites', { repo: job.owner, writes }, true, { rateCost: writeCost(writes) });
                 } catch (error) {
                     for (const item of batch) { item.status = 'error'; item.error = error.message; }
-                    this.persist(job);
+                    await this.persist(job);
                     throw error; // Uncertain: resume reconciles with the repository first.
                 }
                 for (const write of writes) {
@@ -132,9 +133,9 @@ export const SafetyCore = (() => {
                 }
             }
             for (const item of batch) item.status = 'done';
-            this.persist(job);
+            await this.persist(job);
             if (failure) {
-                failure.item.status = 'error'; failure.item.error = failure.error.message; this.persist(job);
+                failure.item.status = 'error'; failure.item.error = failure.error.message; await this.persist(job);
                 throw failure.error;
             }
             return true;
@@ -143,7 +144,7 @@ export const SafetyCore = (() => {
             if (this.running) return;
             this.running = true; this.job = job; this.pauseRequested = false;
             try {
-                job.status = 'running'; job.error = ''; this.persist(job);
+                job.status = 'running'; job.error = ''; await this.persist(job);
                 if (!job.simulation) await this.refresh();
                 if (!job.simulation && BATCHED[job.action]) {
                     while (!this.pauseRequested && await this.runBatch(job)) { /* next bundle */ }
@@ -155,25 +156,25 @@ export const SafetyCore = (() => {
                     if (protectedBy.length) {
                         // Temporary blocks must be cleaned up even if protection changed after interruption.
                         if (!job.simulation && job.action === 'softblock' && item.phase !== 'initial') await this.remove('app.bsky.graph.block', item, this.blocks, item.key);
-                        item.status = 'skipped'; item.error = protectedBy.join(', '); this.persist(job); continue;
+                        item.status = 'skipped'; item.error = protectedBy.join(', '); await this.persist(job); continue;
                     }
-                    item.status = 'running'; item.error = ''; this.persist(job);
+                    item.status = 'running'; item.error = ''; await this.persist(job);
                     try {
                         await this.beforeItem(job, item);
                         await this.execute(item);
-                        item.status = 'done'; this.persist(job);
+                        item.status = 'done'; await this.persist(job);
                     } catch (error) {
-                        item.status = 'error'; item.error = error.message; this.persist(job);
+                        item.status = 'error'; item.error = error.message; await this.persist(job);
                         throw error; // Stop on uncertainty; resume always reconciles first.
                     }
                     await new Promise(resolve => setTimeout(resolve, 100));
                 }
                 job.status = job.items.every(i => ['done', 'skipped'].includes(i.status)) ? 'complete' : 'paused';
-                this.persist(job);
+                await this.persist(job);
                 if (job.status === 'complete') this.onDone(job);
             } catch (error) {
                 job.status = 'paused'; job.error = error.message;
-                try { this.persist(job); } catch (_) { this.onChange(job); }
+                try { await this.persist(job); } catch (_) { this.onChange(job); }
             } finally { this.running = false; this.onChange(job); }
         }
         pause() { this.pauseRequested = true; }

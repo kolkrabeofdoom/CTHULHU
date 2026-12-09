@@ -4,6 +4,7 @@ import { renderSavedProfilesWidget, saveProfileOnLogin } from './saved-profiles.
 import { fetchAllBlocks } from '../blocklist/blocklist-loading.js';
 import { fetchMyLists } from '../lists/list-loading.js';
 import { apiFetch, getErrorMessage, refreshSessionTokens } from '../../shared/api.js';
+import { loadActionHistory, renderActionHistory } from '../history/history.js';
 import { DOM } from '../../shared/dom.js';
 import { html } from '../../shared/html.js';
 import { log } from '../../shared/log.js';
@@ -54,6 +55,8 @@ function logout() {
     state.myFollowersLoaded = false;
     state.userLists = [];
     state.detailedProfilesMap = new Map();
+    state.actionHistory = [];
+    renderActionHistory();
     // Jeder Arbeitsbereich: Anfangszustand, Ansichten zeichnen sich leer neu.
     resetStores();
     
@@ -128,6 +131,8 @@ async function enterWorkspace(profileIdentifier = null) {
     }
 
     state.whitelist = loadWhitelist(did);
+    // Verlauf dieses Kontos laden, bevor eine Aktion ihn ergänzen kann.
+    await loadActionHistory();
 
     DOM.loginSection.classList.add('hidden');
     DOM.workspaceSection.classList.remove('hidden');

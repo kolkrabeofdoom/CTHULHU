@@ -48,7 +48,6 @@ import '../features/blocklist/mute-list-tools.js';
 import { loadSavedProfiles } from '../features/auth/saved-profiles.js';
 import { initBlockerTab } from '../features/blocker/blocker.js';
 import { initFollowerCopier } from '../features/followers/followers.js';
-import { loadActionHistory } from '../features/history/history.js';
 import { initTimelineTab } from '../features/timeline/timeline.js';
 import { initWhitelistTab } from '../features/whitelist/whitelist.js';
 import { startDemoMode } from './demo.js';
@@ -70,7 +69,6 @@ initFollowerCopier();
 initWhitelistTab();
 initTimelineTab();
 initBlockerTab();
-loadActionHistory();
 
 if (new URLSearchParams(window.location.search).has('test')) {
     startDemoMode();

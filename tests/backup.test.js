@@ -53,3 +53,31 @@ test('fehlgeschlagene Übernahme stellt den alten Stand wieder her', () => {
     assert.equal(storage.getItem('cthulhu_a'), 'alt');
     assert.equal(storage.getItem('cthulhu_b'), null);
 });
+
+test('Sicherung umfasst localStorage und große Ablage, Übernahme verteilt die Einträge', async () => {
+    const { collectAll, restoreAll } = await import('../src/features/backup/backup-core.js');
+    const { createKvStore, memoryBackend } = await import('../src/shared/kv-store-core.js');
+    const storage = new MemoryStorage({ 'unblocker_whitelist_did:plc:a': '["did:plc:x"]' });
+    const backend = memoryBackend();
+    const kv = createKvStore({ backend });
+    await kv.set('cthulhu_action_history_did:plc:a', '[{"id":1}]');
+    const backup = await collectAll(storage, kv);
+    assert.deepEqual(Object.keys(backup.entries).sort(), ['cthulhu_action_history_did:plc:a', 'unblocker_whitelist_did:plc:a']);
+
+    const target = new MemoryStorage();
+    const targetKv = createKvStore({ backend: memoryBackend() });
+    assert.equal(await restoreAll(target, targetKv, backup.entries), 2);
+    assert.equal(target.getItem('cthulhu_action_history_did:plc:a'), null, 'große Einträge landen nicht im localStorage');
+    assert.equal(await targetKv.get('cthulhu_action_history_did:plc:a'), '[{"id":1}]');
+    assert.equal(target.getItem('unblocker_whitelist_did:plc:a'), '["did:plc:x"]');
+});
+
+test('scheitert der localStorage, wird auch die große Ablage zurückgesetzt', async () => {
+    const { restoreAll } = await import('../src/features/backup/backup-core.js');
+    const { createKvStore, memoryBackend } = await import('../src/shared/kv-store-core.js');
+    const storage = new MemoryStorage({}, { failOn: 'unblocker_whitelist_did:plc:a' });
+    const kv = createKvStore({ backend: memoryBackend() });
+    await kv.set('cthulhu_action_history_did:plc:a', 'vorher');
+    await assert.rejects(restoreAll(storage, kv, { 'cthulhu_action_history_did:plc:a': 'neu', 'unblocker_whitelist_did:plc:a': '[]' }), /abgebrochen/);
+    assert.equal(await kv.get('cthulhu_action_history_did:plc:a'), 'vorher');
+});

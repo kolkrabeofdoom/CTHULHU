@@ -1,10 +1,11 @@
 // Überlappungs-Finder.
 import { batchSafety } from '../safety/safety-ui.js';
-import { apiFetch, getErrorMessage } from '../../shared/api.js';
+import { getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { resolveHandleOrDid } from '../../shared/identity.js';
 import { log } from '../../shared/log.js';
+import { fetchAllPages } from '../../shared/paginate.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
@@ -167,21 +168,9 @@ async function fetchOverlapFollowers() {
     }
 }
 async function getActorFollowersList(did) {
-    let cursor = '';
-    const followers = [];
-    let page = 1;
-    do {
-        let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${did}&limit=100`;
-        if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-        const res = await apiFetch(url);
-        if (res.followers) {
-            res.followers.forEach(f => followers.push(f.did));
-        }
-        cursor = res.cursor;
-        page++;
-        if (page > 15) break; // limit to 1500 per target
-    } while (cursor);
-    return followers;
+    // Höchstens 1500 Follower je Ziel-Account.
+    const { items } = await fetchAllPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${did}&limit=100`, 'followers', { maxPages: 15 });
+    return items.map(f => f.did);
 }
 function getFilteredOverlapFollowers() {
     const query = DOM.overlapSearchInput.value.toLowerCase().trim();

@@ -5,6 +5,7 @@ import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
 import { resolveHandleOrDid } from '../../shared/identity.js';
 import { log } from '../../shared/log.js';
+import { fetchPages } from '../../shared/paginate.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
@@ -260,16 +261,10 @@ export async function fetchMyFollowsDetailed() {
             return;
         }
         
-        let cursor = '';
-        let page = 1;
         const loadedFollows = [];
-        
-        do {
-            DOM.loadingFollowersCursorText.textContent = t('fol_loading.hole_seite_der_abonnements', { page });
-            let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollows?actor=${state.session.did}&limit=100`;
-            if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-            
-            const data = await apiFetch(url);
+        DOM.loadingFollowersCursorText.textContent = t('fol_loading.hole_seite_der_abonnements', { page: 1 });
+
+        await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollows?actor=${state.session.did}&limit=100`, { maxPages: 100, onPage: (data, page) => {
             const follows = data.follows || [];
             
             follows.forEach(f => {
@@ -294,14 +289,10 @@ export async function fetchMyFollowsDetailed() {
                 }
             });
             
-            cursor = data.cursor;
-            page++;
-            if (page > 100) break; // safety break
-            
             updateFollowerStats();
             renderTargetFollowers();
-            
-        } while (cursor);
+            if (data.cursor) DOM.loadingFollowersCursorText.textContent = t('fol_loading.hole_seite_der_abonnements', { page: page + 1 });
+        } });
         
         log(t('fol_loading.abonnements_geladen_accounts', { count: state.targetFollowers.length }), 'success');
         

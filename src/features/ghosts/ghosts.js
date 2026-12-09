@@ -4,6 +4,7 @@ import { batchSafety } from '../safety/safety-ui.js';
 import { apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
+import { fetchPages } from '../../shared/paginate.js';
 import { fetchDetailedProfiles } from '../../shared/profiles.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
@@ -160,12 +161,7 @@ async function runGhostsAudit() {
             log(t('ghosts_ui.rufe_deine_follower_liste_ab'), 'info');
             const followerDids = [];
             const followerProfiles = new Map();
-            let cursor = '';
-            let page = 1;
-            do {
-                let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${state.session.did}&limit=100`;
-                if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                const data = await apiFetch(url);
+            const { truncated } = await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${state.session.did}&limit=100`, { maxPages: 30, onPage: data => {
                 if (data.followers) {
                     data.followers.forEach(f => {
                         followerDids.push(f.did);
@@ -181,10 +177,8 @@ async function runGhostsAudit() {
                         }
                     });
                 }
-                cursor = data.cursor;
-                page++;
-                if (page > 30) { state.ghostAuditPartial = !!cursor; break; } // Report the existing 3000-account limit.
-            } while (cursor);
+            } });
+            state.ghostAuditPartial = truncated; // Report the existing 3000-account limit.
             
             log(t('ghosts_ui.follower_gefunden_lade_profildetails', { count: followerDids.length }), 'info');
             

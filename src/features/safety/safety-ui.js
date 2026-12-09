@@ -12,6 +12,7 @@ import { SafetyCore } from './safety-core.js';
 import { timedMuteUI } from '../timed-mute/timed-mute-ui.js';
 import { renderTimelineActors } from '../timeline/timeline.js';
 import { sessionFetch, cancelRateLimitWait } from '../../shared/api.js';
+import { collectPages } from '../../shared/paginate-core.js';
 import { formatClock } from '../../shared/rate-limit-core.js';
 import { fetchMyFollowsAndFollowers } from '../../shared/contacts.js';
 import { DOM } from '../../shared/dom.js';
@@ -66,15 +67,11 @@ export const batchSafety = (() => {
         const request = transport(owner);
         // Complete pagination; a partial load must never be treated as complete protection data.
         for (const [method, field, target] of [['getFollows', 'follows', 'myFollows'], ['getFollowers', 'followers', 'myFollowers']]) {
-            let cursor; const values = new Set(), seen = new Set();
-            do {
-                const data = await request('app.bsky.graph.' + method, { actor: state.session.did, limit: 100, ...(cursor ? { cursor } : {}) });
-                (data[field] || []).forEach(profile => values.add(profile.did));
-                cursor = data.cursor;
-                if (cursor && seen.has(cursor)) throw new Error(t('safety_ui.kontaktabgleich_unvollstaendig_bitte_ern'));
-                seen.add(cursor);
-            } while (cursor);
-            assertOwner(owner); state[target] = values;
+            const { items } = await collectPages(
+                cursor => request('app.bsky.graph.' + method, { actor: state.session.did, limit: 100, ...(cursor ? { cursor } : {}) }),
+                field,
+                { repeatedCursorError: () => new Error(t('safety_ui.kontaktabgleich_unvollstaendig_bitte_ern')) });
+            assertOwner(owner); state[target] = new Set(items.map(profile => profile.did));
         }
     }
     const panel = safetyPanel;

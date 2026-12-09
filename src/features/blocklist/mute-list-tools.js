@@ -4,6 +4,7 @@ import { renderBlocklist, updateStats } from './blocklist-view.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
+import { fetchAllPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
@@ -87,21 +88,8 @@ DOM.btnImportList.addEventListener('click', async () => {
     log(t('bl_mutelist.lade_konten_aus_liste', { listUri }), 'system');
     
     try {
-        let cursor = '';
-        const listItems = [];
-        let listData = null;
-        do {
-            let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri)}&limit=100`;
-            if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-            const res = await apiFetch(url);
-            if (!listData) {
-                listData = res;
-            }
-            if (res.items) {
-                listItems.push(...res.items);
-            }
-            cursor = res.cursor;
-        } while (cursor);
+        const { items: listItems, first: listData } = await fetchAllPages(
+            `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri)}&limit=100`, 'items');
         
         if (listItems.length === 0) {
             log(t('bl_mutelist.keine_eintraege_in_der_geladenen'), 'warning');

@@ -3,6 +3,7 @@ import { fetchMyLists } from './list-loading.js';
 import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { log } from '../../shared/log.js';
+import { fetchAllPages } from '../../shared/paginate.js';
 import { state } from '../../shared/state.js';
 import { t } from '../../shared/i18n.js';
 
@@ -365,16 +366,8 @@ export async function executeImportFlow(validEntries, defaultListName) {
         
         log(t('lists_backup.lese_bestehende_mitglieder_ein_um'), 'info');
         try {
-            let cursor = '';
-            do {
-                let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri)}&limit=100`;
-                if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-                const getRes = await apiFetch(url);
-                if (getRes.items) {
-                    getRes.items.forEach(it => existingDids.add(it.subject.did));
-                }
-                cursor = getRes.cursor;
-            } while (cursor);
+            const { items } = await fetchAllPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getList?list=${encodeURIComponent(listUri)}&limit=100`, 'items');
+            items.forEach(it => existingDids.add(it.subject.did));
         } catch (getErr) {
             log(t('lists_backup.konnte_bestehende_mitglieder_nicht_laden', { error: getErrorMessage(getErr) }), 'warning');
         }

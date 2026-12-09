@@ -1,8 +1,9 @@
 // Eigene Follows und Follower laden (Grundlage für Schutzregeln).
 import { recalculateRelationships, renderTargetFollowers } from '../features/followers/follower-view.js';
-import { apiFetch, getErrorMessage, parseRkey } from './api.js';
+import { getErrorMessage, parseRkey } from './api.js';
 import { DOM } from './dom.js';
 import { log } from './log.js';
+import { fetchPages } from './paginate.js';
 import { state } from './state.js';
 import { t } from './i18n.js';
 
@@ -40,40 +41,23 @@ export async function fetchMyFollowsAndFollowers() {
         state.myFollowsRkeys = new Map();
         
         // 1. Fetch Follows
-        let cursor = '';
-        let page = 1;
-        do {
-            let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollows?actor=${state.session.did}&limit=100`;
-            if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-            const data = await apiFetch(url);
-            const follows = data.follows || [];
-            follows.forEach(f => {
+        // Sicherheitsgrenze: 200 Seiten, also 20.000 Konten je Richtung.
+        await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollows?actor=${state.session.did}&limit=100`, { maxPages: 200, onPage: data => {
+            (data.follows || []).forEach(f => {
                 state.myFollows.add(f.did);
                 if (f.viewer && f.viewer.following) {
                     const rkey = parseRkey(f.viewer.following);
                     if (rkey) state.myFollowsRkeys.set(f.did, rkey);
                 }
             });
-            cursor = data.cursor;
-            page++;
-            if (page > 200) break; // safety limit (20k accounts followed)
-        } while (cursor);
+        } });
         state.myFollowsLoaded = true;
         log(t('contacts.eigene_follows_geladen_accounts', { size: state.myFollows.size }), 'success');
         
         // 2. Fetch Followers
-        cursor = '';
-        page = 1;
-        do {
-            let url = `${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${state.session.did}&limit=100`;
-            if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-            const data = await apiFetch(url);
-            const followers = data.followers || [];
-            followers.forEach(f => state.myFollowers.add(f.did));
-            cursor = data.cursor;
-            page++;
-            if (page > 200) break; // safety limit (20k followers)
-        } while (cursor);
+        await fetchPages(`${state.session.serverUrl}/xrpc/app.bsky.graph.getFollowers?actor=${state.session.did}&limit=100`, { maxPages: 200, onPage: data => {
+            (data.followers || []).forEach(f => state.myFollowers.add(f.did));
+        } });
         state.myFollowersLoaded = true;
         log(t('contacts.eigene_follower_geladen_accounts', { size: state.myFollowers.size }), 'success');
         

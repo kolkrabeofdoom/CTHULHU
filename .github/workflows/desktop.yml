@@ -66,8 +66,11 @@ jobs:
           }
           # Bei einem erneuten Lauf den vorhandenen Entwurf weiterverwenden.
           id="$(find_draft)"
+          # Tags mit Bindestrich (etwa v3.0.0-rc.1) werden Vorabversionen: nicht "Latest", also auch kein Update-Angebot.
+          pre=""
+          case "$TAG" in *-*) pre="--prerelease" ;; esac
           if [ -z "$id" ]; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "C.T.H.U.L.H.U. $TAG" --notes 'Windows: Installer (.exe) und MSI-Paket. Linux: .deb (Debian/Ubuntu), .rpm (Fedora/openSUSE) und AppImage. Details siehe README.'
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft $pre --verify-tag --title "C.T.H.U.L.H.U. $TAG" --notes 'Windows: Installer (.exe) und MSI-Paket. Linux: .deb (Debian/Ubuntu), .rpm (Fedora/openSUSE) und AppImage. Details siehe README.'
             id="$(find_draft)"
           fi
           test -n "$id"

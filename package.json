@@ -1,6 +1,6 @@
 {
   "name": "cthulhu",
-  "version": "3.0.0",
+  "version": "3.0.0-rc.1",
   "private": true,
   "description": "Lokale Bluesky-Suite für Moderation, Listen, Audits und sichere Massenaktionen",
   "type": "module",

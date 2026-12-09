@@ -47,10 +47,10 @@ export const batchSafety = (() => {
     function assertOwner(owner) { if (scope() !== owner) throw new Error('Konto gewechselt. Bitte im ursprünglichen Konto fortsetzen.'); }
     function transport(owner) {
         const session = { ...state.session };
-        return async (method, data, write = false) => {
+        return async (method, data, write = false, { rateCost } = {}) => {
             assertOwner(owner);
             const response = await sessionFetch(session.serverUrl + '/xrpc/' + method + (write ? '' : '?' + new URLSearchParams(data)), {
-                method: write ? 'POST' : 'GET', timeoutMs: 30000, headers: { 'Content-Type': 'application/json' },
+                method: write ? 'POST' : 'GET', timeoutMs: 30000, rateCost, headers: { 'Content-Type': 'application/json' },
                 ...(write ? { body: JSON.stringify(data) } : {})
             });
             if (!response.ok) throw new Error('Kontoabfrage/Aktion fehlgeschlagen (HTTP ' + response.status + '). Sitzung und Verbindung prüfen, dann fortsetzen.');
@@ -113,7 +113,7 @@ export const batchSafety = (() => {
         const label = { running: 'Läuft', paused: 'Pausiert / wiederherstellbar', complete: 'Abgeschlossen', cancelled: 'Abgebrochen' }[job.status] || 'Unterbrochen';
         jobView.append(el('p', `${job.simulation ? 'Simulation · ' : ''}${SafetyCore.labels[job.action]} · ${label} · ${done}/${job.items.length} erledigt · ${skipped} geschützt übersprungen`));
         if (job.error) jobView.append(el('p', job.error, 'safety-error'));
-        if (runner?.running) controls.append(button('Nach aktuellem Konto pausieren', () => { runner.pause(); notice(cancelRateLimitWait() ? 'Warten auf das Ratenlimit abgebrochen. Die Aktion ist pausiert.' : 'Pause angefordert. Der laufende Eintrag wird noch abgeschlossen.'); }));
+        if (runner?.running) controls.append(button('Nach aktuellem Schritt pausieren', () => { runner.pause(); notice(cancelRateLimitWait() ? 'Warten auf das Ratenlimit abgebrochen. Die Aktion ist pausiert.' : 'Pause angefordert. Der laufende Schritt (ein Konto oder ein Bündel von bis zu 50 Konten) wird noch abgeschlossen.'); }));
         else if (!['complete', 'cancelled'].includes(job.status)) {
             controls.append(button('Abgleichen & fortsetzen', () => resume(job)));
             controls.append(button('Restliche Aktion abbrechen', () => withLock(async () => {

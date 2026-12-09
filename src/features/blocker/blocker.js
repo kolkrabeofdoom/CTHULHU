@@ -2,7 +2,7 @@
 import { addActionToHistory } from '../history/history.js';
 import { fetchMyLists } from '../lists/lists.js';
 import { batchSafety } from '../safety/safety-ui.js';
-import { apiFetch, getErrorMessage } from '../../shared/api.js';
+import { addListItems, apiFetch, getErrorMessage } from '../../shared/api.js';
 import { DOM } from '../../shared/dom.js';
 import { html, safeUrl } from '../../shared/html.js';
 import { resolveHandleOrDid } from '../../shared/identity.js';
@@ -804,43 +804,7 @@ async function addBlockerCandidatesToList(existingListUri = null, newListName = 
             return;
         }
         
-        const CONCURRENCY = 4;
-        const THROTTLE_DELAY = 100;
-        const queue = [...listToExport];
-        const workers = [];
-        
-        const worker = async () => {
-            while (queue.length > 0) {
-                const user = queue.shift();
-                if (!user) continue;
-                
-                try {
-                    await new Promise(resolve => setTimeout(resolve, THROTTLE_DELAY));
-                    await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.createRecord`, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            repo: state.session.did,
-                            collection: 'app.bsky.graph.listitem',
-                            record: {
-                                $type: 'app.bsky.graph.listitem',
-                                subject: user.did,
-                                list: listUri,
-                                createdAt: new Date().toISOString()
-                            }
-                        })
-                    });
-                    log(`Kandidat hinzugefügt: @${user.handle}`, 'success');
-                } catch (err) {
-                    log(`Fehler bei @${user.handle} (Liste): ${getErrorMessage(err)}`, 'error');
-                }
-            }
-        };
-        
-        for (let i = 0; i < Math.min(CONCURRENCY, queue.length); i++) {
-            workers.push(worker());
-        }
-        
-        await Promise.all(workers);
+        await addListItems(listUri, listToExport, { continueOnError: true });
         log(`Hinzufügen zu Liste "${displayName}" abgeschlossen!`, 'success');
         alert(`${listToExport.length} Kandidaten wurden zur Liste "${displayName}" hinzugefügt.`);
         

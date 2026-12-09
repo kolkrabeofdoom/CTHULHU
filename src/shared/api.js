@@ -2,6 +2,7 @@
 import { SessionCore } from './session-core.js';
 import { createRateGate, formatClock } from './rate-limit-core.js';
 import { log } from './log.js';
+import { chunk, createWrite, writeCost } from './batch-writes-core.js';
 import { state } from './state.js';
 import { persistRememberedSession } from './session-persistence.js';
 
@@ -94,4 +95,31 @@ export function parseRkey(atUri) {
     if (!atUri) return null;
     const parts = atUri.split('/');
     return parts[parts.length - 1];
+}
+// Mehrere Konten in Bündeln über applyWrites zu einer Liste hinzufügen.
+// continueOnError: ein fehlgeschlagenes Bündel melden und mit dem nächsten weitermachen.
+// Rückgabe: Anzahl erfolgreich hinzugefügter Konten.
+export async function addListItems(listUri, members, { continueOnError = false } = {}) {
+    const writes = members.map(member => createWrite('app.bsky.graph.listitem', {
+        $type: 'app.bsky.graph.listitem',
+        subject: member.did,
+        list: listUri,
+        createdAt: new Date().toISOString()
+    }));
+    let added = 0;
+    for (const part of chunk(writes)) {
+        try {
+            await apiFetch(`${state.session.serverUrl}/xrpc/com.atproto.repo.applyWrites`, {
+                method: 'POST',
+                body: JSON.stringify({ repo: state.session.did, writes: part }),
+                rateCost: writeCost(part)
+            });
+            added += part.length;
+            log(`Listeneinträge hinzugefügt: ${added}/${writes.length}`, 'success');
+        } catch (error) {
+            if (!continueOnError) throw error;
+            log(`Bündel mit ${part.length} Konten konnte nicht hinzugefügt werden: ${getErrorMessage(error)}`, 'error');
+        }
+    }
+    return added;
 }
